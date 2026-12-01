@@ -490,6 +490,10 @@ export type LessonStep = {
   quizMoveOptions?: string[][];
   /** Uz quizMoveOptions: svaki drugi legalan potez na tabli je pogresan odgovor (Lessons 2 Day 32). */
   quizMoveOtherWrong?: boolean;
+  /** Uz quizMoveOptions: pogresan potez na tabli dobija crveni X i zvuk, ne broji se kao greska (Lessons 2 Day 15). */
+  quizMoveWrongX?: boolean;
+  /** Strelica figure koja je odigrala nestaje odmah, ne tek sa odgovorom crnog (Lessons 2 Day 15). */
+  quizClearArrowsOnMove?: boolean;
   /** Posle odgovora oboji centralna polja koja tacan potez zauzima/napada (Lessons 2 Day 4). */
   quizCenterControl?: boolean;
   /**
@@ -9967,6 +9971,8 @@ function l2DecoyMove(
     quizOptions: [label],
     quizCorrectIndex: 0,
     quizMoveOptions: [[uci]],
+    quizMoveWrongX: true,
+    quizClearArrowsOnMove: true,
     quizAutoPlayMove: uci,
     quizBoardHighlight: plan,
     quizBoardHighlightUpfront: true,

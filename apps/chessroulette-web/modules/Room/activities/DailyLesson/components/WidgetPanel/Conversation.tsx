@@ -245,13 +245,14 @@ const Conversation = ({
                 index === lastTaskMessageIndex &&
                 // Dugmad tek kad se pitanje ispise (tekst, pa dugme, pa potez).
                 (!isLastMessage || typingDone) && (
-                  <div className="grid grid-cols-2 gap-2 px-2 md:px-4 mt-1 mb-2 animate-fadeIn">
+                  // pl-[52px] = avatar 36px + razmak oblacica 16px, da se A) poravna sa oblacicem
+                  <div className="flex flex-wrap gap-2 px-2 md:pr-4 md:pl-[52px] mt-1 mb-2 animate-fadeIn">
                     {step.quizOptions.map((option, i) => (
                       <button
                         key={i}
                         type="button"
                         onClick={() => onSelectQuizAnswer?.(i)}
-                        className="text-left text-xs sm:text-sm px-3 py-2 rounded-xl border transition-colors duration-150 border-conversation-100 text-white hover:border-[#07DA63] hover:bg-[#07DA63]/[0.06] cursor-pointer"
+                        className="min-w-[130px] text-left text-xs sm:text-sm px-3 py-2 rounded-xl border transition-colors duration-150 border-conversation-100 text-white hover:border-[#07DA63] hover:bg-[#07DA63]/[0.06] cursor-pointer"
                       >
                         <span className="text-[#07DA63] font-bold">
                           {String.fromCharCode(65 + i)})
@@ -273,7 +274,7 @@ const Conversation = ({
                   const needed = step.quizCorrectIndices?.length ?? 2;
                   const locked = quizMultiSelected.length >= needed;
                   return (
-                    <div className="grid grid-cols-2 gap-2 px-2 md:px-4 mt-1 mb-2">
+                    <div className="flex flex-wrap gap-2 px-2 md:pr-4 md:pl-[52px] mt-1 mb-2">
                       {step.quizOptions.map((option, i) => {
                         const isSelected = quizMultiSelected.includes(i);
                         return (
@@ -282,7 +283,7 @@ const Conversation = ({
                             type="button"
                             disabled={locked}
                             onClick={() => onToggleMultiOption?.(i)}
-                            className={`text-left text-xs sm:text-sm px-3 py-2 rounded-xl border transition-colors duration-150 cursor-pointer ${
+                            className={`min-w-[130px] text-left text-xs sm:text-sm px-3 py-2 rounded-xl border transition-colors duration-150 cursor-pointer ${
                               isSelected
                                 ? 'border-[#07DA63] bg-[#07DA63]/[0.1] text-white'
                                 : 'border-conversation-100 text-white hover:border-[#07DA63] hover:bg-[#07DA63]/[0.06]'
