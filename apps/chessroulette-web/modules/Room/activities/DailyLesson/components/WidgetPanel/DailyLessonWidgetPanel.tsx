@@ -11,6 +11,7 @@ import { MAX_HINTS_PER_STEP } from '../../lessonDatabase';
 import Conversation from './Conversation';
 import {
   SendQuestionCoach,
+  buildLessonContext,
   emphasizeKeyPoints,
   prepareEngineContext,
 } from './SendQuestionCoach';
@@ -191,6 +192,8 @@ export type DailyLessonWidgetPanelProps = {
   onResign: () => void;
   /** Bar jedna cela runda (korisnik + Pawny) odigrana - ima sta da se vrati. */
   canTakeBack: boolean;
+  /** Vidi Conversation.pulseTaskKey. */
+  pulseTaskKey?: number;
 };
 
 export const DailyLessonWidgetPanel = ({
@@ -218,6 +221,7 @@ export const DailyLessonWidgetPanel = ({
   onSelectMultiQuizAnswer,
   onPlaySuggestedMove,
   nextSolutionMove,
+  pulseTaskKey,
   onDrawOffer,
   onTakeBack,
   onResign,
@@ -353,9 +357,13 @@ export const DailyLessonWidgetPanel = ({
       setQuestion('');
       setPulseDot(true);
 
-      const lessonContext = step
-        ? `Lesson: ${lesson?.title ?? ''}. Current task: ${step.prompt}.`
-        : '';
+      const lessonContext = buildLessonContext(
+        lesson,
+        step,
+        lessonState.progress,
+        isStepComplete,
+        currentChapterState.displayFen
+      );
 
       const data = await SendQuestionCoach(
         trimmed,
@@ -371,6 +379,9 @@ export const DailyLessonWidgetPanel = ({
 
       const answerText =
         typeof data?.answer === 'string' ? data.answer : data?.answer?.text;
+      // Server je vratio gresku (string ili prazno), ne "nije razumeo".
+      const serverFailed = !data || typeof data === 'string';
+      if (!answerText) console.warn('DailyLesson coach: no answer', data);
       // Kviz korak nema Hint dugme (nista "tap Hint below" tu ne znaci), pa
       // dobija drugaciji, opustenji fallback - OK je pogresiti, odgovor se
       // bira iznad, objasnjenje stize bilo kako bilo. markSquares ima Hint
@@ -382,12 +393,26 @@ export const DailyLessonWidgetPanel = ({
           ? "Didn't catch that. **Right-click** the squares you think are right (long-press on mobile). Stuck? Tap **Hint**."
           : "Didn't catch that. Stuck? Tap **Hint** below.";
       onMessage({
-        content: answerText ? emphasizeKeyPoints(answerText) : fallback,
+        content: answerText
+          ? emphasizeKeyPoints(answerText)
+          : data === 'Access Denied'
+          ? '**Log in to chat with the coach.**'
+          : serverFailed
+          ? "**Coach can't answer right now.** Try again in a moment."
+          : fallback,
         participantId: 'chatGPT123456',
         idResponse: data?.id ?? '',
       });
     },
-    [currentChapterState, lesson, step, onMessage, userData]
+    [
+      currentChapterState,
+      lesson,
+      step,
+      onMessage,
+      userData,
+      lessonState.progress,
+      isStepComplete,
+    ]
   );
 
   const startVoiceInput = useCallback(() => {
@@ -448,7 +473,10 @@ export const DailyLessonWidgetPanel = ({
     >
       {/* freePlay sa liveHint dobija isto standardno Hint dugme kao ostale lekcije. */}
       {(step?.kind !== 'freePlay' || !!step?.liveHint) &&
-        (step?.kind !== 'quiz' || !!step?.extraHintText) && (
+        !step?.hideHint &&
+        (step?.kind !== 'quiz' ||
+          !!step?.extraHintText ||
+          step?.quizMoveOptions?.length === 1) && (
           <ButtonGreen
             onClick={onHint}
             icon="LightBulbIcon"
@@ -516,7 +544,8 @@ export const DailyLessonWidgetPanel = ({
         </ButtonGreen>
       ) : step?.kind === 'freePlay' &&
         !step.freePlayGoal &&
-        !step.requireCheckmate ? (
+        !step.requireCheckmate &&
+        !step.hideFreePlayControls ? (
         <FreePlayControls
           onDrawOffer={onDrawOffer}
           onTakeBack={onTakeBack}
@@ -597,9 +626,13 @@ export const DailyLessonWidgetPanel = ({
       )}
       {progressFooter}
       <div className="flex flex-col flex-1 min-h-0 w-full rounded-lg shadow-2xl">
-        {nextReady && (
-          <div className="fixed inset-0 z-[90] bg-black/70 pointer-events-none transition-opacity" />
-        )}
+        {/* Bez zatamnjenja kad tabla posle resenja nesto pokazuje (kviz oznake, zavrsni natpis). */}
+        {nextReady &&
+          !(step?.kind === 'quiz' && step.quizBoardHighlight) &&
+          !step?.keepBoardLit &&
+          !step?.moveBackdrops?.[(step?.solution.length ?? 0) - 1] && (
+            <div className="fixed inset-0 z-[90] bg-black/70 pointer-events-none transition-opacity" />
+          )}
         <div className="flex-1 min-h-0 min-w-0 flex flex-col border bg-op-widget border-conversation-100 pb-2 px-2 md:px-2 md:pb-4 rounded-lg">
           <div
             className="flex flex-col flex-1 min-h-0 overflow-hidden no-scrollbar md:pb-0"
@@ -621,6 +654,7 @@ export const DailyLessonWidgetPanel = ({
 
             <div className="order-2 md:order-1 min-w-0 flex-1 min-h-0 flex flex-col">
               <Conversation
+                pulseTaskKey={pulseTaskKey}
                 currentChapterState={currentChapterState}
                 userData={userData}
                 pulseDot={pulseDot}

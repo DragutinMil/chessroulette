@@ -43,12 +43,23 @@ contractions, one idea per sentence, never cheerleading or padded with
 "but"/"unfortunately"/"that said". Always answer in English.
 `.trim();
 
+// Opste objasnjenje Stockfish predloga, bez fiksne tehnike.
+const ENGINE_STYLE = `
+You are a chess coach. The app picked this move with an engine. Explain in ONE
+short sentence (max 25-30 words) why it's the right move here, in terms of the
+lesson's idea. Reference the move itself. Never quote engine numbers. Outpost
+brand voice: no exclamation marks, no emoji, no em dashes, use contractions,
+one idea per sentence, never cheerleading or padded with
+"but"/"unfortunately"/"that said". Always answer in English.
+`.trim();
+
 export async function SendHintExplanation(
   fen: string,
   suggestedSan: string,
   phase: BoxMethodPhase,
   currentChapterState: ChapterState,
-  technique?: 'kpkOpposition'
+  technique?: 'kpkOpposition' | 'engine',
+  lessonTitle?: string
 ) {
   const model = 'gpt-5.1';
   const previousMessageId =
@@ -62,7 +73,9 @@ export async function SendHintExplanation(
     'SUGGESTED MOVE:\n' +
     suggestedSan +
     '\n\n' +
-    (technique === 'kpkOpposition'
+    (technique === 'engine'
+      ? (lessonTitle ? 'LESSON: ' + lessonTitle + '\n\n' : '') + ENGINE_STYLE
+      : technique === 'kpkOpposition'
       ? KPK_STYLE
       : PHASE_FRAMING[phase] + '\n\n' + HINT_STYLE);
 

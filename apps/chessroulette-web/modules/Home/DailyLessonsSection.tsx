@@ -343,8 +343,22 @@ export const DailyLessonsSection: React.FC<Props> = ({
       <>
         <LessonsBackground />
         {mobileHeader && <div className="md:hidden">{mobileHeader}</div>}
-        <main className="flex flex-1 justify-center px-4 py-10">
-          <p className="text-slate-500">No lessons yet.</p>
+        <main className="flex flex-1 justify-center px-4 py-16 text-white">
+          <div className="flex flex-col items-center gap-4 text-center">
+            {levelLabel && (
+              <span className="rounded-full bg-[#11C6D1] px-3 py-1 text-[13px] font-extrabold text-[#001008]">
+                {levelLabel}
+              </span>
+            )}
+            <h1 className="m-0 text-[40px] md:text-[56px] font-extrabold leading-[1.05]">
+              New level.
+              <br />
+              <span className="text-[#64D771]">Lessons coming soon.</span>
+            </h1>
+            <p className="m-0 text-[15px] text-[#B5C4BA]">
+              Finish the current level first. This one is next.
+            </p>
+          </div>
         </main>
       </>
     );

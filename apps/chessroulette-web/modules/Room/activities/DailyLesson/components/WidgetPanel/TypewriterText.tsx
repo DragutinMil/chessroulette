@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 // import { Button } from '@app/components/Button';
 import { ButtonGreen } from '@app/components/Button/ButtonGreen';
 // import { Message } from '../../movex';
@@ -30,10 +30,7 @@ function renderMarkdownInline(text: string): React.ReactNode[] {
       const isTitle = isTitleMessage && !seenFirstBold;
       seenFirstBold = true;
       return (
-        <strong
-          key={i}
-          className={isTitle ? 'text-white' : 'text-[#11C6D1]'}
-        >
+        <strong key={i} className={isTitle ? 'text-white' : 'text-[#11C6D1]'}>
           {part.slice(2, -2)}
         </strong>
       );
@@ -78,6 +75,7 @@ const TypewriterText: React.FC<TypewriterTextProps> = ({
   //   { label: '2100', value: 2100 },
   //   { label: '2400', value: 2400 },
   // ];
+  // Glatko kucanje: vreme-zasnovano, u ritmu ekrana (requestAnimationFrame), ~110 znakova/s.
   useEffect(() => {
     if (!lastMessage || lastMessage.trim() === '') return;
 
@@ -85,31 +83,53 @@ const TypewriterText: React.FC<TypewriterTextProps> = ({
     setShowCursor(true);
     onTypingStart?.();
 
-    let currentIndex = 0;
-
-    const interval = setInterval(() => {
-      if (currentIndex < lastMessage.length) {
-        const nextChar = lastMessage[currentIndex];
-        currentIndex++;
-        setDisplayedText((prev) => prev + nextChar);
+    const CHARS_PER_MS = 0.11;
+    let start: number | null = null;
+    let shown = 0;
+    let raf = 0;
+    const tick = (now: number) => {
+      if (start === null) start = now;
+      const target = Math.min(
+        lastMessage.length,
+        Math.floor((now - start) * CHARS_PER_MS) + 1
+      );
+      if (target !== shown) {
+        shown = target;
+        setDisplayedText(lastMessage.slice(0, shown));
+      }
+      if (shown < lastMessage.length) {
+        raf = requestAnimationFrame(tick);
       } else {
-        clearInterval(interval);
         setShowCursor(false);
         onDone?.();
       }
-    }, 8);
-
-    return () => clearInterval(interval);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, [lastMessage]);
+
+  // Spusti chat samo kad poruka promeni visinu (novi red), ne na svako slovo.
+  const wrapRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    scrollToBottom();
-  }, [displayedText.length]);
+    const el = wrapRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    let lastH = el.offsetHeight;
+    const ro = new ResizeObserver(() => {
+      const h = el.offsetHeight;
+      if (h !== lastH) {
+        lastH = h;
+        scrollToBottom();
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const segments = useMemo(() => parseMessageMoves(lastMessage), [lastMessage]);
   const L = displayedText.length;
 
   return (
-    <div className="min-w-0">
+    <div ref={wrapRef} className="min-w-0 animate-fadeIn">
       <p className="text-left break-words leading-relaxed whitespace-pre-line">
         {' '}
         {kind === 'wrongQuizAnswer' && (
