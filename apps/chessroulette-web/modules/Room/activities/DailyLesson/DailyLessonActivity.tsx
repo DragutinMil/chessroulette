@@ -21,15 +21,19 @@ import movexConfig from '@app/movex.config';
 import { ResizableDesktopLayout } from '@app/templates/ResizableDesktopLayout';
 import { ArrowsMap } from '@app/components/Chessboard/types';
 import { useBoardTheme } from '@app/components/Chessboard/hooks/useBoardTheme';
-import { getProductLabel } from '@app/modules/User';
+import { getProductLabel, isProSubscription } from '@app/modules/User';
+import { Paywall } from '@app/components/Paywall/Paywall';
 import { getRandomStr } from '@app/util';
 
 import { useDailyLessonActivitySettings } from './hooks/useDailyLessonActivitySettings';
 import {
   enqueueMovexUpdate,
+  getLessonProgress,
   getSubscribeInfo,
   illegalMoveMessage,
-  markLessonCompleted,
+  savedStepFor,
+  postLessonDone,
+  postLessonStep,
   pickHintHelpMessage,
   pickVariedMessage,
   pickVariedWrongMoveMessage,
@@ -51,10 +55,10 @@ import {
   ANY_LEGAL_CHECK,
   ANY_LEGAL_REPLY,
   findLesson,
-  getNextLessonId,
   LessonStep,
   MAX_HINTS_PER_STEP,
 } from './lessonDatabase';
+import { localizeLesson, tr, trf } from './lessonI18n';
 import {
   analyzePosition,
   buildCrosshairArrows,
@@ -470,6 +474,8 @@ export const DailyLessonActivity = ({
     new_product_id: '',
     subscriptionProduct: '',
   });
+  // pretplata ucitana - tek tada se zna da li ide Next Lesson (paywall)
+  const [subscriptionKnown, setSubscriptionKnown] = useState(false);
 
   useEffect(() => {
     const getUserData = async () => {
@@ -483,6 +489,7 @@ export const DailyLessonActivity = ({
         new_product_id: data?.new_product_id,
         subscriptionProduct: getProductLabel(data ?? {}),
       });
+      setSubscriptionKnown(true);
     };
     getUserData();
   }, []);
@@ -490,7 +497,8 @@ export const DailyLessonActivity = ({
   const currentChapter =
     findLoadedChapter(remoteState) || initialDefaultChapter;
   const lessonState = currentChapter.dailyLesson;
-  const lesson = findLesson(lessonState.lessonId);
+  // Tekst lekcije na izabranom jeziku (kolacic lang), bez prevoda ostaje engleski.
+  const lesson = localizeLesson(findLesson(lessonState.lessonId));
   // Promena strane (beli/crni) izmedju primera: tabla se blago pretopi umesto treptaja.
   const boardFadeRef = useRef<HTMLDivElement>(null);
   const prevOrientationRef = useRef(currentChapter.orientation);
@@ -518,10 +526,30 @@ export const DailyLessonActivity = ({
   const chapterRef = useRef(currentChapter);
   chapterRef.current = currentChapter;
 
-  // Zavrsena lekcija otvara sledecu na stranici Lessons (vidi getLessonAccess).
+  // Zavrsena lekcija u bazi (lesson_done) otvara sledecu na stranici Lessons:
+  // jednom po lekciji, tek kad stigne pretplata (is_pro)
+  const lessonDoneSentRef = useRef<string | null>(null);
   useEffect(() => {
-    if (lessonState.completed && lesson) markLessonCompleted(lesson.id);
-  }, [lessonState.completed, lesson]);
+    if (!lessonState.completed || !lesson || !userData.user_id) return;
+    if (lessonDoneSentRef.current === lesson.id) return;
+    lessonDoneSentRef.current = lesson.id;
+    postLessonDone(lesson, isProSubscription(userData.subscriptionProduct));
+  }, [
+    lessonState.completed,
+    lesson,
+    userData.user_id,
+    userData.subscriptionProduct,
+  ]);
+
+  // Sacuvan korak (lesson_step_save) za nastavak; Start lesson ga ceka (vidi onStartLesson)
+  const resumeStepRef = useRef<Promise<number>>(Promise.resolve(0));
+  useEffect(() => {
+    const dbLesson = findLesson(lessonState.lessonId);
+    if (!dbLesson) return;
+    resumeStepRef.current = getLessonProgress().then((row) =>
+      savedStepFor(row, dbLesson)
+    );
+  }, [lessonState.lessonId]);
 
   /**
    * Lesson.shuffleStepsFrom (Day 22 "Material") - koraci od tog indeksa se
@@ -924,7 +952,9 @@ export const DailyLessonActivity = ({
     if (wait > 0) await new Promise<void>((r) => setTimeout(r, wait));
   }, []);
   const sendCoachMessage = useCallback(
-    async (content: string, kind?: 'task' | 'wrongQuizAnswer') => {
+    async (text: string, kind?: 'task' | 'wrongQuizAnswer') => {
+      // poruke upisane u kod prevode se ovde, tekst lekcije je vec preveden
+      const content = tr(text);
       const delay = reserveChatSlot(content);
       const send = () =>
         enqueueMovexUpdate(() =>
@@ -954,7 +984,7 @@ export const DailyLessonActivity = ({
       enqueueMovexUpdate(() =>
         dispatch({
           type: 'loadedChapter:writeMessage',
-          payload: { content, participantId: PAWNY, idResponse: '' },
+          payload: { content: tr(content), participantId: PAWNY, idResponse: '' },
         })
       ),
     [dispatch]
@@ -1365,6 +1395,9 @@ export const DailyLessonActivity = ({
       stepKeyRef.current = `${lessonState.lessonId}:${stepIndex}`;
       stepIndexRef.current = stepIndex;
       awaitingResetRef.current = true;
+      // korak ide u bazu (lesson_step_save); findLesson, ne `lesson`, da loadStep ne menja identitet
+      const dbLesson = findLesson(lessonState.lessonId);
+      if (dbLesson) postLessonStep(dbLesson, stepIndex);
 
       // Stalne oznake: nove iz koraka, inace ostaju samo kroz nastavak iste partije.
       if (target.boardBackdrop) setBackdropSquares(target.boardBackdrop);
@@ -2451,7 +2484,9 @@ export const DailyLessonActivity = ({
           if (!doneMoveNudgedRef.current) {
             doneMoveNudgedRef.current = true;
             await sendCoachMessage(
-              `Just watch this one. Click **${step.quizOptions?.[0]}** to start.`
+              trf('Just watch this one. Click **{option}** to start.', {
+                option: step.quizOptions?.[0] ?? '',
+              })
             );
           }
           return;
@@ -2468,9 +2503,9 @@ export const DailyLessonActivity = ({
           if (!doneMoveNudgedRef.current) {
             doneMoveNudgedRef.current = true;
             await sendCoachMessage(
-              `Nothing to play here. Click **${
-                step.nextButtonText ?? 'Next'
-              }** to keep going.`
+              trf('Nothing to play here. Click **{next}** to keep going.', {
+                next: tr(step.nextButtonText ?? 'Next'),
+              })
             );
           }
           return;
@@ -2481,11 +2516,14 @@ export const DailyLessonActivity = ({
           if (!doneMoveNudgedRef.current) {
             doneMoveNudgedRef.current = true;
             await sendCoachMessage(
-              `${
-                step.playMoveOnLoad
-                  ? 'Just watch for now.'
-                  : 'Nothing to play here, just look at the board.'
-              } Click **${step.nextButtonText ?? 'Next'}** to keep going.`
+              trf('{lead} Click **{next}** to keep going.', {
+                lead: tr(
+                  step.playMoveOnLoad
+                    ? 'Just watch for now.'
+                    : 'Nothing to play here, just look at the board.'
+                ),
+                next: tr(step.nextButtonText ?? 'Next'),
+              })
             );
           }
           return;
@@ -2541,13 +2579,15 @@ export const DailyLessonActivity = ({
           1200
         );
         await sendCoachMessage(
-          step.quizMoveOptions
-            ? step.quizMoveOptions.length === 1
-              ? 'Play the move above, or tap it in the chat.'
-              : 'Play one of the two moves above, or tap it in the chat.'
-            : step.quizOptions
-            ? 'Solve the quiz above first — the board comes right after! 👆'
-            : 'This is a static example — just look at the board and read the text, no need to play. Click Got it and let’s keep learning.'
+          tr(
+            step.quizMoveOptions
+              ? step.quizMoveOptions.length === 1
+                ? 'Play the move above, or tap it in the chat.'
+                : 'Play one of the two moves above, or tap it in the chat.'
+              : step.quizOptions
+              ? 'Solve the quiz above first — the board comes right after! 👆'
+              : 'This is a static example — just look at the board and read the text, no need to play. Click Got it and let’s keep learning.'
+          )
         );
         return;
       }
@@ -2561,9 +2601,9 @@ export const DailyLessonActivity = ({
         if (!doneMoveNudgedRef.current) {
           doneMoveNudgedRef.current = true;
           await sendCoachMessage(
-            `Nothing to play here. Click **${
-              step.nextButtonText ?? 'Next'
-            }** to keep going.`
+            trf('Nothing to play here. Click **{next}** to keep going.', {
+              next: tr(step.nextButtonText ?? 'Next'),
+            })
           );
         }
         return;
@@ -3286,7 +3326,7 @@ export const DailyLessonActivity = ({
             )
           : step.quizExplanation
         : step.quizShowCorrectAnswerOnWrong && correctAnswerText
-        ? `The right answer: ${correctAnswerText}.`
+        ? trf('The right answer: {answer}.', { answer: correctAnswerText })
         : step.quizExplanationWrong ?? step.quizExplanation;
       if (explanation) {
         // Netacan odgovor - fiksna "Not quite right." oznaka ide ispred
@@ -3808,16 +3848,22 @@ export const DailyLessonActivity = ({
           isKpk ? 'kpkOpposition' : undefined
         );
         const phaseFallback: Record<typeof phase, string> = {
-          box: `Try ${san}. It boxes the king in further before your own king comes up.`,
-          approach: `Try ${san}. The king's boxed in now - bring your own king up to help.`,
-          mate: `Try ${san}. That's checkmate.`,
+          box: 'Try {san}. It boxes the king in further before your own king comes up.',
+          approach:
+            "Try {san}. The king's boxed in now - bring your own king up to help.",
+          mate: "Try {san}. That's checkmate.",
         };
-        const fallback = isKpk
-          ? `Try ${san}. Keep your king in front of the pawn and take the opposition.`
-          : phaseFallback[phase];
+        const fallback = trf(
+          isKpk
+            ? 'Try {san}. Keep your king in front of the pawn and take the opposition.'
+            : phaseFallback[phase],
+          { san }
+        );
         if (data === 'ai_daily_limit_reached') {
           await sendCoachMessage(
-            `${fallback} I'm out of live explanations for today.`
+            trf("{fallback} I'm out of live explanations for today.", {
+              fallback,
+            })
           );
           return;
         }
@@ -4184,22 +4230,11 @@ export const DailyLessonActivity = ({
     [dispatch, withCounters]
   );
 
-  /** Sledeca lekcija u nizu (npr. Rook -> Bishop) - null ako je ovo poslednja za sad. */
-  const nextLessonId = lesson ? getNextLessonId(lesson.id) : null;
-  const onNextLesson = useCallback(() => {
-    if (!nextLessonId) return;
-    const params = new URLSearchParams(window.location.search);
-    params.delete('pgn'); // staro pogresno ime parametra (zamenjeno sa lessonId)
-    params.set('activity', 'dailylesson');
-    params.set('lessonId', nextLessonId);
-    // Lesson.graduationTest.finalScreen (Day 31) - laka, URL-bazirana
-    // potvrda "stigao sam ovde PREKO prolaza kroz prethodnu lekciju" (vidi
-    // napomenu uz finalScreen u lessonDatabase.ts - nema backend/cross-
-    // session cuvanje napretka u ovom repou). Postavlja se na SVAKI prelaz,
-    // bezopasno za lekcije koje ga ne citaju.
-    if (lesson) params.set('fromLessonId', lesson.id);
-    window.location.href = `/room/new?${params.toString()}`;
-  }, [nextLessonId, lesson]);
+  // Next Lesson postoji samo bez PRO-a (posle probne) i otvara paywall; sledecu lekciju otvara spisak lekcija
+  const [paywallVisible, setPaywallVisible] = useState(false);
+  const onNextLesson = useCallback(() => setPaywallVisible(true), []);
+  const showNextLesson =
+    subscriptionKnown && !isProSubscription(userData.subscriptionProduct);
 
   /**
    * endScreenButtons action:'review' (Day 14 "Your First Game") - otvara
@@ -4322,35 +4357,50 @@ export const DailyLessonActivity = ({
   // i standardne lekcije, pa se izvlaci jednom i deli ispod umesto
   // duplirana dva puta (vidi boardless granu).
   const dialogContainer = (
-    <DailyLessonDialogContainer
-      lesson={displayLesson}
-      step={step}
-      lessonState={lessonState}
-      showIntro={showIntro}
-      onStartLesson={async () => {
-        setShowIntro(false);
-        // step.preStepIntro na PRVOM koraku (npr. Day 22 "Material" - popup
-        // 2, podsetnik vrednosti figura) - loadStep ovo vec provera za
-        // SVAKI sledeci korak, ali prvi korak nikad ne prolazi kroz
-        // loadStep (vec je ucitan pri mount-u), pa se ovde mora ponoviti
-        // ista provera, inace se popup nikad ne prikaze.
-        if (step?.preStepIntro) {
-          setPreStepIntro(step.preStepIntro);
-          return;
-        }
-        if (step) await beginStep(step);
-      }}
-      onDismissCelebration={onDismissCelebration}
-      onRepeatLesson={onRepeatLesson}
-      onNextStep={onNextStep}
-      isLastStep={isLastStep}
-      onNextLesson={nextLessonId ? onNextLesson : undefined}
-      onGameReview={onGameReview}
-      onTestOpening={onTestOpening}
-      preStepIntro={preStepIntro}
-      onDismissPreStepIntro={onDismissPreStepIntro}
-      wrongQuizSteps={wrongQuizSteps}
-    />
+    <>
+      <Paywall
+        visible={paywallVisible}
+        onClose={() => setPaywallVisible(false)}
+        defaultPlan="pro"
+      />
+      <DailyLessonDialogContainer
+        lesson={displayLesson}
+        step={step}
+        lessonState={lessonState}
+        showIntro={showIntro}
+        onStartLesson={async () => {
+          setShowIntro(false);
+          // nastavak od sacuvanog koraka; partija kroz vise koraka krece od svog pocetka
+          let resumeStep = await resumeStepRef.current;
+          while (resumeStep > 0 && steps[resumeStep]?.continuesGame)
+            resumeStep--;
+          if (resumeStep > 0 && resumeStep < steps.length) {
+            await loadStep(resumeStep, { errors: 0, hints: 0 });
+            return;
+          }
+          // step.preStepIntro na PRVOM koraku (npr. Day 22 "Material" - popup
+          // 2, podsetnik vrednosti figura) - loadStep ovo vec provera za
+          // SVAKI sledeci korak, ali prvi korak nikad ne prolazi kroz
+          // loadStep (vec je ucitan pri mount-u), pa se ovde mora ponoviti
+          // ista provera, inace se popup nikad ne prikaze.
+          if (step?.preStepIntro) {
+            setPreStepIntro(step.preStepIntro);
+            return;
+          }
+          if (step) await beginStep(step);
+        }}
+        onDismissCelebration={onDismissCelebration}
+        onRepeatLesson={onRepeatLesson}
+        onNextStep={onNextStep}
+        isLastStep={isLastStep}
+        onNextLesson={showNextLesson ? onNextLesson : undefined}
+        onGameReview={onGameReview}
+        onTestOpening={onTestOpening}
+        preStepIntro={preStepIntro}
+        onDismissPreStepIntro={onDismissPreStepIntro}
+        wrongQuizSteps={wrongQuizSteps}
+      />
+    </>
   );
 
   // Ista tabla (bez remount-a) kroz korake koji nastavljaju istu partiju.
@@ -4392,7 +4442,7 @@ export const DailyLessonActivity = ({
       </span>
       <span className="flex flex-col min-w-0">
         <span className="text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#11C6D1]">
-          Your opponent
+          {tr('Your opponent')}
         </span>
         <span className="text-[15px] font-extrabold text-white leading-tight truncate">
           {lesson.opponentName ??
@@ -4417,7 +4467,7 @@ export const DailyLessonActivity = ({
       {lesson && (
         <div className="flex items-baseline justify-between gap-2 px-1">
           <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
-            Day {lesson.day} · {lesson.title}
+            {tr('Day')} {lesson.day} · {lesson.title}
           </p>
           {/* Mobilni: Score u redu sa naslovom, desno (desktop ga ima ispod trake). */}
           {scoreText && (
@@ -4593,7 +4643,7 @@ export const DailyLessonActivity = ({
                 size="md"
                 className="px-5"
               >
-                <p className="whitespace-nowrap">Skip</p>
+                <p className="whitespace-nowrap">{tr('Skip')}</p>
               </ButtonGreen>
             </div>
           )}

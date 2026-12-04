@@ -5,6 +5,7 @@ import TypewriterText from './TypewriterText';
 import Image from 'next/image';
 import React from 'react';
 import { Paywall } from '@app/components/Paywall/Paywall';
+import { tr } from '../../lessonI18n';
 
 // Naglasak u AI chat-u: bold + nasa plava (#11C6D1) za kljucne reci unutar
 // teksta. IZUZETAK - naslov taska (prompt+introText poruka, uvek pocinje
@@ -26,7 +27,7 @@ function renderMarkdownInline(
   if (kind === 'wrongQuizAnswer') {
     return [
       <strong key="wrong-lead" className="text-[#f2358d]">
-        {WRONG_ANSWER_LABEL}
+        {tr(WRONG_ANSWER_LABEL)}
       </strong>,
       ' ',
       ...renderMarkdownInline(text),
@@ -470,8 +471,8 @@ const Conversation = ({
         visible={!!chatLimitPaywallVisible}
         onClose={() => onCloseChatLimitPaywall?.()}
         defaultPlan="starter"
-        title="Outposty has more to say"
-        subtitle="Unlock unlimited chat with your AI coach"
+        title={tr('Outposty has more to say')}
+        subtitle={tr('Unlock unlimited chat with your AI coach')}
       />
     </>
   );
