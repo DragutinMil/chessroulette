@@ -2,6 +2,7 @@ import Cookies from 'js-cookie';
 import { Chess, Square } from 'chess.js';
 import type { IllegalMoveReason } from './lessonEngine';
 import type { Lesson } from './lessonDatabase';
+import { illegalMoveText, tr } from './lessonI18n';
 
 export type MessageMoveSegment =
   | { type: 'text'; value: string; start: number; end: number }
@@ -239,7 +240,8 @@ export function pickVariedMessage(
   lastContent?: string,
   variants: string[] = GENERIC_SUCCESS_VARIANTS
 ): string {
-  const pool = [primary, ...variants];
+  // fond se prevodi pre izbora, da se poredi sa poslednjom (prevedenom) porukom
+  const pool = [primary, ...variants.map(tr)];
   const candidates = pool.filter((text) => text !== lastContent);
   const options = candidates.length > 0 ? candidates : pool;
   return options[Math.floor(Math.random() * options.length)];
@@ -259,11 +261,9 @@ export function pickVariedWrongMoveMessage(
  * i figuru - tekst samo upucuje korisnika na to.
  */
 export function pickHintHelpMessage(lastContent?: string): string {
-  const candidates = GENERIC_HINT_HELP_VARIANTS.filter(
-    (text) => text !== lastContent
-  );
-  const options =
-    candidates.length > 0 ? candidates : GENERIC_HINT_HELP_VARIANTS;
+  const pool = GENERIC_HINT_HELP_VARIANTS.map(tr);
+  const candidates = pool.filter((text) => text !== lastContent);
+  const options = candidates.length > 0 ? candidates : pool;
   return options[Math.floor(Math.random() * options.length)];
 }
 
@@ -307,9 +307,13 @@ export function illegalMoveMessage(
         k: 'The King moves 1 square at a time. Any direction.',
       }[pieceType] ?? "That piece doesn't move like that.",
   };
+  // na drugom jeziku poruku daje recnik tog jezika
+  const localized = illegalMoveText(reason, pieceType, to, hasLegalTargets);
+  if (localized) return localized;
   const dots = hasLegalTargets ? ' The dots show where it can go.' : '';
   return `${text[reason]}${dots}`;
 }
+
 
 /**
  * Zakljucavanje lekcija. Dok lekcije pravimo i proveravamo, sve su otvorene
@@ -319,66 +323,169 @@ export const LESSONS_UNLOCK_ALL = true;
 /** PRO korisnik otvara najvise ovoliko novih lekcija dnevno. */
 export const LESSONS_PER_DAY = 1;
 
-const LESSON_PROGRESS_KEY = 'outpost.dailyLessons.completed';
+/** Red korisnika iz tabele lesson_progress (GET lesson_progress). */
+export type LessonProgressRow = {
+  cohort?: number;
+  lesson_c1?: number;
+  lesson_c2?: number;
+  lesson_c3?: number;
+  step_index?: number;
+  today_count?: number;
+  last_completed_at?: string | null;
+};
 
-/** lessonId -> datum zavrsetka (YYYY-MM-DD, lokalno vreme). */
-export type LessonProgress = Record<string, string>;
+/**
+ * Napredak u jednoj kohorti: lekcija na redu, koliko je zavrseno danas i
+ * `fresh` - nijedna lekcija zavrsena ni u jednoj kohorti (probna lekcija jos vazi).
+ */
+export type LessonProgress = {
+  nextDay: number;
+  doneToday: number;
+  fresh: boolean;
+};
 
 const toDayKey = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
     d.getDate()
   ).padStart(2, '0')}`;
 
-// Za sada samo u browseru (localStorage); backend za napredak ne postoji.
-export function readLessonProgress(): LessonProgress {
+// GET lesson_progress: red korisnika; null za novog korisnika ili gresku
+export async function getLessonProgress(): Promise<LessonProgressRow | null> {
+  const token = Cookies.get('sessionToken');
   try {
-    const raw = window.localStorage.getItem(LESSON_PROGRESS_KEY);
-    return raw ? (JSON.parse(raw) as LessonProgress) : {};
-  } catch {
-    return {};
+    const response = await fetch(
+      process.env.NEXT_PUBLIC_API_WEB + 'lesson_progress',
+      {
+        method: 'GET',
+        cache: 'no-store',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    if (!response.ok) throw new Error(`Error: ${response.status}`);
+    const text = await response.text();
+    return text ? JSON.parse(text) : null;
+  } catch (error) {
+    console.error('lesson_progress error', error);
+    return null;
   }
 }
 
-export function markLessonCompleted(lessonId: string) {
+export function lessonProgressFor(
+  row: LessonProgressRow | null,
+  level: number
+): LessonProgress {
+  const next =
+    level === 3
+      ? row?.lesson_c3
+      : level === 2
+      ? row?.lesson_c2
+      : row?.lesson_c1;
+  // today_count vazi samo ako je poslednja lekcija zavrsena danas (lokalno vreme)
+  const doneToday =
+    row?.last_completed_at &&
+    toDayKey(new Date(row.last_completed_at)) === toDayKey(new Date())
+      ? Number(row.today_count) || 0
+      : 0;
+  const fresh = [row?.lesson_c1, row?.lesson_c2, row?.lesson_c3].every(
+    (c) => (Number(c) || 1) === 1
+  );
+  return { nextDay: Number(next) || 1, doneToday, fresh };
+}
+
+// Sacuvan korak za nastavak - samo ako je ova lekcija trenutna u svojoj kohorti
+export function savedStepFor(row: LessonProgressRow | null, lesson: Lesson) {
+  if (!row || Number(row.cohort) !== lesson.level) return 0;
+  if (lessonProgressFor(row, lesson.level).nextDay !== lesson.day) return 0;
+  return Number(row.step_index) || 0;
+}
+
+// POST lesson_done: zavrsena lekcija u bazi, korisnik prelazi na sledecu u kohorti
+export async function postLessonDone(lesson: Lesson, isPro: boolean) {
+  const token = Cookies.get('sessionToken');
   try {
-    const progress = readLessonProgress();
-    if (progress[lessonId]) return;
-    progress[lessonId] = toDayKey(new Date());
-    window.localStorage.setItem(LESSON_PROGRESS_KEY, JSON.stringify(progress));
-  } catch {
-    // localStorage nedostupan (privatni prozor) - napredak se ne pamti.
+    const response = await fetch(
+      process.env.NEXT_PUBLIC_API_WEB + 'lesson_done',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          cohort: lesson.level,
+          lesson_day: lesson.day,
+          is_pro: isPro,
+          tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
+      }
+    );
+    if (!response.ok) throw new Error(`Error: ${response.status}`);
+    // ponovljena lekcija vraca prazan odgovor
+    const text = await response.text();
+    return text ? JSON.parse(text) : null;
+  } catch (error) {
+    console.error('lesson_done error', error);
+  }
+}
+
+// POST lesson_step_save: korak do kog je stigao u zapocetoj lekciji
+export async function postLessonStep(lesson: Lesson, stepIndex: number) {
+  const token = Cookies.get('sessionToken');
+  try {
+    const response = await fetch(
+      process.env.NEXT_PUBLIC_API_WEB + 'lesson_step_save',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          cohort: lesson.level,
+          lesson_day: lesson.day,
+          step_index: stepIndex,
+          tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
+      }
+    );
+    if (!response.ok) throw new Error(`Error: ${response.status}`);
+  } catch (error) {
+    console.error('lesson_step_save error', error);
   }
 }
 
 export type LessonAccessStatus = 'done' | 'next' | 'tomorrow' | 'locked';
 
 /**
- * Status svake lekcije po redu: zavrsene su uvek otvorene, prva nezavrsena je
- * "next" dok dnevni limit nije potrosen (inace "tomorrow"), ostale su zakljucane.
- * Bez PRO-a nista nije otvoreno. `unlockAll` otvara sve (admin).
+ * Status svake lekcije (po `day`): pre `nextDay` su zavrsene i uvek otvorene,
+ * `nextDay` je "next" dok dnevni limit nije potrosen (inace "tomorrow"), ostale
+ * su zakljucane. Bez PRO-a otvorena je samo probna lekcija (dok je `fresh`),
+ * posle nje paywall. `unlockAll` otvara sve (admin).
  */
 export function getLessonAccess(
-  lessonIds: string[],
+  lessonDays: number[],
   progress: LessonProgress,
   isPro: boolean,
-  unlockAll = LESSONS_UNLOCK_ALL,
-  now = new Date()
+  unlockAll = LESSONS_UNLOCK_ALL
 ) {
-  const today = toDayKey(now);
-  const doneToday = Object.values(progress).filter((d) => d === today).length;
-  const nextIndex = lessonIds.findIndex((id) => !progress[id]);
-
-  return lessonIds.map((id, i) => {
-    const status: LessonAccessStatus = progress[id]
-      ? 'done'
-      : i !== nextIndex
-      ? 'locked'
-      : doneToday >= LESSONS_PER_DAY
-      ? 'tomorrow'
-      : 'next';
+  return lessonDays.map((day) => {
+    const status: LessonAccessStatus =
+      day < progress.nextDay
+        ? 'done'
+        : day !== progress.nextDay
+        ? 'locked'
+        : progress.doneToday >= LESSONS_PER_DAY
+        ? 'tomorrow'
+        : 'next';
     const canOpen =
-      unlockAll || (isPro && (status === 'done' || status === 'next'));
-    return { id, status, canOpen };
+      unlockAll ||
+      (isPro
+        ? status === 'done' || status === 'next'
+        : progress.fresh && status === 'next');
+    return { day, status, canOpen };
   });
 }
 

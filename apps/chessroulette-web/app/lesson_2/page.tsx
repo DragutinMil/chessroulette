@@ -1,7 +1,14 @@
 import { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import Header from '../../components/Header/Header';
 import { DailyLessonsSection } from '../../modules/Home/DailyLessonsSection';
 import { LESSON_DATABASE_2 } from '../../modules/Room/activities/DailyLesson/lessonDatabase';
+import {
+  loadLessonLang,
+  parseLang,
+  translateLesson,
+  trList,
+} from '../../modules/Room/activities/DailyLesson/lessonI18n';
 import { authOptions } from '../../services/Auth';
 import { getCustomServerSession } from '../../services/Auth/getCustomServerSession';
 import { metadata as rootMetadata } from '../page';
@@ -12,6 +19,9 @@ export const metadata: Metadata = {
 
 export default async function Lessons2Page() {
   const session = await getCustomServerSession(authOptions);
+  // isti kolacic `lang` kao u lekciji (postavlja ga middleware iz ?lang=)
+  const lang = parseLang(cookies().get('lang')?.value);
+  await loadLessonLang(lang);
   return (
     <>
       {/* lekcije se otvaraju sa theme=op, pa i stranica nosi Outpost izgled.
@@ -25,8 +35,9 @@ export default async function Lessons2Page() {
       </div>
       <div className="flex flex-col h-full container mx-auto">
         <DailyLessonsSection
-          lessons={LESSON_DATABASE_2}
-          levelLabel="Level 600–1200"
+          lessons={LESSON_DATABASE_2.map((l) => translateLesson(l, lang))}
+          levelLabel={trList(lang, 'Level 600–1200')}
+          lang={lang}
           mobileHeader={<Header themeName="op" session={session} />}
         />
       </div>

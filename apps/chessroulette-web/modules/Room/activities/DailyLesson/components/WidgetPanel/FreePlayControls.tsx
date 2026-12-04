@@ -2,6 +2,7 @@ import React from 'react';
 import { QuickConfirmButton } from '@app/components/Button/QuickConfirmButton';
 import { Button } from '@app/components/Button/Button';
 import { Icon } from '@app/components/Icon/Icon';
+import { tr } from '../../lessonI18n';
 
 // Iste ikone/vizuelni jezik kao PlayControls.tsx (Match - "prava" partija),
 // kopirano ovde namerno umesto import-a - PlayControls je cvrsto spregnut sa
@@ -124,7 +125,7 @@ export const FreePlayControls = ({
         size="sm"
         confirmationBgcolor="green"
         className="flex-1 !h-8 min-w-[50px] !rounded-3xl"
-        confirmationMessage="Draw?"
+        confirmationMessage={tr('Draw?')}
         bgColor="green"
         iconKind="solid"
         onClick={onDrawOffer}
@@ -139,7 +140,7 @@ export const FreePlayControls = ({
       className="flex-1 !h-8 min-w-[50px] !rounded-3xl !text-white
         text-xs md:text-sm"
       confirmationBgcolor="green"
-      confirmationMessage="Undo?"
+      confirmationMessage={tr('Undo?')}
       bgColor="green"
       iconKind="solid"
       onClick={onTakeBack}
@@ -153,7 +154,7 @@ export const FreePlayControls = ({
         size="sm"
         className="flex-1 !h-8 min-w-[50px] !rounded-3xl !text-white"
         confirmationBgcolor="red"
-        confirmationMessage="Resign?"
+        confirmationMessage={tr('Resign?')}
         bgColor="green"
         iconKind="solid"
         onClick={onResign}

@@ -15135,11 +15135,26 @@ export const LESSON_DATABASE_2: Lesson[] = [
 
 const LESSON_TRACKS: Lesson[][] = [LESSON_DATABASE, LESSON_DATABASE_2];
 
+// web app po okruzenju: play -> test-app, chess -> app, lokalno isti host na portu 8080
+function webAppOrigin(): string {
+  const { hostname, protocol } = window.location;
+  if (hostname.startsWith('play.')) return 'https://test-app.outpostchess.com';
+  if (hostname.endsWith('outpostchess.com'))
+    return 'https://app.outpostchess.com';
+  return `${protocol}//${hostname}:8080`;
+}
+
 /** Stranica sa spiskom lekcija iz iste ture (Done dugme). */
 export function getLessonsPagePath(lessonId?: string): string {
-  return lessonId && LESSON_DATABASE_2.some((l) => l.id === lessonId)
-    ? '/lesson_2'
-    : '/lessons';
+  const level =
+    lessonId && LESSON_DATABASE_2.some((l) => l.id === lessonId) ? 2 : 1;
+  // lekcija otvorena sa web app-a (from=web) vraca se na njegovu stranicu /lessons/N
+  if (
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('from') === 'web'
+  )
+    return `${webAppOrigin()}/lessons/${level}`;
+  return level === 2 ? '/lesson_2' : '/lessons';
 }
 
 export const DEFAULT_LESSON_ID = DAY_1_ROOK.id;
