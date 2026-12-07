@@ -19,6 +19,10 @@ import { MovexReducer } from 'movex-core-util';
 import { ChessRouler } from 'util-kit/src/lib/ChessRouler';
 import { logsy } from '@app/lib/Logsy';
 
+// reducer radi i u browseru i na Movex serveru - Math.random bi dao razlicit checksum i resync; bira se po broju poruka
+const pickResponse = <T,>(responses: T[], messages: unknown[]): T =>
+  responses[messages.length % responses.length];
+
 export const findLoadedChapter = (
   activityState: PuzzleActivityState['activityState']
 ): Chapter | undefined =>
@@ -79,7 +83,10 @@ export const reducer: MovexReducer<ActivityState, ActivityActions> = (
       'Let’s return to the earlier situation.',
       'Let’s reset to the previous state.',
     ];
-    const prompt = responses[Math.floor(Math.random() * responses.length)];
+    const prompt = pickResponse(
+      responses,
+      prev.activityState.chaptersMap[0].messages
+    );
     const idResponseTakeBack =
       prev.activityState.chaptersMap[0].messages[
         prev.activityState.chaptersMap[0].messages.length - 1
@@ -239,7 +246,10 @@ export const reducer: MovexReducer<ActivityState, ActivityActions> = (
           // "No 🚫, try something else!"
         ];
 
-        const prompt = responses[Math.floor(Math.random() * responses.length)];
+        const prompt = pickResponse(
+          responses,
+          prev.activityState.chaptersMap[0].messages
+        );
         const idResponse =
           prev.activityState.chaptersMap[0].messages[
             prev.activityState.chaptersMap[0].messages.length - 1
@@ -938,7 +948,10 @@ export const reducer: MovexReducer<ActivityState, ActivityActions> = (
               'Let’s play on, nice and easy! Which strength level would you like to play against?',
             ];
 
-      const prompt = responses[Math.floor(Math.random() * responses.length)];
+      const prompt = pickResponse(
+        responses,
+        prev.activityState.chaptersMap[0].messages
+      );
       const idResponse =
         chessAiMode.responseId !== ''
           ? chessAiMode.responseId
@@ -995,7 +1008,10 @@ export const reducer: MovexReducer<ActivityState, ActivityActions> = (
         'Great work! You nailed it 🧠',
       ];
 
-      const prompt = responses[Math.floor(Math.random() * responses.length)];
+      const prompt = pickResponse(
+        responses,
+        prev.activityState.chaptersMap[0].messages
+      );
       const idResponse =
         prev.activityState.chaptersMap[0].messages[
           prev.activityState.chaptersMap[0].messages.length - 1
@@ -1049,9 +1065,11 @@ export const reducer: MovexReducer<ActivityState, ActivityActions> = (
         prev.activityState.chaptersMap[0].messages[
           prev.activityState.chaptersMap[0].messages.length - 1
         ].idResponse;
-      const randomIndex = Math.floor(Math.random() * responses.length);
       const message = {
-        content: responses[randomIndex],
+        content: pickResponse(
+          responses,
+          prev.activityState.chaptersMap[0].messages
+        ),
         participantId: 'chatGPT123456',
         idResponse: idResponse,
       };

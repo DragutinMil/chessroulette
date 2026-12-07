@@ -22,6 +22,10 @@ import { MovexReducer } from 'movex-core-util';
 import { ChessRouler } from 'util-kit/src/lib/ChessRouler';
 import { logsy } from '@app/lib/Logsy';
 
+// reducer radi i u browseru i na Movex serveru - Math.random bi dao razlicit checksum i resync; bira se po broju poruka
+const pickResponse = <T,>(responses: T[], messages: unknown[]): T =>
+  responses[messages.length % responses.length];
+
 export const findLoadedChapter = (
   activityState: ReviewActivityState['activityState']
 ): Chapter | undefined =>
@@ -82,7 +86,10 @@ export const reducer: MovexReducer<ActivityState, ActivityActions> = (
       'Let’s return to the earlier situation.',
       'Let’s reset to the previous state.',
     ];
-    const prompt = responses[Math.floor(Math.random() * responses.length)];
+    const prompt = pickResponse(
+      responses,
+      prev.activityState.chaptersMap[0].messages
+    );
     const idResponseTakeBack =
       prev.activityState.chaptersMap[0].messages[
         prev.activityState.chaptersMap[0].messages.length - 1
