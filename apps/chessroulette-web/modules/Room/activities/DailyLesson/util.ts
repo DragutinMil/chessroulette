@@ -218,7 +218,11 @@ const GENERIC_HINT_HELP_VARIANTS = [
  * se nasumicno premestaju (Fisher-Yates). Original niz se ne menja. Kad je
  * `fromIndex` undefined, vraca isti niz nepromenjen (bez kopiranja).
  */
-export function shuffleFrom<T>(items: T[], fromIndex?: number): T[] {
+export function shuffleFrom<T>(
+  items: T[],
+  fromIndex?: number,
+  keep?: number
+): T[] {
   if (fromIndex == null) return items;
   const fixed = items.slice(0, fromIndex);
   const rest = items.slice(fromIndex);
@@ -226,7 +230,7 @@ export function shuffleFrom<T>(items: T[], fromIndex?: number): T[] {
     const j = Math.floor(Math.random() * (i + 1));
     [rest[i], rest[j]] = [rest[j], rest[i]];
   }
-  return [...fixed, ...rest];
+  return [...fixed, ...(keep == null ? rest : rest.slice(0, keep))];
 }
 
 /**
@@ -677,4 +681,177 @@ export function withPawnyRating<T extends Lesson | null>(
     intro: lesson.intro && { ...lesson.intro, text: fill(lesson.intro.text)! },
     introSteps: lesson.introSteps?.map((s) => ({ ...s, text: fill(s.text)! })),
   };
+}
+
+// Pamcenje partija protiv botova (Zanah, Jason, Mile, Mia, Alex, Leo): samo u ovom browseru.
+const GAME_MEMORY_KEY = 'outpost.dailyLessons.games';
+
+export type GameMemory = {
+  lessonId: string;
+  opponent: string;
+  result: 'win' | 'loss' | 'draw';
+  moves: number;
+  firstMove: string | null;
+  castled: boolean;
+  queenLostAt: number | null;
+  at: number;
+};
+
+export type GamePly = { san: string; color: 'w' | 'b'; captured?: string };
+
+export function readGameMemory(): GameMemory[] {
+  try {
+    const raw = window.localStorage.getItem(GAME_MEMORY_KEY);
+    return raw ? (JSON.parse(raw) as GameMemory[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function recordGameMemory(
+  lessonId: string,
+  opponent: string,
+  result: GameMemory['result'],
+  plies: GamePly[],
+  userColor: 'w' | 'b'
+): GameOutcome {
+  const mine = plies.filter((p) => p.color === userColor);
+  // Potez korisnika na kome je protivnik uzeo njegovu damu.
+  let queenLostAt: number | null = null;
+  let userMoves = 0;
+  for (const p of plies) {
+    if (p.color === userColor) userMoves += 1;
+    else if (p.captured === 'q' && queenLostAt === null)
+      queenLostAt = Math.max(1, userMoves);
+  }
+  const entry: GameMemory = {
+    lessonId,
+    opponent,
+    result,
+    moves: mine.length,
+    firstMove: mine[0]?.san ?? null,
+    castled: mine.some((p) => p.san.startsWith('O-O')),
+    queenLostAt,
+    at: Date.now(),
+  };
+  let all: GameMemory[] = [entry];
+  try {
+    all = [...readGameMemory(), entry].slice(-30);
+    window.localStorage.setItem(GAME_MEMORY_KEY, JSON.stringify(all));
+  } catch {
+    // localStorage nedostupan - partija se ne pamti.
+  }
+  let lossStreak = 0;
+  for (let i = all.length - 1; i >= 0 && all[i].result === 'loss'; i--)
+    lossStreak += 1;
+  return { ...entry, lossStreak };
+}
+
+export type GameOutcome = GameMemory & { lossStreak: number };
+
+const fill = (line: string, vars: Record<string, string | number>) =>
+  line.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+const pickOne = (lines: string[]) =>
+  lines[Math.floor(Math.random() * lines.length)];
+
+const MEMORY_OPENERS: Record<GameMemory['result'] | 'streak', string[]> = {
+  win: [
+    "Word is you beat {prev} in {moves} moves. I'm not {prev}.",
+    "{prev} is still annoyed about that loss. I'm here to collect.",
+    'Saw your win against {prev}. I know your tricks now.',
+  ],
+  loss: [
+    '{prev} got you last time. New board. Take your time.',
+    'I watched your game with {prev}. You had chances. Take them today.',
+  ],
+  draw: [
+    'A draw with {prev}. Somebody has to win today.',
+    "You and {prev} split the point. I'm not splitting anything.",
+  ],
+  // Corner rule: 3+ poraza zaredom, bez zadirkivanja i bez pominjanja poraza.
+  streak: [
+    'New game. Take your time on every move.',
+    'Fresh board. One move at a time.',
+  ],
+};
+
+/**
+ * Poruke protivnika o prethodnoj partiji (protiv drugog bota): uvodna i jedna
+ * cinjenica za sredinu partije. Null kad nema prethodne partije.
+ */
+export function opponentMemoryLines(
+  opponent: string
+): { opener: string; fact: string | null } | null {
+  const all = readGameMemory();
+  const prev = [...all].reverse().find((g) => g.opponent !== opponent);
+  if (!prev) return null;
+  let streak = 0;
+  for (let i = all.length - 1; i >= 0 && all[i].result === 'loss'; i--)
+    streak += 1;
+  const vars = {
+    prev: prev.opponent,
+    moves: prev.moves,
+    first: prev.firstMove ?? '',
+    q: prev.queenLostAt ?? '',
+  };
+  if (streak >= 3)
+    return { opener: pickOne(MEMORY_OPENERS.streak), fact: null };
+  const opener = fill(pickOne(MEMORY_OPENERS[prev.result]), vars);
+  const fact =
+    prev.queenLostAt !== null
+      ? '{prev} took your queen on move {q}. Watch her this time.'
+      : !prev.castled && prev.moves >= 10
+      ? "{prev} says you never castled. I'll be looking at your king."
+      : prev.castled
+      ? 'You castled against {prev}. Good habit. Show me again.'
+      : prev.firstMove
+      ? 'You opened with {first} against {prev}. I came ready for it.'
+      : null;
+  return { opener, fact: fact ? fill(fact, vars) : null };
+}
+
+// Protivnik u K+P vs K vezbi: gura pesaka kad god ostaje zasticen, inace kralj ide ispred pesaka.
+export function pickPawnPushMove(fen: string): string | null {
+  let c: Chess;
+  try {
+    c = new Chess(fen);
+  } catch {
+    return null;
+  }
+  const me = c.turn();
+  const flat = c.board().flat();
+  const pawn = flat.find((p) => p && p.type === 'p' && p.color === me);
+  const myKing = flat.find((p) => p && p.type === 'k' && p.color === me);
+  const theirKing = flat.find((p) => p && p.type === 'k' && p.color !== me);
+  if (!pawn || !myKing || !theirKing) return null;
+  const dir = me === 'w' ? 1 : -1;
+  const dist = (a: string, b: string) =>
+    Math.max(
+      Math.abs(a.charCodeAt(0) - b.charCodeAt(0)),
+      Math.abs(Number(a[1]) - Number(b[1]))
+    );
+  const moves = c.moves({ verbose: true });
+  // Pesak je bezbedan ako ga protivnicki kralj ne napada ili ga moj kralj cuva.
+  const pawnSafe = (pawnSq: string, kingSq: string) =>
+    dist(theirKing.square, pawnSq) > 1 || dist(kingSq, pawnSq) <= 1;
+  const push = moves.find(
+    (m) => m.piece === 'p' && pawnSafe(m.to, myKing.square)
+  );
+  if (push) return `${push.from}${push.to}${push.promotion ?? ''}`;
+  const target = `${pawn.square[0]}${Number(pawn.square[1]) + dir}`;
+  const kingMoves = moves
+    .filter((m) => m.piece === 'k' && pawnSafe(pawn.square, m.to))
+    .map((m) => {
+      const ahead = (Number(m.to[1]) - Number(pawn.square[1])) * dir;
+      return {
+        m,
+        score:
+          dist(m.to, target) * 10 -
+          (ahead >= 1 ? 5 : 0) +
+          Math.abs(m.to.charCodeAt(0) - pawn.square.charCodeAt(0)),
+      };
+    })
+    .sort((a, b) => a.score - b.score);
+  const best = kingMoves[0]?.m;
+  return best ? `${best.from}${best.to}` : null;
 }

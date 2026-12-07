@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
+import type { GameOutcome } from '../util';
 import Image from 'next/image';
 import { Dialog } from '@app/components/Dialog';
 import { ButtonGreen } from '@app/components/Button/ButtonGreen';
@@ -1056,6 +1057,64 @@ const CastlingDiagram = ({
   );
 };
 
+// Zavrsni popup posle partije protiv bota: ton po rezultatu, savet iz same partije posle poraza.
+function buildGameEnd(o: GameOutcome, name: string) {
+  if (o.result === 'win')
+    return {
+      title: `You beat ${name}.`,
+      titleClass: 'text-[#07DA63]',
+      body: `**Full game, no hints, and you won it.** ${o.moves} moves.`,
+    };
+  if (o.result === 'draw')
+    return {
+      title: `Draw with ${name}.`,
+      titleClass: 'text-[#11C6D1]',
+      body: '**Nobody broke.** Next time, look for the move that tips it.',
+    };
+  // Corner rule: 3+ poraza zaredom, bez saveta i bez ostrine.
+  if (o.lossStreak >= 3)
+    return {
+      title: `${name} took this one.`,
+      titleClass: 'text-[#f2358d]',
+      body: 'Rough run. **Every strong player has been through one.** Take a breath, then one more game.',
+    };
+  const takeaway =
+    o.queenLostAt !== null
+      ? `Your queen fell on move ${o.queenLostAt}. **Before every move, check what his pieces attack.**`
+      : !o.castled && o.moves >= 10
+      ? 'You never castled. **Next game, get your king safe early.**'
+      : '**Open Game Review** and find the one move where it turned.';
+  return {
+    title: `${name} took this one.`,
+    titleClass: 'text-[#f2358d]',
+    body: `Every loss leaves a clue. ${takeaway}`,
+  };
+}
+
+const GameEndBadge = ({ outcome }: { outcome: GameOutcome }) => {
+  const r = outcome.result;
+  const score = r === 'win' ? '1-0' : r === 'loss' ? '0-1' : '½-½';
+  const color = r === 'win' ? '#07DA63' : r === 'loss' ? '#f2358d' : '#11C6D1';
+  return (
+    <div className="mb-3 flex items-center gap-3 animate-fadeIn">
+      <span
+        className={`inline-block text-5xl leading-none ${
+          r === 'loss' ? 'animate-kingFall' : ''
+        }`}
+        style={{ color }}
+      >
+        {r === 'win' ? '♛' : r === 'loss' ? '♔' : '♔♚'}
+      </span>
+      <span
+        className="rounded-full px-3 py-1 text-lg font-extrabold tabular-nums"
+        style={{ color, border: `2px solid ${color}` }}
+      >
+        {score}
+      </span>
+    </div>
+  );
+};
+
 export type DailyLessonDialogContainerProps = {
   lesson: Lesson | null;
   step: LessonStep | null;
@@ -1081,6 +1140,8 @@ export type DailyLessonDialogContainerProps = {
   onDismissPreStepIntro: () => void;
   /** Indeksi kviz koraka odgovorenih netacno - koristi se za lesson.scoreSummary na kraju. */
   wrongQuizSteps?: Set<number>;
+  /** Rezultat partije protiv bota: zavrsni popup bira ton (pobeda/poraz/remi). */
+  gameOutcome?: GameOutcome | null;
 };
 
 export const DailyLessonDialogContainer = ({
@@ -1099,6 +1160,7 @@ export const DailyLessonDialogContainer = ({
   preStepIntro,
   onDismissPreStepIntro,
   wrongQuizSteps,
+  gameOutcome,
 }: DailyLessonDialogContainerProps) => {
   const firedForRef = useRef<string | null>(null);
   // Visestepeni uvodni popup (lesson.introSteps) - lokalni UI-only indeks,
@@ -1116,6 +1178,9 @@ export const DailyLessonDialogContainer = ({
     // nema ni popup-a, pa ni konfeta ne treba da bude.
     if (!lessonState.popup || !step || !lessonState.completed) return;
     if (firedForRef.current === step.id) return;
+    // Partija protiv bota: konfeti samo za pobedu.
+    if (step.kind === 'freePlay' && gameOutcome && gameOutcome.result !== 'win')
+      return;
     firedForRef.current = step.id;
 
     confetti({
@@ -1124,7 +1189,7 @@ export const DailyLessonDialogContainer = ({
       spread: 170,
       origin: { y: 0.6 },
     });
-  }, [lessonState.popup, lessonState.completed, step]);
+  }, [lessonState.popup, lessonState.completed, step, gameOutcome]);
 
   useEffect(() => {
     if (!lessonState.popup) firedForRef.current = null;
@@ -1166,7 +1231,14 @@ export const DailyLessonDialogContainer = ({
                 opponentTagline={lesson.opponentTagline}
               />
             )}
-            <p className="text-slate-300 text-sm font-normal text-center leading-relaxed">
+            <p
+              key={introStepIndex}
+              className={
+                introStep?.big
+                  ? 'animate-fadeIn text-slate-200 text-[20px] font-medium text-center leading-snug min-h-[84px]'
+                  : 'text-slate-300 text-sm font-normal text-center leading-relaxed'
+              }
+            >
               {renderMarkdownInline(introStep?.text ?? lesson.intro.text)}
             </p>
             {introStep?.bullets && introStep.bullets.length > 0 && (
@@ -1337,27 +1409,43 @@ export const DailyLessonDialogContainer = ({
   // Popup se prikazuje SAMO na pocetku (intro, iznad) i na samom kraju cele
   // lekcije - medjukoraci (i pojedinacni mat u primeru) vise nemaju
   // prekidajuci popup, samo konfeti (efekat ispod) + inline "Next" u chatu.
+  const gameEnd =
+    lessonState.popup &&
+    lessonState.completed &&
+    step?.kind === 'freePlay' &&
+    gameOutcome &&
+    lesson?.opponentName
+      ? buildGameEnd(gameOutcome, lesson.opponentName)
+      : null;
+
   if (lessonState.popup && step && lessonState.completed) {
     return (
       <Dialog
         title={
           <span
-            className={`font-bold animate-pulse ${
-              graduationResult && !graduationResult.passed
+            className={`font-bold ${gameEnd ? '' : 'animate-pulse'} ${
+              gameEnd
+                ? gameEnd.titleClass
+                : graduationResult && !graduationResult.passed
                 ? 'text-[#f2358d]'
                 : 'text-[#07DA63]'
             }`}
           >
-            {graduationResult
+            {gameEnd
+              ? gameEnd.title
+              : graduationResult
               ? graduationResult.title
               : lesson?.endScreenTitle ?? tr('Lesson complete! 🎉')}
           </span>
         }
         content={
           <div className="flex flex-col px-4 py-2 items-center">
+            {gameEnd && <GameEndBadge outcome={gameOutcome!} />}
             <p className="text-slate-300 text-sm text-center leading-relaxed">
               {renderMarkdownInline(
-                graduationResult
+                gameEnd
+                  ? gameEnd.body
+                  : graduationResult
                   ? graduationResult.body
                   : lesson?.endScreenText ?? step.doneText
               )}
@@ -1385,7 +1473,11 @@ export const DailyLessonDialogContainer = ({
                 wrongSteps={wrongQuizSteps}
               />
             )}
-            <div className="mt-3 flex items-center gap-4 text-xs text-slate-400">
+            <div
+              className={`mt-3 items-center gap-4 text-xs text-slate-400 ${
+                gameEnd ? 'hidden' : 'flex'
+              }`}
+            >
               <span className="flex items-center gap-1">
                 <Icon name="LightBulbIcon" kind="outline" className="h-4 w-4" />
                 {lessonState.totalHints}{' '}
@@ -1398,7 +1490,7 @@ export const DailyLessonDialogContainer = ({
             </div>
             {/* "Mastered ... today" tagline ne odgovara jednom ocenjenom
                 testu (graduationTest) - preskace se tamo. */}
-            {!graduationResult && (
+            {!graduationResult && !gameEnd && (
               <p className="text-slate-400 text-xs text-center mt-3">
                 {tr(
                   `You mastered the ${

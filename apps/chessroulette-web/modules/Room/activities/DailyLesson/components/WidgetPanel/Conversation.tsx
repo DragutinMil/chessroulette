@@ -94,6 +94,8 @@ type Props = {
    * izazivalo vidljiv "skok" sadrzaja (korisnicin prijavljen bag).
    */
   disableStickyQuizQuestion?: boolean;
+  /** Svaka promena pulsira poslednji oblacic sa zadatkom (npr. "tapni, ne pomeraj"). */
+  pulseTaskKey?: number;
 };
 
 const Conversation = ({
@@ -116,7 +118,19 @@ const Conversation = ({
   onPlayNextSolutionMove,
   pawnyAvatarSrc = '/pawny/pawny.webp',
   disableStickyQuizQuestion,
+  pulseTaskKey = 0,
 }: Props) => {
+  const [taskPulse, setTaskPulse] = useState(false);
+  useEffect(() => {
+    if (!pulseTaskKey) return;
+    setTaskPulse(true);
+    const t = setTimeout(() => setTaskPulse(false), 1800);
+    return () => clearTimeout(t);
+  }, [pulseTaskKey]);
+  const lastTaskIndex = currentChapterState.messages.reduce(
+    (acc, m, i) => ((m as { kind?: string }).kind === 'task' ? i : acc),
+    -1
+  );
   const scrollRef = useRef<HTMLDivElement>(null);
   const [typingDone, setTypingDone] = useState(false);
   const restoreTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -357,9 +371,21 @@ const Conversation = ({
                     <div className="text-white text-sm px-2 md:px-4  flex-1 min-w-0 max-w-md break-words overflow-hidden">
                       {' '}
                       <div
+                        style={
+                          isTask && taskPulse && index === lastTaskIndex
+                            ? {
+                                boxShadow:
+                                  '0 0 0 2px #07DA63, 0 0 18px rgba(7, 218, 99, 0.6)',
+                              }
+                            : undefined
+                        }
                         className={
                           isTask
-                            ? 'border border-[#07DA63]/30 bg-[#07DA63]/[0.07] rounded-xl px-3 py-2.5'
+                            ? `border border-[#07DA63]/30 bg-[#07DA63]/[0.07] rounded-xl px-3 py-2.5 ${
+                                taskPulse && index === lastTaskIndex
+                                  ? 'animate-pulse'
+                                  : ''
+                              }`
                             : isPawny
                             ? // Pawny-jeve poruke idu u pravi "govorni oblacic" (nasa
                               // brend plava #11C6D1) - razlikuje se od Outposty-jevog

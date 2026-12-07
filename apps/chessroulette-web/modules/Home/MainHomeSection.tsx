@@ -29,7 +29,7 @@ export const MainHomeSection: React.FC<Props> = ({ className }) => {
               And we are open source.
             </h3>
           </div>
-          <div className="flex gap-4 bg-red-100s justify-center md:justify-start">
+          <div className="flex flex-wrap gap-4 bg-red-100s justify-center md:justify-start">
             <Link
               href={links.getOnDemandRoomCreationLink({
                 activity: 'meetup',
@@ -86,8 +86,19 @@ export const MainHomeSection: React.FC<Props> = ({ className }) => {
               </Button>
             </Link>
             <Link href="/lesson_2">
-              <Button type="primary" className="font-bold w-full">
+              <Button
+                type="primary"
+                className="font-bold w-full whitespace-nowrap"
+              >
                 Lessons 600-1200
+              </Button>
+            </Link>
+            <Link href="/lesson_3">
+              <Button
+                type="primary"
+                className="font-bold w-full whitespace-nowrap"
+              >
+                Lessons 1200-1600
               </Button>
             </Link>
           </div>

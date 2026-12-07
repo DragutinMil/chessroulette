@@ -43,6 +43,11 @@ import {
   kpkWinningKingSquare,
   mateExplainHighlight,
   playWinChime,
+  opponentMemoryLines,
+  pickPawnPushMove,
+  recordGameMemory,
+  type GamePly,
+  type GameOutcome,
 } from './util';
 import { DailyLessonDialogContainer } from './DialogContainer/DailyLessonDialogContainer';
 import {
@@ -308,6 +313,9 @@ export const DailyLessonActivity = ({
     []
   );
   const lastMarkNudgeAtRef = useRef(0);
+  // Zadatak "tapni polje": pulsiranje oblacica sa zadatkom i brojac pokusaja poteza.
+  const [taskPulseKey, setTaskPulseKey] = useState(0);
+  const markWanderRef = useRef<{ id?: string; count: number }>({ count: 0 });
   // kind:'freePlay' (Day 14 "Your First Game") - broj odigranih poteza
   // (oba igraca zajedno) u tekucoj partiji, i koji indeksi iz
   // step.freePlayMessages su vec iskorisceni (nema ponavljanja u istoj
@@ -315,6 +323,12 @@ export const DailyLessonActivity = ({
   // prvi put i na "Play again" (Repeat).
   const freePlyCountRef = useRef(0);
   const freePlayUsedMsgsRef = useRef<Set<number>>(new Set());
+  // Potezi partije i poruka o prethodnoj partiji (pamcenje protivnika).
+  const freePlayPliesRef = useRef<GamePly[]>([]);
+  const gameRecordedRef = useRef(false);
+  const pendingMemoryFactRef = useRef<string | null>(null);
+  // Rezultat poslednje partije protiv bota (zavrsni popup bira ton po njemu).
+  const [gameOutcome, setGameOutcome] = useState<GameOutcome | null>(null);
   // Samo KORISNIKOVI potezi (ne Pawny-jevi) - za motivationMessages ucestalost
   // (prvih 5 - svaki put, do 15. - na svaki 3., posle - na svaki 5.).
   const userMoveCountRef = useRef(0);
@@ -499,6 +513,8 @@ export const DailyLessonActivity = ({
   const lessonState = currentChapter.dailyLesson;
   // Tekst lekcije na izabranom jeziku (kolacic lang), bez prevoda ostaje engleski.
   const lesson = localizeLesson(findLesson(lessonState.lessonId));
+  const lessonRef = useRef(lesson);
+  lessonRef.current = lesson;
   // Promena strane (beli/crni) izmedju primera: tabla se blago pretopi umesto treptaja.
   const boardFadeRef = useRef<HTMLDivElement>(null);
   const prevOrientationRef = useRef(currentChapter.orientation);
@@ -566,7 +582,11 @@ export const DailyLessonActivity = ({
   if (lesson && shuffledStepsRef.current?.lessonId !== lesson.id) {
     shuffledStepsRef.current = {
       lessonId: lesson.id,
-      steps: shuffleFrom(lesson.steps, lesson.shuffleStepsFrom),
+      steps: shuffleFrom(
+        lesson.steps,
+        lesson.shuffleStepsFrom,
+        lesson.sampleShuffledSteps
+      ),
     };
   }
   const steps = shuffledStepsRef.current?.steps ?? lesson?.steps ?? [];
@@ -604,7 +624,26 @@ export const DailyLessonActivity = ({
    * trenutak "skoci nazad" na stari segment pa se onda ponovo napuni na novi.
    */
   const stepIndexRef = useRef(lessonState.stepIndex);
-  const step: LessonStep | null = steps[stepIndexRef.current] ?? null;
+  const baseStep: LessonStep | null = steps[stepIndexRef.current] ?? null;
+  // LessonStep.altLines: izabrana alternativna linija tekuceg koraka.
+  const [altLine, setAltLine] = useState<{
+    stepId: string;
+    index: number;
+  } | null>(null);
+  const pendingAltMoveRef = useRef<ShortChessMove | null>(null);
+  const step: LessonStep | null = useMemo(() => {
+    const alt =
+      baseStep && altLine?.stepId === baseStep.id
+        ? baseStep.altLines?.[altLine.index]
+        : undefined;
+    if (!baseStep || !alt) return baseStep;
+    const {
+      firstMove: _firstMove,
+      afterReply: _afterReply,
+      ...overrides
+    } = alt;
+    return { ...baseStep, ...overrides };
+  }, [baseStep, altLine]);
 
   // Znak uz potez na tabli (??, !!, #...), kao na Lichess-u. Cita se iz
   // labele watch koraka iste partije, pa prati i setanje kroz notaciju.
@@ -617,15 +656,38 @@ export const DailyLessonActivity = ({
   const [backdropSquares, setBackdropSquares] = useState<
     LessonStep['boardBackdrop'] | null
   >(null);
-  // LessonStep.mateHighlight - posle mata objasni na tabli ko matira i sta blokira kralja.
+  // Posle mata tabla objasni ko matira i sta blokira kralja: podrazumevano svuda,
+  // osim kad korak ima svoje objasnjenje (quizBoardHighlight) ili mateHighlight: false.
   useEffect(() => {
-    if (!step?.mateHighlight) return;
-    const hl = mateExplainHighlight(currentChapter.displayFen);
-    if (!hl) return;
+    if (!step || step.mateHighlight === false) return;
+    // Pokazni korak (bez ponudjenih odgovora): mat oznake idu preko njegovih.
+    const isWatch = step.kind === 'quiz' && !step.quizOptions?.length;
+    if (!step.mateHighlight && step.quizBoardHighlight && !isWatch) return;
+    const mate = mateExplainHighlight(currentChapter.displayFen);
+    if (!mate) return;
+    const own = isWatch ? step.quizBoardHighlight : undefined;
+    const hl = own
+      ? {
+          arrows: [...(own.arrows ?? []), ...mate.arrows],
+          squares: [
+            ...(own.squares ?? []).filter(
+              (o) => !mate.squares.some((m) => m.square === o.square)
+            ),
+            ...mate.squares,
+          ],
+        }
+      : mate;
     // Mala pauza da ovo dodje POSLE ostalih oznaka zavrsetka koraka.
     const t = setTimeout(() => applyBoardHighlight(hl), 450);
     return () => clearTimeout(t);
   }, [currentChapter.displayFen, step?.id]);
+
+  // Tap korak: zadatak u chatu jednom pulsira, da se vidi da je sada tap, ne potez.
+  useEffect(() => {
+    if (step?.kind !== 'markSquares' || !step.markRetryOnWrong) return;
+    const t = setTimeout(() => setTaskPulseKey((k) => k + 1), 2600);
+    return () => clearTimeout(t);
+  }, [step?.id]);
 
   // Optimisticna pozicija se gasi tek kad Movex stigne do iste pozicije (bez trzaja nazad).
   useEffect(() => {
@@ -834,8 +896,7 @@ export const DailyLessonActivity = ({
     !!step &&
     (step.kind === 'freePlay'
       ? // freePlayGoal 'promote' usred lekcije - bezbedna dama dispatchuje progress 1
-        lessonState.completed ||
-        (step.freePlayGoal === 'promote' && progress >= 1)
+        lessonState.completed || (!!step.freePlayGoal && progress >= 1)
       : progress >= step.solution.length);
   // "Watch & learn" kviz korak bez quizOptions (npr. Day 10 primeri bez
   // poteza) i kind:'markSquares' - zavrsen je odmah/cim korisnik zavrsi
@@ -886,6 +947,28 @@ export const DailyLessonActivity = ({
         .slice(0, stepIndex)
         .filter((s) => !s.excludeFromProgress).length;
       const currentIsCountable = !steps[stepIndex]?.excludeFromProgress;
+      // Grupa poteza (Decoy: deo na tabli jednog primera) = jedan segment, puni se potez po potez.
+      const attaches = (i: number) =>
+        !!steps[i]?.excludeFromProgress && !!steps[i]?.progressAttachToPrevious;
+      const inGroup =
+        attaches(stepIndex) || (currentIsCountable && attaches(stepIndex + 1));
+      if (inGroup) {
+        let g = stepIndex;
+        while (g > 0 && attaches(g)) g--;
+        let end = g + 1;
+        while (attaches(end)) end++;
+        const size = end - g;
+        const done = stepIndex - g + (isStepComplete ? 1 : 0);
+        const segIndex = steps
+          .slice(0, g)
+          .filter((st) => !st.excludeFromProgress).length;
+        return {
+          total: countableTotal,
+          current: segIndex,
+          completed: segIndex,
+          currentFraction: Math.min(1, done / size),
+        };
+      }
       return {
         total: countableTotal,
         current: countableBefore,
@@ -1038,7 +1121,7 @@ export const DailyLessonActivity = ({
       nextLesson: dailyLesson
     ) => {
       const reply = resolveOpponentReply(fenAfterUserMove, replyUci);
-      if (!reply) return;
+      if (!reply) return null;
 
       await new Promise<void>((resolve) =>
         setTimeout(resolve, OPPONENT_REPLY_DELAY_MS)
@@ -1062,6 +1145,7 @@ export const DailyLessonActivity = ({
           },
         })
       );
+      return `${reply.from}${reply.to}`;
     },
     [dispatch, waitForChat]
   );
@@ -1161,6 +1245,18 @@ export const DailyLessonActivity = ({
         techniqueTipsUsedRef.current = new Set();
         lastHintQueenSquareRef.current = null;
         lastUserMoveRef.current = null;
+        freePlayPliesRef.current = [];
+        gameRecordedRef.current = false;
+        setGameOutcome(null);
+        pendingMemoryFactRef.current = null;
+        // Protivnik se seca tvoje prethodne partije (protiv drugog bota).
+        const memory = lessonRef.current?.opponentName
+          ? opponentMemoryLines(lessonRef.current.opponentName)
+          : null;
+        if (memory) {
+          pendingMemoryFactRef.current = memory.fact;
+          await sendPawnyMessage(memory.opener);
+        }
         setIsBusy(false);
         return;
       }
@@ -1335,6 +1431,7 @@ export const DailyLessonActivity = ({
       applyBoardHighlight,
       dispatch,
       sendCoachMessage,
+      sendPawnyMessage,
     ]
   );
 
@@ -1353,6 +1450,9 @@ export const DailyLessonActivity = ({
         !!target.continuesGame &&
         stepIndexRef.current === stepIndex - 1 &&
         gameHistory.length > 0;
+      // LessonStep.keepBoard: kviz zadrzava tablu i stranu prethodnog koraka.
+      const keepBoard =
+        !!target.keepBoard && stepIndexRef.current === stepIndex - 1;
 
       clearFeedback();
       if (!pendingEarlyMoveRef.current) setArrowsHiddenFrom(null);
@@ -1379,6 +1479,8 @@ export const DailyLessonActivity = ({
       // "zaglavljen" na broju sa proslog koraka i Hint dugme lazno javlja
       // da su hintovi vec potroseni na sasvim novom primeru).
       progressRef.current = 0;
+      setAltLine(null);
+      pendingAltMoveRef.current = null;
       hintsRef.current = 0;
       hintBaseRef.current = 0;
       setHintBase(0);
@@ -1411,7 +1513,7 @@ export const DailyLessonActivity = ({
             payload: FreeBoardHistory.getLastIndexInHistory(gameHistory),
           })
         );
-      } else {
+      } else if (!keepBoard) {
         await enqueueMovexUpdate(() =>
           dispatch({
             type: 'loadedChapter:import',
@@ -1419,12 +1521,14 @@ export const DailyLessonActivity = ({
           })
         );
       }
-      await enqueueMovexUpdate(() =>
-        dispatch({
-          type: 'loadedChapter:setOrientation',
-          payload: { color: target.orientation },
-        })
-      );
+      if (!keepBoard) {
+        await enqueueMovexUpdate(() =>
+          dispatch({
+            type: 'loadedChapter:setOrientation',
+            payload: { color: target.orientation },
+          })
+        );
+      }
       await enqueueMovexUpdate(() =>
         dispatch({
           type: 'loadedChapter:setDailyLesson',
@@ -1666,6 +1770,24 @@ export const DailyLessonActivity = ({
    * "sledeci skriptovan potez" - samo sahovski zavrsni ishod (mat/pat/remi)
    * zavrsava korak, bez obzira ko je odigrao poslednji potez.
    */
+  // Rezultat partije protiv bota se pamti jednom (za poruke sledeceg protivnika).
+  const rememberGame = useCallback(
+    (result: 'win' | 'loss' | 'draw') => {
+      if (!lesson?.opponentName || !step || gameRecordedRef.current) return;
+      gameRecordedRef.current = true;
+      setGameOutcome(
+        recordGameMemory(
+          lesson.id,
+          lesson.opponentName,
+          result,
+          freePlayPliesRef.current,
+          step.orientation
+        )
+      );
+    },
+    [lesson, step]
+  );
+
   const applyFreePlayPly = useCallback(
     async (move: ShortChessMove, fenBeforeMove: string) => {
       clearFeedback();
@@ -1701,14 +1823,22 @@ export const DailyLessonActivity = ({
           | 'b'
           | 'n',
       });
+      freePlayPliesRef.current.push({
+        san: playedPly.san,
+        color: playedPly.color,
+        captured: playedPly.captured,
+      });
 
       // LessonStep.freePlayGoal 'promote' - pobeda je bezbedna dama, svaki raniji kraj partije restartuje poziciju.
       if (step?.freePlayGoal === 'promote') {
         const safeQueen =
           playedPly.color === step.orientation &&
-          !!playedPly.promotion &&
-          !chess.isStalemate() &&
-          !chess.moves({ verbose: true }).some((m) => m.to === playedPly.to);
+          (chess.isCheckmate() ||
+            (!!playedPly.promotion &&
+              !chess.isStalemate() &&
+              !chess
+                .moves({ verbose: true })
+                .some((m) => m.to === playedPly.to)));
         if (safeQueen) {
           stepDoneSoundRef.current?.play().catch(() => {});
           await sendCoachMessage(step.doneText);
@@ -1739,8 +1869,33 @@ export const DailyLessonActivity = ({
           );
           freePlyCountRef.current = 0;
           setFreePlyCountState(0);
+          freePlayPliesRef.current = [];
           userMoveCountRef.current = 0;
           setTakeBackVersion((v) => v + 1);
+          setIsBusy(false);
+          return;
+        }
+      }
+
+      // LessonStep.freePlayGoal 'survive' - remi odrzan N poteza, ili partija zavrsena bez mata.
+      if (step?.freePlayGoal === 'survive') {
+        const held =
+          (playedPly.color === step.orientation &&
+            userMoveCountRef.current >= (step.freePlaySurviveMoves ?? 10)) ||
+          (chess.isGameOver() && !chess.isCheckmate());
+        if (held) {
+          stepDoneSoundRef.current?.play().catch(() => {});
+          await sendCoachMessage(step.doneText);
+          await enqueueMovexUpdate(() =>
+            dispatch({
+              type: 'loadedChapter:setDailyLesson',
+              payload: withCounters({
+                progress: 1,
+                popup: true,
+                completed: isLastStep,
+              }),
+            })
+          );
           setIsBusy(false);
           return;
         }
@@ -1763,6 +1918,7 @@ export const DailyLessonActivity = ({
           );
           freePlyCountRef.current = Math.max(0, freePlyCountRef.current - 1);
           setFreePlyCountState(freePlyCountRef.current);
+          freePlayPliesRef.current.pop();
           userMoveCountRef.current = Math.max(0, userMoveCountRef.current - 1);
           // Forsira remount MateDefenseEngine/PawnyEngine - ista zastita kao
           // rucno Take Back dugme (vidi onTakeBack), da eventualni "thinking"
@@ -1776,6 +1932,13 @@ export const DailyLessonActivity = ({
           setIsBusy(false);
           return;
         }
+        rememberGame(
+          chess.isCheckmate()
+            ? playedPly.color === step?.orientation
+              ? 'win'
+              : 'loss'
+            : 'draw'
+        );
         stepDoneSoundRef.current?.play().catch(() => {});
         await sendCoachMessage(step?.doneText ?? '');
         await enqueueMovexUpdate(() =>
@@ -1795,7 +1958,11 @@ export const DailyLessonActivity = ({
       // Pawny poruka na svakih 5 poteza (oba igraca zajedno), nasumicna, bez
       // ponavljanja u istoj partiji - kad se pool istroši, cuti do kraja.
       const pool = step?.freePlayMessages;
-      if (pool?.length && freePlyCountRef.current % 5 === 0) {
+      if (pendingMemoryFactRef.current && freePlyCountRef.current % 5 === 0) {
+        const fact = pendingMemoryFactRef.current;
+        pendingMemoryFactRef.current = null;
+        await sendPawnyMessage(fact);
+      } else if (pool?.length && freePlyCountRef.current % 5 === 0) {
         const unusedIndexes = pool
           .map((_, i) => i)
           .filter((i) => !freePlayUsedMsgsRef.current.has(i));
@@ -1826,6 +1993,7 @@ export const DailyLessonActivity = ({
       sendPawnyMessage,
       step,
       withCounters,
+      rememberGame,
     ]
   );
 
@@ -1903,12 +2071,40 @@ export const DailyLessonActivity = ({
         );
         return;
       }
+      // LessonStep.freePlayKeepZone - kralj van zone se vraca, osim ako nijedan potez ne ostaje u zoni.
+      const zone = step?.freePlayKeepZone;
+      if (zone) {
+        const kingSquare = (fen: string) =>
+          new Chess(fen)
+            .board()
+            .flat()
+            .find((p) => p?.type === 'k' && p.color === step.orientation)
+            ?.square;
+        const canStay = new Chess(fenBeforeMove)
+          .moves({ verbose: true })
+          .some((m) => {
+            const after = new Chess(fenBeforeMove);
+            after.move(m);
+            return zone.squares.includes(kingSquare(after.fen()) ?? '');
+          });
+        if (canStay && !zone.squares.includes(kingSquare(chess.fen()) ?? '')) {
+          clearFeedback();
+          setWrongSquare(move.to);
+          wrongMoveSoundRef.current!.currentTime = 0;
+          wrongMoveSoundRef.current?.play().catch(() => {});
+          errorsRef.current += 1;
+          totalErrorsRef.current += 1;
+          await sendCoachMessage(zone.wrongText);
+          return;
+        }
+      }
       // Figura ostaje na drop polju odmah, ne vraca se na polazno dok potez ceka u Movex redu.
       setFreePlayOptimisticFen(chess.fen());
 
       // LessonStep.freePlayKeepWinning - potez koji ispusta dobijenu poziciju se vraca.
       const keepWinning = step?.freePlayKeepWinning;
-      if (keepWinning && !chess.isGameOver()) {
+      const keepDraw = step?.freePlayKeepDraw;
+      if ((keepWinning || keepDraw) && !chess.isGameOver()) {
         setIsBusy(true);
         const lines = await analyzePosition(chess.fen(), {
           multiPv: 1,
@@ -1916,11 +2112,16 @@ export const DailyLessonActivity = ({
         });
         const top = lines?.[0];
         // Ocena je iz ugla protivnika (on je na potezu): negativno = korisnik dobija.
-        const stillWinning =
-          !top ||
-          (top.mate !== null
-            ? top.mate < 0
-            : (top.scoreCp ?? 0) <= -(keepWinning.minCp ?? 250));
+        // keepDraw: potez je dobar dok protivnik ne dobija (bez mata, ocena ispod praga).
+        const stillWinning = keepWinning
+          ? !top ||
+            (top.mate !== null
+              ? top.mate < 0
+              : (top.scoreCp ?? 0) <= -(keepWinning.minCp ?? 250))
+          : !top ||
+            (top.mate !== null
+              ? top.mate < 0
+              : (top.scoreCp ?? 0) < (keepDraw?.maxCp ?? 150));
         if (!stillWinning) {
           setFreePlayOptimisticFen(null);
           setIsBusy(false);
@@ -1933,8 +2134,10 @@ export const DailyLessonActivity = ({
           const uci = `${move.from}${move.to}`;
           const isFirstMove = userMoveCountRef.current === 0;
           await sendCoachMessage(
-            (isFirstMove && keepWinning.firstMoveTexts?.[uci]) ||
-              keepWinning.wrongText
+            (isFirstMove && keepWinning?.firstMoveTexts?.[uci]) ||
+              keepWinning?.wrongText ||
+              keepDraw?.wrongText ||
+              ''
           );
           return;
         }
@@ -1943,6 +2146,16 @@ export const DailyLessonActivity = ({
       // samo, ucestalost opada kroz partiju. Ne ceka se (await) - ide u isti
       // Movex red kao i sam potez ispod, redosled je i dalje tacan jer oba
       // prolaze kroz isti enqueueMovexUpdate niz.
+      // LessonStep.freePlayFirstMove - poruka samo na prvi korisnikov potez.
+      const firstMove = step?.freePlayFirstMove;
+      if (firstMove && userMoveCountRef.current === 0) {
+        const uci = `${move.from}${move.to}`;
+        sendCoachMessage(
+          uci === firstMove.uci
+            ? firstMove.rightText
+            : firstMove.otherTexts?.[uci] ?? firstMove.missText
+        );
+      }
       userMoveCountRef.current += 1;
       const n = userMoveCountRef.current;
       const shouldMotivate =
@@ -2060,10 +2273,29 @@ export const DailyLessonActivity = ({
         const [a, b] = kings;
         const df = Math.abs(a.charCodeAt(0) - b.charCodeAt(0));
         const dr = Math.abs(Number(a[1]) - Number(b[1]));
-        if ((df === 0 && dr === 2) || (df === 2 && dr === 0)) {
+        const isOpposition = (df === 0 && dr === 2) || (df === 2 && dr === 0);
+        if (isOpposition) {
           sendCoachMessage(
             oppositionPool[Math.floor(Math.random() * oppositionPool.length)]
           );
+        }
+        // LessonStep.waitingMoveCoachTexts - kralj stao na liniju pesaka, ispred njega.
+        const waitPool = step?.waitingMoveCoachTexts;
+        const played = chess.history({ verbose: true })[0];
+        const enemyPawn = chess
+          .board()
+          .flat()
+          .find((p) => p?.type === 'p' && p.color !== played?.color);
+        if (!isOpposition && waitPool?.length && played && enemyPawn) {
+          const sameFile = played.to[0] === enemyPawn.square[0];
+          const pr = Number(enemyPawn.square[1]);
+          const kr = Number(played.to[1]);
+          const inFront = enemyPawn.color === 'b' ? kr < pr : kr > pr;
+          if (sameFile && inFront && played.from[0] !== played.to[0]) {
+            sendCoachMessage(
+              waitPool[Math.floor(Math.random() * waitPool.length)]
+            );
+          }
         }
       }
 
@@ -2107,6 +2339,7 @@ export const DailyLessonActivity = ({
    * zavrsni tok kao mat/pat - ishod se ne pominje u tekstu (Day 14 spec). */
   const onDrawOffer = useCallback(async () => {
     if (!step) return;
+    rememberGame('draw');
     await sendPawnyMessage("Sure, let's call it a draw.");
     stepDoneSoundRef.current?.play().catch(() => {});
     await sendCoachMessage(step.doneText);
@@ -2116,12 +2349,20 @@ export const DailyLessonActivity = ({
         payload: withCounters({ progress: 1, popup: true, completed: true }),
       })
     );
-  }, [dispatch, sendCoachMessage, sendPawnyMessage, step, withCounters]);
+  }, [
+    dispatch,
+    sendCoachMessage,
+    sendPawnyMessage,
+    step,
+    withCounters,
+    rememberGame,
+  ]);
 
   /** kind:'freePlay' - Resign: odmah zavrsava partiju, isti zavrsni tekst
    * kao svaki drugi ishod (Day 14 namerno ne pominje ishod u tekstu). */
   const onResign = useCallback(async () => {
     if (!step) return;
+    rememberGame('loss');
     stepDoneSoundRef.current?.play().catch(() => {});
     await sendCoachMessage(step.doneText);
     await enqueueMovexUpdate(() =>
@@ -2130,7 +2371,7 @@ export const DailyLessonActivity = ({
         payload: withCounters({ progress: 1, popup: true, completed: true }),
       })
     );
-  }, [dispatch, sendCoachMessage, step, withCounters]);
+  }, [dispatch, sendCoachMessage, step, withCounters, rememberGame]);
 
   /** kind:'freePlay' - Take Back: vraca poslednja 2 poteza (korisnikov +
    * Pawny-jev odgovor), ODMAH - nema "pitaj protivnika" kao u pravom mecu,
@@ -2154,6 +2395,7 @@ export const DailyLessonActivity = ({
     );
     freePlyCountRef.current = Math.max(0, freePlyCountRef.current - 2);
     setFreePlyCountState(freePlyCountRef.current);
+    freePlayPliesRef.current.splice(-2, 2);
     userMoveCountRef.current = Math.max(0, userMoveCountRef.current - 1);
     setTakeBackVersion((v) => v + 1);
   }, [clearFeedback, currentChapter.notation.history, dispatch]);
@@ -2214,6 +2456,20 @@ export const DailyLessonActivity = ({
           await finalizeMarkAttemptRef.current?.(
             new Set(step.solution as Square[])
           );
+          return;
+        }
+        // Pokusaj poteza umesto tapa: prvo poruka, posle pulsira zadatak.
+        if (step.markRetryOnWrong) {
+          if (markWanderRef.current.id !== step.id)
+            markWanderRef.current = { id: step.id, count: 0 };
+          markWanderRef.current.count += 1;
+          if (markWanderRef.current.count === 1) {
+            sendCoachMessage(
+              '**This one is a tap, not a move.** Just tap the square.'
+            );
+          } else {
+            setTaskPulseKey((k) => k + 1);
+          }
         }
         return;
       }
@@ -2623,7 +2879,51 @@ export const DailyLessonActivity = ({
       // legalan potez koji dovede do mata/pata, ne samo jedan unapred
       // zamisljen (npr. kod stalemate zadatka cesto postoji vise ispravnih
       // poteza).
-      const isCorrect = step.goalCondition
+      // Drugi tacan prvi potez (altLines): prebaci liniju, potez se odigra posle rendera.
+      if (
+        currentProgress === 0 &&
+        step.altLines &&
+        altLine?.stepId !== step.id
+      ) {
+        const altIndex = step.altLines.findIndex(
+          (a) => a.firstMove === `${move.from}${move.to}`
+        );
+        if (altIndex !== -1) {
+          try {
+            const after = new Chess(currentChapter.displayFen);
+            if (after.move({ from: move.from, to: move.to, promotion: 'q' }))
+              setFreePlayOptimisticFen(after.fen());
+          } catch {
+            // nelegalno - bez optimisticnog prikaza
+          }
+          pendingAltMoveRef.current = move;
+          setAltLine({ stepId: step.id, index: altIndex });
+          return;
+        }
+      }
+
+      // LessonStep.matingFinal: poslednji potez je tacan ako daje mat (bilo koji mat).
+      const isMatingFinal =
+        !!step.matingFinal && currentProgress === step.solution.length - 1;
+      const isCorrect = isMatingFinal
+        ? (() => {
+            try {
+              const chess = new Chess(currentChapter.displayFen);
+              chess.move({
+                from: move.from,
+                to: move.to,
+                promotion: (move.promoteTo ?? 'q').toLowerCase() as
+                  | 'q'
+                  | 'r'
+                  | 'b'
+                  | 'n',
+              });
+              return chess.isCheckmate();
+            } catch {
+              return false;
+            }
+          })()
+        : step.goalCondition
         ? (() => {
             try {
               const chess = new Chess(currentChapter.displayFen);
@@ -2920,11 +3220,22 @@ export const DailyLessonActivity = ({
           );
         }
         progressRef.current = progressAfterUserMove + 1;
-        await playOpponentReply(
+        const playedReply = await playOpponentReply(
           fenAfterUserMove,
           replyUci,
           withCounters({ progress: progressAfterUserMove + 1 })
         );
+        // altLines.afterReply: protivnikov odgovor bira granu (sopstveno resenje i tekstovi).
+        // Samo nasumican odgovor bira granu (kasniji prinudni potezi ne).
+        const branchIndex =
+          playedReply && replyUci === ANY_LEGAL_REPLY
+            ? baseStep?.altLines?.findIndex(
+                (a) => a.afterReply === playedReply
+              ) ?? -1
+            : -1;
+        if (baseStep && branchIndex !== -1) {
+          setAltLine({ stepId: baseStep.id, index: branchIndex });
+        }
         if (
           plyHighlightBeforeReply &&
           plyHighlight &&
@@ -3067,8 +3378,17 @@ export const DailyLessonActivity = ({
       withCounters,
       applyBoardHighlight,
       countableIndexOf,
+      altLine,
     ]
   );
+
+  // altLines: potez koji je izabrao liniju se odigra kad step dobije njene podatke.
+  useEffect(() => {
+    const pending = pendingAltMoveRef.current;
+    if (!pending || !altLine || step?.id !== altLine.stepId) return;
+    pendingAltMoveRef.current = null;
+    onMove(pending);
+  }, [altLine]);
 
   /**
    * Klikabilno dugme sa potezom u AI chat-u (step.suggestedMove, npr. Day 17
@@ -3840,12 +4160,14 @@ export const DailyLessonActivity = ({
         }
         const phase = technique?.phase ?? 'mate';
         const isKpk = step.hintTechnique === 'kpkOpposition';
+        const isEngine = step.hintTechnique === 'engine';
         const data = await SendHintExplanation(
           currentChapter.displayFen,
           san,
           phase,
           currentChapter,
-          isKpk ? 'kpkOpposition' : undefined
+          isKpk ? 'kpkOpposition' : isEngine ? 'engine' : undefined,
+          isEngine ? lesson?.title : undefined
         );
         const phaseFallback: Record<typeof phase, string> = {
           box: 'Try {san}. It boxes the king in further before your own king comes up.',
@@ -3856,6 +4178,8 @@ export const DailyLessonActivity = ({
         const fallback = trf(
           isKpk
             ? 'Try {san}. Keep your king in front of the pawn and take the opposition.'
+            : isEngine
+            ? 'Try **{san}**.'
             : phaseFallback[phase],
           { san }
         );
@@ -3880,6 +4204,13 @@ export const DailyLessonActivity = ({
     // figuru ili potez na tabli - hint je tu samo JEDAN tekstualni trag, bez
     // dvostepenog sistema (nema sta drugo da se oznaci).
     if (step.kind === 'quiz') {
+      // Predlog jednog poteza: Hint pokazuje strelicu tog poteza.
+      if (step.quizMoveOptions?.length === 1 && !step.extraHintText) {
+        const uci = step.quizMoveOptions[0][0];
+        if (uci) setHintArrowMap(buildSolutionArrow(uci));
+        totalHintsRef.current += 1;
+        return;
+      }
       if (!step.extraHintText) return;
       // step.unlimitedQuizHint (Day 22 "Material") - ovde hint NE otkriva
       // resenje, samo podseca na vrednosti figura, pa nema razloga da se
@@ -4104,7 +4435,23 @@ export const DailyLessonActivity = ({
       : step.unorderedTargets
       ? resolveNextUnorderedTarget(currentChapter.displayFen, step)
       : (() => {
-          const uci = step.solution[progress];
+          // altMoves: ako glavni potez ne krece sa polja gde stoji figura, uzmi alternativu koja krece.
+          // Samo potez koji je stvarno legalan (ne protivnikova figura na tom polju).
+          const fromHasPiece = (u: string) => {
+            try {
+              return !!new Chess(currentChapter.displayFen).move({
+                from: u.slice(0, 2) as Square,
+                to: u.slice(2, 4) as Square,
+                promotion: u[4] ?? 'q',
+              });
+            } catch {
+              return false;
+            }
+          };
+          const uci = [
+            step.solution[progress],
+            ...(step.altMoves?.[progress] ?? []),
+          ].find((u) => u && fromHasPiece(u));
           return uci
             ? resolveSolutionMove(currentChapter.displayFen, uci)
             : null;
@@ -4173,6 +4520,7 @@ export const DailyLessonActivity = ({
     withCounters,
     applyBoardHighlight,
     liveHintLoading,
+    lesson?.title,
   ]);
 
   /** Repeat uvek vraca celu lekciju na prvi korak, ne samo tekuci. */
@@ -4185,7 +4533,11 @@ export const DailyLessonActivity = ({
     if (lesson) {
       shuffledStepsRef.current = {
         lessonId: lesson.id,
-        steps: shuffleFrom(lesson.steps, lesson.shuffleStepsFrom),
+        steps: shuffleFrom(
+          lesson.steps,
+          lesson.shuffleStepsFrom,
+          lesson.sampleShuffledSteps
+        ),
       };
     }
     return loadStep(0, {
@@ -4265,7 +4617,7 @@ export const DailyLessonActivity = ({
     const params = new URLSearchParams();
     params.set('activity', 'review');
     params.set('startingPgn', pgn);
-    params.set('opponentName', 'Pawny');
+    params.set('opponentName', lesson?.opponentName ?? 'Pawny');
     if (userData.user_id) params.set('userId', userData.user_id);
     const theme = new URLSearchParams(window.location.search).get('theme');
     if (theme) params.set('theme', theme);
@@ -4347,11 +4699,43 @@ export const DailyLessonActivity = ({
   ]);
 
   // freePlay - kao Match: ko je na potezu odredjuje turn (premove dok Pawny razmislja), ne isBusy.
+  // Pre-move: dok je protivnik na potezu, tabla prima potez i kad je app zauzet (odgovor ceka).
+  const opponentToMove =
+    !!step &&
+    (currentChapter.displayFen.split(' ')[1] as 'w' | 'b') !== step.orientation;
   const canPlay =
     !showIntro &&
     !preStepIntro &&
     (step?.kind === 'quiz' || !isStepComplete || stepDoneAwaitingNext) &&
-    (step?.kind === 'freePlay' || !isBusy || earlyMoveStep !== null);
+    (step?.kind === 'freePlay' ||
+      !isBusy ||
+      opponentToMove ||
+      earlyMoveStep !== null);
+
+  // Mat na tabli: matirani kralj pada na bok (ista animacija kao u partijama, animate-kingFall).
+  // Pat na tabli: preko table oznaka STALEMATE i 1/2-1/2.
+  const isStalemateOnBoard = (() => {
+    try {
+      return new Chess(currentChapter.displayFen).isStalemate();
+    } catch {
+      return false;
+    }
+  })();
+  const matedKingSquare = (() => {
+    try {
+      const c = new Chess(currentChapter.displayFen);
+      if (!c.isCheckmate()) return null;
+      const t = c.turn();
+      return (
+        c
+          .board()
+          .flat()
+          .find((pc) => pc && pc.type === 'k' && pc.color === t)?.square ?? null
+      );
+    } catch {
+      return null;
+    }
+  })();
 
   // Popup serija (intro/preStepIntro/End Screen) - ISTA za Lesson.boardless
   // i standardne lekcije, pa se izvlaci jednom i deli ispod umesto
@@ -4399,6 +4783,7 @@ export const DailyLessonActivity = ({
         preStepIntro={preStepIntro}
         onDismissPreStepIntro={onDismissPreStepIntro}
         wrongQuizSteps={wrongQuizSteps}
+        gameOutcome={gameOutcome}
       />
     </>
   );
@@ -4531,6 +4916,7 @@ export const DailyLessonActivity = ({
         onTakeBack={onTakeBack}
         onResign={onResign}
         canTakeBack={freePlyCountState >= 2}
+        pulseTaskKey={taskPulseKey}
         onMessage={async (payload) =>
           await enqueueMovexUpdate(() =>
             dispatch({ type: 'loadedChapter:writeMessage', payload })
@@ -4611,11 +4997,13 @@ export const DailyLessonActivity = ({
               randomMoveChance={step.pawnyRandomMoveChance}
               rating={pawnyRating ?? undefined}
               ratingConfig={lesson?.pawnyRating}
+              guardQueen={!!lesson?.pawnyGuardQueen}
             />
           )}
           {step?.kind === 'freePlay' && step.strongOpponent && (
             <MateDefenseEngine
               key={takeBackVersion}
+              pickMove={step.opponentPushesPawn ? pickPawnPushMove : undefined}
               fen={currentChapter.displayFen}
               active={
                 !isStepComplete &&
@@ -4660,12 +5048,38 @@ export const DailyLessonActivity = ({
               ref={boardFadeRef}
               // Skriveno dok Movex ne posalje novu stranu (FEN stize pre orientation).
               style={{
+                position: 'relative',
                 opacity:
                   step && step.orientation !== currentChapter.orientation
                     ? 0
                     : undefined,
               }}
             >
+              {/* LessonStep.dimBoard - kviz nevezan za tablu, tabla zatamnjena. */}
+              {step?.dimBoard && (
+                <div
+                  className="pointer-events-none absolute inset-0 z-[25] rounded-lg animate-fadeIn"
+                  style={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
+                />
+              )}
+              {isStalemateOnBoard && (
+                <div className="pointer-events-none absolute inset-0 z-[20] flex items-center justify-center">
+                  <div
+                    className="animate-fadeIn flex flex-col items-center gap-1 rounded-2xl border-2 border-[#11C6D1] px-6 py-3 shadow-[0_0_40px_rgba(17,198,209,0.45)]"
+                    style={{ backgroundColor: 'rgba(6, 20, 26, 0.93)' }}
+                  >
+                    <span className="text-[13px] font-extrabold uppercase tracking-[0.2em] text-[#11C6D1]">
+                      Stalemate
+                    </span>
+                    <span className="text-3xl font-extrabold text-white tabular-nums">
+                      ½-½
+                    </span>
+                    <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-300">
+                      No legal move, no check. Draw.
+                    </span>
+                  </div>
+                </div>
+              )}
               <DailyLessonBoard
                 // Forsira remount table na SVAKI prelazak koraka, cak i kad dva
                 // uzastopna koraka dele IDENTICAN FEN (npr. Day 11 A1/A2 obe
@@ -4683,10 +5097,10 @@ export const DailyLessonActivity = ({
                 forceUserTurn={
                   (stepDoneAwaitingNext ||
                     !!step?.markSquaresMoveAccept ||
-                    // Watch/staticni primer - pokusaj ide u onMove (poruka), ne u premove.
-                    (step?.kind === 'quiz' &&
-                      !step.quizOptions &&
-                      !step.quizMoveOptions)) &&
+                    (step?.kind === 'markSquares' && !!step.markRetryOnWrong) ||
+                    // Kviz (pitanje, watch primer, odgovor ceka Next) - potez ide u onMove
+                    // (poruka + treptanje Next), ne u premove. Osim Decoy predloga bez Next.
+                    (step?.kind === 'quiz' && !step.advanceAfterDemo)) &&
                   !isBusy
                 }
                 circlesMap={currentChapter.circlesMap}
@@ -4719,9 +5133,21 @@ export const DailyLessonActivity = ({
                 anyPieceDraggable={
                   step?.kind === 'quiz' ||
                   stepDoneAwaitingNext ||
-                  !!step?.markSquaresMoveAccept
+                  !!step?.markSquaresMoveAccept ||
+                  (step?.kind === 'markSquares' && !!step.markRetryOnWrong)
                 }
-                squareRenderer={({ square, children }) => {
+                squareRenderer={({ square, children: rawChildren }) => {
+                  const children =
+                    square === matedKingSquare ? (
+                      <div
+                        className="animate-kingFall"
+                        style={{ width: '100%', height: '100%' }}
+                      >
+                        {rawChildren}
+                      </div>
+                    ) : (
+                      rawChildren
+                    );
                   // kind:'markSquares' - desni klik (desktop) ili tap (mobilni)
                   // obelezava/skida oznaku sa JEDNOG polja. Potpuno nezavisno od
                   // drag-figuru mehanizma (prazna tabla, nema sta da se vuce).
@@ -5144,6 +5570,18 @@ export const DailyLessonActivity = ({
                   // figuru u Part C bio je NEGDE DRUGDE - vidi ChessFENBoard.
                   // validateFenString u util-kit, popravljeno u lessonDatabase.ts
                   // FEN-ovima, ne ovde).
+                  if (square === matedKingSquare)
+                    return (
+                      <div
+                        style={{
+                          position: 'relative',
+                          width: '100%',
+                          height: '100%',
+                        }}
+                      >
+                        {children}
+                      </div>
+                    );
                   return null as unknown as React.JSX.Element;
                 }}
                 onMove={onMove}
