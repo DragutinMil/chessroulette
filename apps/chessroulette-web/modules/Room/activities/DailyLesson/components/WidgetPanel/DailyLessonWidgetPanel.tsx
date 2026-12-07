@@ -715,7 +715,8 @@ export const DailyLessonWidgetPanel = ({
                         : 'PaperAirplaneIcon'
                     }
                     iconKind="outline"
-                    iconClassName="text-green-800"
+                    // na hover pozadina je #07DA63 kao ikonica - tamna da se X/avion vidi
+                    iconClassName="text-green-800 group-hover:text-indigo-1300"
                     className="flex-shrink-0 px-4 py-2 duration-200"
                   />
                 </div>
