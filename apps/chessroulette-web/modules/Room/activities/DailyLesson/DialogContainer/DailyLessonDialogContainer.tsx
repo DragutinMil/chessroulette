@@ -12,6 +12,7 @@ import {
   LessonStep,
   getLessonsPagePath,
 } from '../lessonDatabase';
+import { tr } from '../lessonI18n';
 
 // Popup-ovi (ovaj fajl) naglasavaju **bold** ZELENOM bojom umesto obicnog
 // bold-a - za razliku od Conversation.tsx (AI chat) gde ostaje cist bold.
@@ -352,7 +353,7 @@ const OpponentIntroCard = ({
             <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(11,26,18,0.95))]" />
             <div className="op-opp-shine pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_30%,rgba(255,255,255,0.18)_45%,transparent_60%)]" />
             <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#3FE0E8] backdrop-blur">
-              Your opponent
+              {tr('Your opponent')}
             </span>
             {rating && (
               <span className="absolute right-3 top-3 rounded-full bg-[#11C6D1] px-2.5 py-1 text-[12px] font-extrabold text-[#001008] tabular-nums shadow-[0_4px_14px_rgba(17,198,209,0.45)]">
@@ -513,7 +514,7 @@ const PieceIntroAnimation = ({
   if (movement === 'mascot')
     return (
       <MascotIntroBanner
-        bannerText={bannerText ?? 'Meet Pawny'}
+        bannerText={bannerText ?? tr('Meet Pawny')}
         subBannerText={subBannerText}
         mascotSrc={mascotSrc}
         framed={mascotFramed}
@@ -521,7 +522,7 @@ const PieceIntroAnimation = ({
     );
   if (movement === 'static')
     return (
-      <StaticIntroBanner glyph={glyph} bannerText={bannerText ?? 'Time!'} />
+      <StaticIntroBanner glyph={glyph} bannerText={bannerText ?? tr('Time!')} />
     );
 
   return (
@@ -953,12 +954,12 @@ const GraduationScore = ({
             {Math.round(pct * 100)}%
           </span>
           <span className="mt-1 text-[11px] text-slate-400 tabular-nums">
-            {Math.round(score * 100) / 100} / {maxScore} pts
+            {Math.round(score * 100) / 100} / {maxScore} {tr('pts')}
           </span>
         </div>
       </div>
       <p className="mt-2 text-[10px] uppercase tracking-[0.14em] text-slate-500">
-        Pass mark {Math.round(passThreshold * 100)}%
+        {tr('Pass mark')} {Math.round(passThreshold * 100)}%
       </p>
       <div className="mt-3 flex flex-wrap justify-center gap-[5px]">
         {Array.from({ length: questionCount }, (_, i) => {
@@ -983,11 +984,11 @@ const GraduationScore = ({
       <div className="mt-2 flex items-center gap-3 text-[10px] text-slate-500">
         <span className="flex items-center gap-1">
           <span className="h-[6px] w-[6px] rounded-full bg-[#07DA63]" />
-          First try
+          {tr('First try')}
         </span>
         <span className="flex items-center gap-1">
           <span className="h-[6px] w-[6px] rounded-full bg-[#f2358d]" />
-          Missed or retried
+          {tr('Missed or retried')}
         </span>
       </div>
     </div>
@@ -1264,7 +1265,7 @@ export const DailyLessonDialogContainer = ({
                 }}
               >
                 <Icon name="PlayIcon" kind="outline" className="h-6 w-6" />
-                {introStep?.buttonText ?? "Let's start"}
+                {introStep?.buttonText ?? tr("Let's start")}
                 <span className="pointer-events-none absolute bottom-0 left-1/2 h-[2px] w-2/3 -translate-x-1/2 rounded-full bg-gradient-to-r from-transparent via-[#07DA63] to-transparent opacity-80 transition-opacity group-hover:opacity-100" />
               </button>
             ) : (
@@ -1282,7 +1283,7 @@ export const DailyLessonDialogContainer = ({
                   }
                 }}
               >
-                &nbsp;{introStep?.buttonText ?? "Let's start"}
+                &nbsp;{introStep?.buttonText ?? tr("Let's start")}
               </ButtonGreen>
             )}
           </div>
@@ -1434,7 +1435,7 @@ export const DailyLessonDialogContainer = ({
               ? gameEnd.title
               : graduationResult
               ? graduationResult.title
-              : lesson?.endScreenTitle ?? 'Lesson complete! 🎉'}
+              : lesson?.endScreenTitle ?? tr('Lesson complete! 🎉')}
           </span>
         }
         content={
@@ -1452,7 +1453,7 @@ export const DailyLessonDialogContainer = ({
             {scoreTier && (
               <div className="mt-3 w-full border border-[#07DA63]/30 bg-[#07DA63]/[0.07] rounded-xl px-3 py-2.5 text-center">
                 <p className="text-[#07DA63] text-xs font-bold tracking-wide uppercase">
-                  {scoreTier.correctCount}/{scoreTier.total} correct ·{' '}
+                  {scoreTier.correctCount}/{scoreTier.total} {tr('correct')} ·{' '}
                   {scoreTier.title}
                 </p>
                 <p className="text-slate-300 text-xs mt-1">
@@ -1479,21 +1480,23 @@ export const DailyLessonDialogContainer = ({
             >
               <span className="flex items-center gap-1">
                 <Icon name="LightBulbIcon" kind="outline" className="h-4 w-4" />
-                {lessonState.totalHints} hint
-                {lessonState.totalHints !== 1 ? 's' : ''}
+                {lessonState.totalHints}{' '}
+                {tr(lessonState.totalHints !== 1 ? 'hints' : 'hint')}
               </span>
               <span className="flex items-center gap-1">
                 <Icon name="XMarkIcon" kind="outline" className="h-4 w-4" />
-                {errorCount} error
-                {errorCount !== 1 ? 's' : ''}
+                {errorCount} {tr(errorCount !== 1 ? 'errors' : 'error')}
               </span>
             </div>
             {/* "Mastered ... today" tagline ne odgovara jednom ocenjenom
                 testu (graduationTest) - preskace se tamo. */}
             {!graduationResult && !gameEnd && (
               <p className="text-slate-400 text-xs text-center mt-3">
-                You mastered the {lesson?.piece.name ?? 'piece'} today. Come
-                back tomorrow for the next lesson!
+                {tr(
+                  `You mastered the ${
+                    lesson?.piece.name ?? 'piece'
+                  } today. Come back tomorrow for the next lesson!`
+                )}
               </p>
             )}
             {/* Neke lekcije (npr. Day 13 Openings) zamenjuju standardni red
@@ -1506,115 +1509,119 @@ export const DailyLessonDialogContainer = ({
                 ? graduationResult.buttons
                 : lesson?.endScreenButtons
             ) ? (
-              (graduationResult
-                ? graduationResult.buttons
-                : lesson!.endScreenButtons!
-              ).map((btn, i) => (
-                <ButtonGreen
-                  key={btn.label}
-                  icon={
-                    btn.action === 'repeat'
-                      ? 'ArrowPathIcon'
-                      : btn.action === 'done'
-                      ? 'CheckIcon'
-                      : btn.action === 'review'
-                      ? 'ChartBarIcon'
-                      : btn.action === 'play'
-                      ? 'PlayIcon'
-                      : btn.action === 'testOpening'
-                      ? 'AcademicCapIcon'
-                      : btn.action === 'nextLesson' ||
-                        btn.action === 'placeholder'
-                      ? 'ArrowRightIcon'
-                      : 'LightBulbIcon'
-                  }
-                  iconKind="outline"
-                  size="lg"
-                  className="w-full text-[16px] h-[44px] rounded-[22px]"
-                  style={{
-                    marginTop: i === 0 ? 20 : 12,
-                    // isti zeleni Next Lesson kao na standardnom End Screen-u
-                    ...(btn.action === 'nextLesson' && onNextLesson
-                      ? {
-                          backgroundColor: 'rgba(7, 218, 99)',
-                          color: '#000000',
-                        }
-                      : {}),
-                    ...(btn.action === 'placeholder' ? { opacity: 0.45 } : {}),
-                  }}
-                  disabled={btn.action === 'nextLesson' && !onNextLesson}
-                  tooltip={
-                    btn.action === 'placeholder'
-                      ? (btn as { tooltip?: string }).tooltip ?? 'Coming soon'
-                      : btn.action === 'nextLesson' && !onNextLesson
-                      ? 'More lessons coming soon'
-                      : undefined
-                  }
-                  onClick={
-                    btn.action === 'repeat'
-                      ? () => {
-                          onDismissCelebration();
-                          onRepeatLesson();
-                        }
-                      : btn.action === 'done'
-                      ? () => {
-                          window.location.href = getLessonsPagePath(lesson?.id);
-                        }
-                      : btn.action === 'review'
-                      ? onGameReview
-                      : btn.action === 'play'
-                      ? () => {
-                          // Vodi na Play (matchmaking) stranicu glavne
-                          // web-app, isto kao postojece "Home" dugme u
-                          // Puzzle aktivnosti (puzzleAi), samo druga ruta.
-                          window.location.href =
-                            'https://app.outpostchess.com/intsearch';
-                        }
-                      : btn.action === 'testOpening'
-                      ? () => {
-                          onDismissCelebration();
-                          onTestOpening?.();
-                        }
-                      : btn.action === 'nextLesson'
-                      ? onNextLesson
-                      : () =>
-                          setPlaceholderNote(
-                            (btn as { tooltip?: string }).tooltip ??
-                              'Coming soon'
-                          )
-                  }
-                >
-                  &nbsp;{btn.label}
-                </ButtonGreen>
-              ))
+              (
+                (graduationResult
+                  ? graduationResult.buttons
+                  : lesson!.endScreenButtons!) as {
+                  label: string;
+                  action: string;
+                  tooltip?: string;
+                }[]
+              )
+                // Next Lesson samo bez PRO-a (paywall); sledecu lekciju inace otvara spisak lekcija
+                .filter((btn) => btn.action !== 'nextLesson' || !!onNextLesson)
+                .map((btn, i) => (
+                  <ButtonGreen
+                    key={btn.label}
+                    icon={
+                      btn.action === 'repeat'
+                        ? 'ArrowPathIcon'
+                        : btn.action === 'done'
+                        ? 'CheckIcon'
+                        : btn.action === 'review'
+                        ? 'ChartBarIcon'
+                        : btn.action === 'play'
+                        ? 'PlayIcon'
+                        : btn.action === 'testOpening'
+                        ? 'AcademicCapIcon'
+                        : btn.action === 'nextLesson' ||
+                          btn.action === 'placeholder'
+                        ? 'ArrowRightIcon'
+                        : 'LightBulbIcon'
+                    }
+                    iconKind="outline"
+                    size="lg"
+                    className="w-full text-[16px] h-[44px] rounded-[22px]"
+                    style={{
+                      marginTop: i === 0 ? 20 : 12,
+                      // isti zeleni Next Lesson kao na standardnom End Screen-u
+                      ...(btn.action === 'nextLesson' && onNextLesson
+                        ? {
+                            backgroundColor: 'rgba(7, 218, 99)',
+                            color: '#000000',
+                          }
+                        : {}),
+                      ...(btn.action === 'placeholder'
+                        ? { opacity: 0.45 }
+                        : {}),
+                    }}
+                    disabled={btn.action === 'nextLesson' && !onNextLesson}
+                    tooltip={
+                      btn.action === 'placeholder'
+                        ? (btn as { tooltip?: string }).tooltip ??
+                          tr('Coming soon')
+                        : btn.action === 'nextLesson' && !onNextLesson
+                        ? tr('More lessons coming soon')
+                        : undefined
+                    }
+                    onClick={
+                      btn.action === 'repeat'
+                        ? () => {
+                            onDismissCelebration();
+                            onRepeatLesson();
+                          }
+                        : btn.action === 'done'
+                        ? () => {
+                            window.location.href = getLessonsPagePath(
+                              lesson?.id
+                            );
+                          }
+                        : btn.action === 'review'
+                        ? onGameReview
+                        : btn.action === 'play'
+                        ? () => {
+                            // Vodi na Play (matchmaking) stranicu glavne
+                            // web-app, isto kao postojece "Home" dugme u
+                            // Puzzle aktivnosti (puzzleAi), samo druga ruta.
+                            window.location.href =
+                              'https://app.outpostchess.com/intsearch';
+                          }
+                        : btn.action === 'testOpening'
+                        ? () => {
+                            onDismissCelebration();
+                            onTestOpening?.();
+                          }
+                        : btn.action === 'nextLesson'
+                        ? onNextLesson
+                        : () =>
+                            setPlaceholderNote(
+                              (btn as { tooltip?: string }).tooltip ??
+                                tr('Coming soon')
+                            )
+                    }
+                  >
+                    &nbsp;{btn.label}
+                  </ButtonGreen>
+                ))
             ) : (
               <>
-                {/* Next Lesson ostaje uvek u End Screen-u, i kad sledeca
-                    lekcija jos ne postoji u bazi - samo se ugasi dok se ne
-                    doda (Path 1, 31 lekcija ukupno), ne zeli se da se ceo red
-                    dugmadi pomera. */}
-                <ButtonGreen
-                  icon="ArrowRightIcon"
-                  iconKind="outline"
-                  size="lg"
-                  className="w-full text-[16px] h-[44px] rounded-[22px] transition-[filter,transform] duration-150 hover:brightness-110 hover:scale-[1.02] active:scale-[0.98]"
-                  style={
-                    onNextLesson
-                      ? {
-                          marginTop: 20,
-                          backgroundColor: 'rgba(7, 218, 99)',
-                          color: '#000000',
-                        }
-                      : { marginTop: 20 }
-                  }
-                  disabled={!onNextLesson}
-                  tooltip={
-                    onNextLesson ? undefined : 'More lessons coming soon'
-                  }
-                  onClick={onNextLesson}
-                >
-                  &nbsp;Next Lesson
-                </ButtonGreen>
+                {/* Next Lesson samo bez PRO-a (paywall); PRO vidi Repeat i Done, sledecu otvara spisak lekcija */}
+                {onNextLesson && (
+                  <ButtonGreen
+                    icon="ArrowRightIcon"
+                    iconKind="outline"
+                    size="lg"
+                    className="w-full text-[16px] h-[44px] rounded-[22px] transition-[filter,transform] duration-150 hover:brightness-110 hover:scale-[1.02] active:scale-[0.98]"
+                    style={{
+                      marginTop: 20,
+                      backgroundColor: 'rgba(7, 218, 99)',
+                      color: '#000000',
+                    }}
+                    onClick={onNextLesson}
+                  >
+                    &nbsp;{tr('Next Lesson')}
+                  </ButtonGreen>
+                )}
                 <ButtonGreen
                   icon="ArrowPathIcon"
                   iconKind="outline"
@@ -1626,7 +1633,7 @@ export const DailyLessonDialogContainer = ({
                     onRepeatLesson();
                   }}
                 >
-                  &nbsp;Repeat
+                  &nbsp;{tr('Repeat')}
                 </ButtonGreen>
                 <ButtonGreen
                   icon="CheckIcon"
@@ -1638,7 +1645,7 @@ export const DailyLessonDialogContainer = ({
                     window.location.href = getLessonsPagePath(lesson?.id);
                   }}
                 >
-                  &nbsp;Done
+                  &nbsp;{tr('Done')}
                 </ButtonGreen>
               </>
             )}

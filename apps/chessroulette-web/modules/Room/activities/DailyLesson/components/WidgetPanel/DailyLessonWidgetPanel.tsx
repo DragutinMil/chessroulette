@@ -8,6 +8,7 @@ import { useExtraBottomGap } from '@app/hooks/useExtraBottomGap';
 import type { ChapterState, Message, UserData, dailyLesson } from '../../movex';
 import type { Lesson, LessonStep } from '../../lessonDatabase';
 import { MAX_HINTS_PER_STEP } from '../../lessonDatabase';
+import { tr } from '../../lessonI18n';
 import Conversation from './Conversation';
 import {
   SendQuestionCoach,
@@ -386,12 +387,13 @@ export const DailyLessonWidgetPanel = ({
       // dobija drugaciji, opustenji fallback - OK je pogresiti, odgovor se
       // bira iznad, objasnjenje stize bilo kako bilo. markSquares ima Hint
       // dugme (pokazuje tacna polja), pa ga pominjemo eksplicitno.
-      const fallback =
+      const fallback = tr(
         step?.kind === 'quiz'
           ? "Didn't catch that. Pick an answer above. **Right or wrong**, I'll explain it."
           : step?.kind === 'markSquares'
           ? "Didn't catch that. **Right-click** the squares you think are right (long-press on mobile). Stuck? Tap **Hint**."
-          : "Didn't catch that. Stuck? Tap **Hint** below.";
+          : "Didn't catch that. Stuck? Tap **Hint** below."
+      );
       onMessage({
         content: answerText
           ? emphasizeKeyPoints(answerText)
@@ -495,7 +497,7 @@ export const DailyLessonWidgetPanel = ({
             }
           >
             <p className="font-bold">
-              {liveHintLoading ? 'Thinking...' : 'Hint'}
+              {tr(liveHintLoading ? 'Thinking...' : 'Hint')}
             </p>
           </ButtonGreen>
         )}
@@ -512,7 +514,7 @@ export const DailyLessonWidgetPanel = ({
               window.location.href = 'https://app.outpostchess.com/online-list';
             }}
           >
-            <p className="whitespace-nowrap">Play</p>
+            <p className="whitespace-nowrap">{tr('Play')}</p>
           </ButtonGreen>
           <ButtonGreen
             onClick={onRepeatLesson}
@@ -522,9 +524,9 @@ export const DailyLessonWidgetPanel = ({
             className="md:max-w-[130px] max-w-[130px] px-4"
             style={{ maxWidth: smallMobile ? '90px' : '' }}
             disabled={isBusy}
-            title="Restart the whole lesson"
+            title={tr('Restart the whole lesson')}
           >
-            <p className="whitespace-nowrap">Repeat</p>
+            <p className="whitespace-nowrap">{tr('Repeat')}</p>
           </ButtonGreen>
         </>
       ) : step?.kind === 'freePlay' &&
@@ -540,7 +542,7 @@ export const DailyLessonWidgetPanel = ({
           style={{ maxWidth: smallMobile ? '90px' : '' }}
           disabled={isBusy || !canTakeBack}
         >
-          <p className="whitespace-nowrap">Take Back</p>
+          <p className="whitespace-nowrap">{tr('Take Back')}</p>
         </ButtonGreen>
       ) : step?.kind === 'freePlay' &&
         !step.freePlayGoal &&
@@ -607,7 +609,7 @@ export const DailyLessonWidgetPanel = ({
             {answerViaNext
               ? step?.quizOptions?.[0]
               : (buttonsBesideProgress && step?.nextButtonTextMobile) ||
-                (step?.nextButtonText ?? 'Next')}
+                tr(step?.nextButtonText ?? 'Next')}
           </p>
         </ButtonGreen>
       )}
@@ -696,7 +698,7 @@ export const DailyLessonWidgetPanel = ({
                 >
                   <input
                     type="text"
-                    placeholder="Ask your coach..."
+                    placeholder={tr('Ask your coach...')}
                     value={question}
                     autoFocus={isMobile}
                     style={{ boxShadow: '0px 0px 10px 0px #07DA6380' }}
@@ -725,7 +727,7 @@ export const DailyLessonWidgetPanel = ({
                         ? 'bg-red-500/80 text-white'
                         : 'bg-[#D9D9D9]/20 opacity-30 text-slate-300 hover:bg-slate-600 border border-conversation-100'
                     }`}
-                    title={isListening ? 'Stop listening' : 'Voice input'}
+                    title={tr(isListening ? 'Stop listening' : 'Voice input')}
                   />
                   <ButtonGreen
                     size="md"
@@ -747,7 +749,8 @@ export const DailyLessonWidgetPanel = ({
                         : 'PaperAirplaneIcon'
                     }
                     iconKind="outline"
-                    iconClassName="text-green-800"
+                    // na hover pozadina je #07DA63 kao ikonica - tamna da se X/avion vidi
+                    iconClassName="text-green-800 group-hover:text-indigo-1300"
                     className="flex-shrink-0 px-4 py-2 duration-200"
                   />
                 </div>
@@ -779,7 +782,7 @@ export const DailyLessonWidgetPanel = ({
               // U lekciji se potezi ne brisu - notacija je samo za pregled.
               onDelete={() => {}}
               isFocusedInput={isFocusedInput}
-              emptyContent="Play a move, make magic✨"
+              emptyContent={tr('Play a move, make magic✨')}
             />
           </div>
         </div>

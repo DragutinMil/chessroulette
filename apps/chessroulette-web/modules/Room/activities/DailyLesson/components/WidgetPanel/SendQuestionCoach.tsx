@@ -5,6 +5,7 @@ import { analyzePosition, EngineLine } from '../../lessonEngine';
 
 import type { ChapterState } from '../../movex/types';
 import type { Lesson, LessonStep } from '../../lessonDatabase';
+import { coachLanguageLine } from '../../lessonI18n';
 
 const UI_CONTROLS = `
 UI CONTROLS AVAILABLE TO THE USER:
@@ -19,7 +20,6 @@ Lead with the point. One or two short sentences. Go longer only when the questio
 No filler, no restating the question, no "great question", no em dashes.
 Always bold the key point with **double asterisks**: one or two short phrases per answer, such as a move (**Nf3**), a piece (**Queen**), a square (**e4**) or the core idea (**protect your King**). Never bold a whole sentence. Never start the answer with bold text.
 Never use jargon without explaining it.
-Answer in the language the QUESTION is written in. Moves and squares stay in standard notation (Nf3, e4).
 `.trim();
 
 // pitanje ne ceka engine duze od ovoga, bez ENGINE bloka ide kao ranije
@@ -34,8 +34,9 @@ const PIECE_LABELS: Record<string, string> = {
   q: 'Queen',
 };
 
+// drugi deo su portugalski, spanski, francuski i nemacki nazivi (bez tour/fou, to su i obicne reci); granica reci se proverava u emphasizeKeyPoints
 const KEY_POINT_REGEX =
-  /\b(?:O-O(?:-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?|Kings?|Queens?|Rooks?|Bishops?|Knights?|Pawns?|checkmate|stalemate)\b/g;
+  /\b(?:O-O(?:-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?|Kings?|Queens?|Rooks?|Bishops?|Knights?|Pawns?|checkmate|stalemate)\b|(?:[Rr]eis?|[Rr]ey(?:es)?|[Rr]ois?|König(?:e)?|[Dd]amas?|[Dd]ames?|Damen|[Tt]orres?|Turm|Türme|[Bb]ispos?|[Aa]lfil(?:es)?|Läufer|[Cc]avalos?|[Cc]aballos?|[Cc]avaliers?|Springer|[Pp]eão|[Pp]eões|[Pp]eón|[Pp]eones|[Pp]ions?|Bauern?|xeque-mate|jaque mate|échec et mat|Schachmatt|afogamento|ahogado|pat|Patt)/g;
 const MAX_KEY_POINTS = 2;
 
 // AI cesto vrati odgovor bez **, pa sami podebljamo do dve poente (potez/polje, figura)
@@ -45,6 +46,9 @@ export function emphasizeKeyPoints(text: string): string {
   let count = 0;
   return text.replace(KEY_POINT_REGEX, (match, offset: number) => {
     if (count >= MAX_KEY_POINTS || offset === 0) return match;
+    // deo duze reci (npr. "dama" u "madama") se ne podebljava
+    const around = text[offset - 1] + (text[offset + match.length] ?? '');
+    if (/\p{L}/u.test(around)) return match;
     // potezi sa brojem (1. e4 e5) su klikabilna dugmad u chatu, ne smeju dobiti **
     if (/\d+\.(?:\.\.)?\s*(?:\S+\s+)?$/.test(text.slice(0, offset)))
       return match;
@@ -102,6 +106,8 @@ export async function SendQuestionCoach(
     (engineContext ? '\n\n' + engineContext : '') +
     '\n\n' +
     COACH_STYLE +
+    '\n' +
+    coachLanguageLine() +
     '\n\n' +
     UI_CONTROLS;
 

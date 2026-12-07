@@ -4,6 +4,7 @@ import { ButtonGreen } from '@app/components/Button/ButtonGreen';
 // import { Message } from '../../movex';
 import { parseMessageMoves } from '../../util';
 import { FreeBoardNotationProps } from '@app/components/FreeBoardNotation';
+import { tr } from '../../lessonI18n';
 
 // Naglasak u AI chat-u: bold + nasa plava (#11C6D1) za kljucne reci - isto
 // pravilo kao u Conversation.tsx (ovaj fajl ima sopstvenu kopiju jer
@@ -134,7 +135,7 @@ const TypewriterText: React.FC<TypewriterTextProps> = ({
         {' '}
         {kind === 'wrongQuizAnswer' && (
           <>
-            <strong className="text-[#f2358d]">{WRONG_ANSWER_LABEL}</strong>{' '}
+            <strong className="text-[#f2358d]">{tr(WRONG_ANSWER_LABEL)}</strong>{' '}
           </>
         )}
         {segments.map((seg, i) => {

@@ -21,15 +21,19 @@ import movexConfig from '@app/movex.config';
 import { ResizableDesktopLayout } from '@app/templates/ResizableDesktopLayout';
 import { ArrowsMap } from '@app/components/Chessboard/types';
 import { useBoardTheme } from '@app/components/Chessboard/hooks/useBoardTheme';
-import { getProductLabel } from '@app/modules/User';
+import { getProductLabel, isProSubscription } from '@app/modules/User';
+import { Paywall } from '@app/components/Paywall/Paywall';
 import { getRandomStr } from '@app/util';
 
 import { useDailyLessonActivitySettings } from './hooks/useDailyLessonActivitySettings';
 import {
   enqueueMovexUpdate,
+  getLessonProgress,
   getSubscribeInfo,
   illegalMoveMessage,
-  markLessonCompleted,
+  savedStepFor,
+  postLessonDone,
+  postLessonStep,
   pickHintHelpMessage,
   pickVariedMessage,
   pickVariedWrongMoveMessage,
@@ -56,10 +60,10 @@ import {
   ANY_LEGAL_CHECK,
   ANY_LEGAL_REPLY,
   findLesson,
-  getNextLessonId,
   LessonStep,
   MAX_HINTS_PER_STEP,
 } from './lessonDatabase';
+import { localizeLesson, tr, trf } from './lessonI18n';
 import {
   analyzePosition,
   buildCrosshairArrows,
@@ -132,6 +136,20 @@ const BOARD_FOCUS_HOLD_MS = 1800;
 // OPPONENT_REPLY_DELAY_MS) da se strelica saha stigne videti dok je kralj
 // jos na napadnutom polju.
 const MOVE_HIGHLIGHT_HOLD_MS = 900;
+
+// quizClearArrowsOnMove + playMoveOnLoad: dok potez ne stigne, strelica figure krece iz njenog polaznog polja.
+function upfrontHighlight(step: LessonStep, fen: string) {
+  const highlight = step.quizBoardHighlight!;
+  const uci = step.playMoveOnLoad;
+  if (!step.quizClearArrowsOnMove || typeof uci !== 'string') return highlight;
+  const from = uci.slice(0, 2);
+  const to = uci.slice(2, 4);
+  if (!pieceAt(fen, from)) return highlight;
+  return {
+    ...highlight,
+    arrows: highlight.arrows?.map((a) => (a.from === to ? { ...a, from } : a)),
+  };
+}
 // kind:'markSquares' - boja tackice za polje koje je KORISNIK trenutno
 // obelezio (razlicita od quizHighlightSquares boja koje su sistemski/hint
 // otkrivena resenja).
@@ -314,14 +332,6 @@ export const DailyLessonActivity = ({
   // Samo KORISNIKOVI potezi (ne Pawny-jevi) - za motivationMessages ucestalost
   // (prvih 5 - svaki put, do 15. - na svaki 3., posle - na svaki 5.).
   const userMoveCountRef = useRef(0);
-  const pendingQuizMoveRef = useRef<ShortChessMove | null>(null);
-  // Poslednji kviz korak na koji je tacno odgovoreno (prelaz na sledeci predlog).
-  const lastAnsweredStepIdRef = useRef<string | null>(null);
-  // Tackice za pogresan potez napravljen dok se predlog ucitavao (loadStep ih brise).
-  const pendingWrongHintRef = useRef<{
-    from: Square;
-    targets: string[];
-  } | null>(null);
   // markSquares - potez na tabli kao odgovor (onMove je definisan pre finalizeMarkAttempt).
   const finalizeMarkAttemptRef = useRef<
     ((marked: Set<Square>) => Promise<void>) | null
@@ -447,9 +457,14 @@ export const DailyLessonActivity = ({
   );
   // Blokira tablu dok traje protivnicki odgovor ili prelazak na sledeci korak.
   const [isBusy, setIsBusy] = useState(false);
-  // Uvek svez isBusy za onMove (koji ga namerno ne drzi u zavisnostima).
-  const isBusyRef = useRef(false);
-  isBusyRef.current = isBusy;
+  // advanceAfterDemo: posle odgovora crnog tabla prima potez za sledeci korak (njegov indeks), obradi se kad se ucita.
+  const [earlyMoveStep, setEarlyMoveStep] = useState<number | null>(null);
+  const earlyMoveStepRef = useRef<number | null>(null);
+  const pendingEarlyMoveRef = useRef<ShortChessMove | null>(null);
+  // quizClearArrowsOnMove: strelice iz ovog polja se ne crtaju (figura je otisla), do odgovora crnog.
+  const [arrowsHiddenFrom, setArrowsHiddenFrom] = useState<string | null>(
+    null
+  );
   // Za Game Review sobu (r<id ove sobe>) - vidi onGameReview.
   const roomDetails = useRoomDetails();
   // Intro samo za lekciju koja jos nije pocela - poruke zive u Movex-u, pa
@@ -473,6 +488,8 @@ export const DailyLessonActivity = ({
     new_product_id: '',
     subscriptionProduct: '',
   });
+  // pretplata ucitana - tek tada se zna da li ide Next Lesson (paywall)
+  const [subscriptionKnown, setSubscriptionKnown] = useState(false);
 
   useEffect(() => {
     const getUserData = async () => {
@@ -486,6 +503,7 @@ export const DailyLessonActivity = ({
         new_product_id: data?.new_product_id,
         subscriptionProduct: getProductLabel(data ?? {}),
       });
+      setSubscriptionKnown(true);
     };
     getUserData();
   }, []);
@@ -493,7 +511,8 @@ export const DailyLessonActivity = ({
   const currentChapter =
     findLoadedChapter(remoteState) || initialDefaultChapter;
   const lessonState = currentChapter.dailyLesson;
-  const lesson = findLesson(lessonState.lessonId);
+  // Tekst lekcije na izabranom jeziku (kolacic lang), bez prevoda ostaje engleski.
+  const lesson = localizeLesson(findLesson(lessonState.lessonId));
   const lessonRef = useRef(lesson);
   lessonRef.current = lesson;
   // Promena strane (beli/crni) izmedju primera: tabla se blago pretopi umesto treptaja.
@@ -523,10 +542,30 @@ export const DailyLessonActivity = ({
   const chapterRef = useRef(currentChapter);
   chapterRef.current = currentChapter;
 
-  // Zavrsena lekcija otvara sledecu na stranici Lessons (vidi getLessonAccess).
+  // Zavrsena lekcija u bazi (lesson_done) otvara sledecu na stranici Lessons:
+  // jednom po lekciji, tek kad stigne pretplata (is_pro)
+  const lessonDoneSentRef = useRef<string | null>(null);
   useEffect(() => {
-    if (lessonState.completed && lesson) markLessonCompleted(lesson.id);
-  }, [lessonState.completed, lesson]);
+    if (!lessonState.completed || !lesson || !userData.user_id) return;
+    if (lessonDoneSentRef.current === lesson.id) return;
+    lessonDoneSentRef.current = lesson.id;
+    postLessonDone(lesson, isProSubscription(userData.subscriptionProduct));
+  }, [
+    lessonState.completed,
+    lesson,
+    userData.user_id,
+    userData.subscriptionProduct,
+  ]);
+
+  // Sacuvan korak (lesson_step_save) za nastavak; Start lesson ga ceka (vidi onStartLesson)
+  const resumeStepRef = useRef<Promise<number>>(Promise.resolve(0));
+  useEffect(() => {
+    const dbLesson = findLesson(lessonState.lessonId);
+    if (!dbLesson) return;
+    resumeStepRef.current = getLessonProgress().then((row) =>
+      savedStepFor(row, dbLesson)
+    );
+  }, [lessonState.lessonId]);
 
   /**
    * Lesson.shuffleStepsFrom (Day 22 "Material") - koraci od tog indeksa se
@@ -749,7 +788,7 @@ export const DailyLessonActivity = ({
       step.quizBoardHighlightUpfront &&
       step.quizBoardHighlight
     ) {
-      applyBoardHighlight(step.quizBoardHighlight);
+      applyBoardHighlight(upfrontHighlight(step, currentChapter.displayFen));
     } else {
       setQuizHighlightSquares(null);
       setQuizHighlightArrows(null);
@@ -996,7 +1035,9 @@ export const DailyLessonActivity = ({
     if (wait > 0) await new Promise<void>((r) => setTimeout(r, wait));
   }, []);
   const sendCoachMessage = useCallback(
-    async (content: string, kind?: 'task' | 'wrongQuizAnswer') => {
+    async (text: string, kind?: 'task' | 'wrongQuizAnswer') => {
+      // poruke upisane u kod prevode se ovde, tekst lekcije je vec preveden
+      const content = tr(text);
       const delay = reserveChatSlot(content);
       const send = () =>
         enqueueMovexUpdate(() =>
@@ -1026,7 +1067,7 @@ export const DailyLessonActivity = ({
       enqueueMovexUpdate(() =>
         dispatch({
           type: 'loadedChapter:writeMessage',
-          payload: { content, participantId: PAWNY, idResponse: '' },
+          payload: { content: tr(content), participantId: PAWNY, idResponse: '' },
         })
       ),
     [dispatch]
@@ -1264,7 +1305,7 @@ export const DailyLessonActivity = ({
         target.quizBoardHighlightUpfront &&
         target.quizBoardHighlight
       ) {
-        applyBoardHighlight(target.quizBoardHighlight);
+        applyBoardHighlight(upfrontHighlight(target, target.fen));
       }
       // Puzzle: highlight prvog poteza vidljiv odmah, kao instruktivan primer (Lessons 2 Day 17).
       const firstGuideHighlight = target.moveGuides?.[0]?.highlight;
@@ -1284,7 +1325,16 @@ export const DailyLessonActivity = ({
       // STVARNO video. Mala pauza pre poteza (isti princip kao protivnikov
       // odgovor u puzzle koracima) da polazna pozicija stigne da se vidi.
       if (target.kind === 'quiz' && target.playMoveOnLoad) {
+        const loadKey = stepKeyRef.current;
         await playLoadMoves(target.playMoveOnLoad);
+        // Figura stigla - strelica sada krece iz njenog novog polja.
+        if (
+          target.quizClearArrowsOnMove &&
+          target.quizBoardHighlightUpfront &&
+          target.quizBoardHighlight &&
+          stepKeyRef.current === loadKey
+        )
+          applyBoardHighlight(target.quizBoardHighlight);
       }
 
       // Strelica do resenja vidljiva ODMAH, bez cekanja Hint klika (npr.
@@ -1405,6 +1455,7 @@ export const DailyLessonActivity = ({
         !!target.keepBoard && stepIndexRef.current === stepIndex - 1;
 
       clearFeedback();
+      if (!pendingEarlyMoveRef.current) setArrowsHiddenFrom(null);
       // Nastavak partije: nove oznake odmah, bez prazne table izmedju poteza.
       if (
         continuesGame &&
@@ -1446,6 +1497,9 @@ export const DailyLessonActivity = ({
       stepKeyRef.current = `${lessonState.lessonId}:${stepIndex}`;
       stepIndexRef.current = stepIndex;
       awaitingResetRef.current = true;
+      // korak ide u bazu (lesson_step_save); findLesson, ne `lesson`, da loadStep ne menja identitet
+      const dbLesson = findLesson(lessonState.lessonId);
+      if (dbLesson) postLessonStep(dbLesson, stepIndex);
 
       // Stalne oznake: nove iz koraka, inace ostaju samo kroz nastavak iste partije.
       if (target.boardBackdrop) setBackdropSquares(target.boardBackdrop);
@@ -2346,6 +2400,14 @@ export const DailyLessonActivity = ({
     setTakeBackVersion((v) => v + 1);
   }, [clearFeedback, currentChapter.notation.history, dispatch]);
 
+  // quizMoveWrongX - crveni X i zvuk na pogresan potez, bez brojanja greske.
+  const flashWrongX = useCallback((square: string) => {
+    wrongMoveSoundRef.current?.play().catch(() => {});
+    if (wrongMoveTimeoutRef.current) clearTimeout(wrongMoveTimeoutRef.current);
+    setWrongSquare(square);
+    wrongMoveTimeoutRef.current = setTimeout(() => setWrongSquare(null), 700);
+  }, []);
+
   const onMove = useCallback(
     async (move: ShortChessMove) => {
       // Premove sistem (useMoves.ts) pozива ovaj isti onMove DIREKTNO cim
@@ -2360,58 +2422,32 @@ export const DailyLessonActivity = ({
       // hint promene). Vazi za sve Daily Lesson korake.
       if (move.from === move.to) return;
 
-      // Predlog poteza dok prelazi na sledeci korak (Decoy): tacan se cuva i odmah
-      // prikazuje, pogresan dobija crveni X + tackice kao svuda (strelica na Hint).
-      const handleSuggestionInTransition = (m: ShortChessMove) => {
-        const muci = `${m.from}${m.to}`;
-        const curIdx = stepIndexRef.current;
-        const placement = currentChapter.displayFen.split(' ')[0];
-        const samePos = (st?: LessonStep) =>
-          !!st && st.fen.split(' ')[0] === placement;
-        const curAnswered = steps[curIdx]?.id === lastAnsweredStepIdRef.current;
-        // Tekuci predlog (ako nije odgovoren) i sledeci (ako jeste), plus onaj cija je pozicija na tabli.
-        const candidates = [
-          !curAnswered || samePos(steps[curIdx]) ? steps[curIdx] : undefined,
-          curAnswered || samePos(steps[curIdx + 1])
-            ? steps[curIdx + 1]
-            : undefined,
-        ].filter((st): st is LessonStep => st?.quizMoveOptions?.length === 1);
-        const matches = candidates.some((st) =>
-          st.quizMoveOptions![0].includes(muci)
-        );
-        const target =
-          candidates.find((st) => st.fen.split(' ')[0] === placement) ??
-          candidates.find((st) => st.id !== lastAnsweredStepIdRef.current) ??
-          candidates[0];
-        const targetUci = target ? target.quizMoveOptions![0][0] : null;
-        if (!targetUci || matches) {
+      // Prelaz na sledeci korak (advanceAfterDemo) - potez se pamti, tacan ostaje na tabli.
+      if (earlyMoveStepRef.current !== null) {
+        if (pendingEarlyMoveRef.current) return;
+        const next = (shuffledStepsRef.current?.steps ?? steps)[
+          earlyMoveStepRef.current
+        ];
+        const correctUcis =
+          next?.quizCorrectIndex != null
+            ? next.quizMoveOptions?.[next.quizCorrectIndex]
+            : undefined;
+        if (correctUcis?.includes(`${move.from}${move.to}`)) {
+          pendingEarlyMoveRef.current = move;
+          if (next?.quizClearArrowsOnMove) setArrowsHiddenFrom(move.from);
           try {
             const after = new Chess(currentChapter.displayFen);
-            if (after.move({ from: m.from, to: m.to, promotion: 'q' }))
+            if (after.move({ from: move.from, to: move.to, promotion: 'q' }))
               setFreePlayOptimisticFen(after.fen());
           } catch {
             // nelegalno - bez optimisticnog prikaza
           }
-          pendingQuizMoveRef.current = m;
-          return;
+        } else if (next?.quizMoveWrongX) {
+          // Pogresan rani potez - X odmah, ne pamti se (moze ponovo).
+          flashWrongX(move.to);
         }
-        setWrongSquare(m.to);
-        if (wrongMoveTimeoutRef.current)
-          clearTimeout(wrongMoveTimeoutRef.current);
-        wrongMoveTimeoutRef.current = setTimeout(
-          () => setWrongSquare(null),
-          700
-        );
-        wrongMoveSoundRef.current!.currentTime = 0;
-        wrongMoveSoundRef.current?.play().catch(() => {});
-        const from = targetUci.slice(0, 2) as Square;
-        const hint = {
-          from,
-          targets: pieceLegalTargets(currentChapter.displayFen, from),
-        };
-        setWrongMoveHint(hint);
-        if (isBusyRef.current) pendingWrongHintRef.current = hint;
-      };
+        return;
+      }
 
       // markSquares sa markSquaresMoveAccept: tacan potez na tabli = tacno obelezavanje.
       if (step?.kind === 'markSquares') {
@@ -2704,7 +2740,9 @@ export const DailyLessonActivity = ({
           if (!doneMoveNudgedRef.current) {
             doneMoveNudgedRef.current = true;
             await sendCoachMessage(
-              `Just watch this one. Click **${step.quizOptions?.[0]}** to start.`
+              trf('Just watch this one. Click **{option}** to start.', {
+                option: step.quizOptions?.[0] ?? '',
+              })
             );
           }
           return;
@@ -2713,20 +2751,17 @@ export const DailyLessonActivity = ({
         if (
           step.advanceAfterDemo &&
           progressRef.current >= step.solution.length
-        ) {
-          // Potez dok stize sledeci predlog: tacan se cuva, pogresan dobija X + tackice.
-          handleSuggestionInTransition(move);
+        )
           return;
-        }
         // Odgovoreno pitanje - potez na tabli pulsira Next, isto kao kod resenog puzzle-a.
         if (step.quizOptions && progressRef.current >= step.solution.length) {
           setNudgeNext(true);
           if (!doneMoveNudgedRef.current) {
             doneMoveNudgedRef.current = true;
             await sendCoachMessage(
-              `Nothing to play here. Click **${
-                step.nextButtonText ?? 'Next'
-              }** to keep going.`
+              trf('Nothing to play here. Click **{next}** to keep going.', {
+                next: tr(step.nextButtonText ?? 'Next'),
+              })
             );
           }
           return;
@@ -2737,11 +2772,14 @@ export const DailyLessonActivity = ({
           if (!doneMoveNudgedRef.current) {
             doneMoveNudgedRef.current = true;
             await sendCoachMessage(
-              `${
-                step.playMoveOnLoad
-                  ? 'Just watch for now.'
-                  : 'Nothing to play here, just look at the board.'
-              } Click **${step.nextButtonText ?? 'Next'}** to keep going.`
+              trf('{lead} Click **{next}** to keep going.', {
+                lead: tr(
+                  step.playMoveOnLoad
+                    ? 'Just watch for now.'
+                    : 'Nothing to play here, just look at the board.'
+                ),
+                next: tr(step.nextButtonText ?? 'Next'),
+              })
             );
           }
           return;
@@ -2749,16 +2787,6 @@ export const DailyLessonActivity = ({
         const uci = `${move.from}${move.to}`;
         const optionIndex =
           step.quizMoveOptions?.findIndex((ucis) => ucis.includes(uci)) ?? -1;
-        // Predlog poteza (Decoy) se jos ucitava - potez ostaje na tabli i odigra se cim je spreman.
-        if (
-          !!step.continuesGame &&
-          step.quizMoveOptions?.length === 1 &&
-          isBusyRef.current &&
-          (optionIndex !== -1 || progressRef.current === 0)
-        ) {
-          handleSuggestionInTransition(move);
-          return;
-        }
         if (optionIndex !== -1) {
           if (progressRef.current >= step.solution.length) return;
           // Tacan potez ostaje na tabli odmah (bez vracanja dok Movex ne potvrdi).
@@ -2798,36 +2826,7 @@ export const DailyLessonActivity = ({
             return;
           }
         }
-        // Predlog jednog poteza (Decoy): pogresan potez = crveni X + strelica predlozenog poteza.
-        // Predlog u istoj partiji: proveri i sledeci korak (step u closure moze biti zastareo).
-        if (step.continuesGame && step.quizMoveOptions?.length === 1) {
-          handleSuggestionInTransition(move);
-          return;
-        }
-        if (
-          step.quizMoveOptions?.length === 1 &&
-          progressRef.current < step.solution.length
-        ) {
-          setWrongSquare(move.to);
-          if (wrongMoveTimeoutRef.current)
-            clearTimeout(wrongMoveTimeoutRef.current);
-          wrongMoveTimeoutRef.current = setTimeout(
-            () => setWrongSquare(null),
-            700
-          );
-          wrongMoveSoundRef.current!.currentTime = 0;
-          wrongMoveSoundRef.current?.play().catch(() => {});
-          // Tackice: gde sme figura koja treba da igra. Strelica tek na Hint.
-          const target = step.quizMoveOptions[0][0];
-          if (target) {
-            const from = target.slice(0, 2) as Square;
-            setWrongMoveHint({
-              from,
-              targets: pieceLegalTargets(currentChapter.displayFen, from),
-            });
-          }
-          return;
-        }
+        if (step.quizMoveWrongX) flashWrongX(move.to);
         setQuizBoardNudge(true);
         if (quizNudgeTimeoutRef.current)
           clearTimeout(quizNudgeTimeoutRef.current);
@@ -2836,13 +2835,15 @@ export const DailyLessonActivity = ({
           1200
         );
         await sendCoachMessage(
-          step.quizMoveOptions
-            ? step.quizMoveOptions.length === 1
-              ? 'Play the move above, or tap it in the chat.'
-              : 'Play one of the two moves above, or tap it in the chat.'
-            : step.quizOptions
-            ? 'Solve the quiz above first — the board comes right after! 👆'
-            : 'This is a static example — just look at the board and read the text, no need to play. Click Got it and let’s keep learning.'
+          tr(
+            step.quizMoveOptions
+              ? step.quizMoveOptions.length === 1
+                ? 'Play the move above, or tap it in the chat.'
+                : 'Play one of the two moves above, or tap it in the chat.'
+              : step.quizOptions
+              ? 'Solve the quiz above first — the board comes right after! 👆'
+              : 'This is a static example — just look at the board and read the text, no need to play. Click Got it and let’s keep learning.'
+          )
         );
         return;
       }
@@ -2856,9 +2857,9 @@ export const DailyLessonActivity = ({
         if (!doneMoveNudgedRef.current) {
           doneMoveNudgedRef.current = true;
           await sendCoachMessage(
-            `Nothing to play here. Click **${
-              step.nextButtonText ?? 'Next'
-            }** to keep going.`
+            trf('Nothing to play here. Click **{next}** to keep going.', {
+              next: tr(step.nextButtonText ?? 'Next'),
+            })
           );
         }
         return;
@@ -3389,22 +3390,6 @@ export const DailyLessonActivity = ({
     onMove(pending);
   }, [altLine]);
 
-  // Sacuvan pre-move (advanceAfterDemo) se odigra kad novi predlog bude spreman.
-  useEffect(() => {
-    if (!isBusy && pendingWrongHintRef.current) {
-      setWrongMoveHint(pendingWrongHintRef.current);
-      pendingWrongHintRef.current = null;
-    }
-    const pending = pendingQuizMoveRef.current;
-    if (!pending || isBusy || step?.kind !== 'quiz' || !step.quizMoveOptions)
-      return;
-    pendingQuizMoveRef.current = null;
-    if (progressRef.current >= step.solution.length) return;
-    const uci = `${pending.from}${pending.to}`;
-    if (!step.quizMoveOptions.some((ucis) => ucis.includes(uci))) return;
-    onMove(pending);
-  }, [isBusy, step?.id]);
-
   /**
    * Klikabilno dugme sa potezom u AI chat-u (step.suggestedMove, npr. Day 17
    * "Two Rooks" Koraci 1-3) - "igra" potez bez prevlacenja, kroz ISTI onMove
@@ -3441,9 +3426,15 @@ export const DailyLessonActivity = ({
       }
 
       const isCorrect = index === step.quizCorrectIndex;
-      if (isCorrect) lastAnsweredStepIdRef.current = step.id;
       // Next se ne sme otkljucati pre kraja quizDemoLine (vidi nize).
       if (step.quizDemoLine?.length) setIsBusy(true);
+      // quizClearArrowsOnMove - strelica figure koja igra nestaje odmah.
+      const movedFrom = (
+        (isCorrect && playedUci) ||
+        step.quizAutoPlayMove
+      )?.slice(0, 2);
+      if (isCorrect && step.quizClearArrowsOnMove && movedFrom)
+        setArrowsHiddenFrom(movedFrom);
       (isCorrect ? stepDoneSoundRef : wrongMoveSoundRef).current
         ?.play()
         .catch(() => {});
@@ -3655,7 +3646,7 @@ export const DailyLessonActivity = ({
             )
           : step.quizExplanation
         : step.quizShowCorrectAnswerOnWrong && correctAnswerText
-        ? `The right answer: ${correctAnswerText}.`
+        ? trf('The right answer: {answer}.', { answer: correctAnswerText })
         : step.quizExplanationWrong ?? step.quizExplanation;
       if (explanation) {
         // Netacan odgovor - fiksna "Not quite right." oznaka ide ispred
@@ -3673,6 +3664,11 @@ export const DailyLessonActivity = ({
         const key = stepKeyRef.current;
         let focused = false;
         demoSkipRef.current = false;
+        // advanceAfterDemo - prozor za rani potez se otvara pre odgovora crnog, da ga premove ne promasi.
+        if (isCorrect && step.advanceAfterDemo) {
+          earlyMoveStepRef.current = stepIndexRef.current + 1;
+          setEarlyMoveStep(stepIndexRef.current + 1);
+        }
         // Pauza koju Skip dugme moze odmah da prekine.
         const pause = (ms: number) =>
           new Promise<void>((resolve) => {
@@ -3721,7 +3717,11 @@ export const DailyLessonActivity = ({
               },
             })
           );
-          if (highlight) applyBoardHighlight(highlight);
+          if (highlight) {
+            // Nove oznake posle poteza - skrivena strelica vise ne vazi (osim ako je rani potez vec sakrio sledecu).
+            if (!pendingEarlyMoveRef.current) setArrowsHiddenFrom(null);
+            applyBoardHighlight(highlight);
+          }
           if (celebrate) {
             stepDoneSoundRef.current?.play().catch(() => {});
             confetti({
@@ -3806,6 +3806,17 @@ export const DailyLessonActivity = ({
     ]
   );
   onSelectQuizAnswerRef.current = onSelectQuizAnswer;
+
+  // Sledeci korak ucitan (tabla slobodna) - zapamcen rani potez ide kroz normalan onMove.
+  useEffect(() => {
+    if (isBusy || earlyMoveStep === null) return;
+    const pending = pendingEarlyMoveRef.current;
+    pendingEarlyMoveRef.current = null;
+    earlyMoveStepRef.current = null;
+    setEarlyMoveStep(null);
+    if (pending && stepIndexRef.current === earlyMoveStep) onMove(pending);
+    else if (pending) setArrowsHiddenFrom(null);
+  }, [isBusy, earlyMoveStep, onMove]);
 
   /**
    * LessonStep.quizMultiSelect (Day 31 "Graduation Test 2" Q2/Q3) - korisnik
@@ -4159,18 +4170,24 @@ export const DailyLessonActivity = ({
           isEngine ? lesson?.title : undefined
         );
         const phaseFallback: Record<typeof phase, string> = {
-          box: `Try ${san}. It boxes the king in further before your own king comes up.`,
-          approach: `Try ${san}. The king's boxed in now - bring your own king up to help.`,
-          mate: `Try ${san}. That's checkmate.`,
+          box: 'Try {san}. It boxes the king in further before your own king comes up.',
+          approach:
+            "Try {san}. The king's boxed in now - bring your own king up to help.",
+          mate: "Try {san}. That's checkmate.",
         };
-        const fallback = isKpk
-          ? `Try ${san}. Keep your king in front of the pawn and take the opposition.`
-          : isEngine
-          ? `Try **${san}**.`
-          : phaseFallback[phase];
+        const fallback = trf(
+          isKpk
+            ? 'Try {san}. Keep your king in front of the pawn and take the opposition.'
+            : isEngine
+            ? 'Try **{san}**.'
+            : phaseFallback[phase],
+          { san }
+        );
         if (data === 'ai_daily_limit_reached') {
           await sendCoachMessage(
-            `${fallback} I'm out of live explanations for today.`
+            trf("{fallback} I'm out of live explanations for today.", {
+              fallback,
+            })
           );
           return;
         }
@@ -4565,22 +4582,11 @@ export const DailyLessonActivity = ({
     [dispatch, withCounters]
   );
 
-  /** Sledeca lekcija u nizu (npr. Rook -> Bishop) - null ako je ovo poslednja za sad. */
-  const nextLessonId = lesson ? getNextLessonId(lesson.id) : null;
-  const onNextLesson = useCallback(() => {
-    if (!nextLessonId) return;
-    const params = new URLSearchParams(window.location.search);
-    params.delete('pgn'); // staro pogresno ime parametra (zamenjeno sa lessonId)
-    params.set('activity', 'dailylesson');
-    params.set('lessonId', nextLessonId);
-    // Lesson.graduationTest.finalScreen (Day 31) - laka, URL-bazirana
-    // potvrda "stigao sam ovde PREKO prolaza kroz prethodnu lekciju" (vidi
-    // napomenu uz finalScreen u lessonDatabase.ts - nema backend/cross-
-    // session cuvanje napretka u ovom repou). Postavlja se na SVAKI prelaz,
-    // bezopasno za lekcije koje ga ne citaju.
-    if (lesson) params.set('fromLessonId', lesson.id);
-    window.location.href = `/room/new?${params.toString()}`;
-  }, [nextLessonId, lesson]);
+  // Next Lesson postoji samo bez PRO-a (posle probne) i otvara paywall; sledecu lekciju otvara spisak lekcija
+  const [paywallVisible, setPaywallVisible] = useState(false);
+  const onNextLesson = useCallback(() => setPaywallVisible(true), []);
+  const showNextLesson =
+    subscriptionKnown && !isProSubscription(userData.subscriptionProduct);
 
   /**
    * endScreenButtons action:'review' (Day 14 "Your First Game") - otvara
@@ -4623,17 +4629,29 @@ export const DailyLessonActivity = ({
     window.location.href = `/room/new/${reviewRoomId}?${params.toString()}`;
   }, [currentChapter.notation.history, userData.user_id, roomDetails?.roomId]);
 
-  const boardArrows = useMemo(
-    () =>
-      hintArrowMap || quizHighlightArrows
-        ? ({
-            ...currentChapter.arrowsMap,
-            ...hintArrowMap,
-            ...quizHighlightArrows,
-          } as ArrowsMap)
-        : currentChapter.arrowsMap,
-    [currentChapter.arrowsMap, hintArrowMap, quizHighlightArrows]
-  );
+  const boardArrows = useMemo(() => {
+    // quizClearArrowsOnMove - bez strelica iz polja koje je figura upravo napustila.
+    const quizArrows =
+      quizHighlightArrows && arrowsHiddenFrom
+        ? (Object.fromEntries(
+            Object.entries(quizHighlightArrows).filter(
+              ([, arrow]) => arrow[0] !== arrowsHiddenFrom
+            )
+          ) as ArrowsMap)
+        : quizHighlightArrows;
+    return hintArrowMap || quizArrows
+      ? ({
+          ...currentChapter.arrowsMap,
+          ...hintArrowMap,
+          ...quizArrows,
+        } as ArrowsMap)
+      : currentChapter.arrowsMap;
+  }, [
+    currentChapter.arrowsMap,
+    hintArrowMap,
+    quizHighlightArrows,
+    arrowsHiddenFrom,
+  ]);
 
   // Kviz pitanje (kind:'quiz') nema potez na tabli - tabla je samo ambijent
   // (standardna pocetna pozicija). canPlay NAMERNO ostaje true (umesto da se
@@ -4692,8 +4710,7 @@ export const DailyLessonActivity = ({
     (step?.kind === 'freePlay' ||
       !isBusy ||
       opponentToMove ||
-      // Predlog poteza (Decoy): potez se prima uvek, i dok se tekst ispisuje.
-      (!!step?.continuesGame && step.quizMoveOptions?.length === 1));
+      earlyMoveStep !== null);
 
   // Mat na tabli: matirani kralj pada na bok (ista animacija kao u partijama, animate-kingFall).
   // Pat na tabli: preko table oznaka STALEMATE i 1/2-1/2.
@@ -4724,36 +4741,51 @@ export const DailyLessonActivity = ({
   // i standardne lekcije, pa se izvlaci jednom i deli ispod umesto
   // duplirana dva puta (vidi boardless granu).
   const dialogContainer = (
-    <DailyLessonDialogContainer
-      lesson={displayLesson}
-      step={step}
-      lessonState={lessonState}
-      showIntro={showIntro}
-      onStartLesson={async () => {
-        setShowIntro(false);
-        // step.preStepIntro na PRVOM koraku (npr. Day 22 "Material" - popup
-        // 2, podsetnik vrednosti figura) - loadStep ovo vec provera za
-        // SVAKI sledeci korak, ali prvi korak nikad ne prolazi kroz
-        // loadStep (vec je ucitan pri mount-u), pa se ovde mora ponoviti
-        // ista provera, inace se popup nikad ne prikaze.
-        if (step?.preStepIntro) {
-          setPreStepIntro(step.preStepIntro);
-          return;
-        }
-        if (step) await beginStep(step);
-      }}
-      onDismissCelebration={onDismissCelebration}
-      onRepeatLesson={onRepeatLesson}
-      onNextStep={onNextStep}
-      isLastStep={isLastStep}
-      onNextLesson={nextLessonId ? onNextLesson : undefined}
-      onGameReview={onGameReview}
-      onTestOpening={onTestOpening}
-      preStepIntro={preStepIntro}
-      onDismissPreStepIntro={onDismissPreStepIntro}
-      wrongQuizSteps={wrongQuizSteps}
-      gameOutcome={gameOutcome}
-    />
+    <>
+      <Paywall
+        visible={paywallVisible}
+        onClose={() => setPaywallVisible(false)}
+        defaultPlan="pro"
+      />
+      <DailyLessonDialogContainer
+        lesson={displayLesson}
+        step={step}
+        lessonState={lessonState}
+        showIntro={showIntro}
+        onStartLesson={async () => {
+          setShowIntro(false);
+          // nastavak od sacuvanog koraka; partija kroz vise koraka krece od svog pocetka
+          let resumeStep = await resumeStepRef.current;
+          while (resumeStep > 0 && steps[resumeStep]?.continuesGame)
+            resumeStep--;
+          if (resumeStep > 0 && resumeStep < steps.length) {
+            await loadStep(resumeStep, { errors: 0, hints: 0 });
+            return;
+          }
+          // step.preStepIntro na PRVOM koraku (npr. Day 22 "Material" - popup
+          // 2, podsetnik vrednosti figura) - loadStep ovo vec provera za
+          // SVAKI sledeci korak, ali prvi korak nikad ne prolazi kroz
+          // loadStep (vec je ucitan pri mount-u), pa se ovde mora ponoviti
+          // ista provera, inace se popup nikad ne prikaze.
+          if (step?.preStepIntro) {
+            setPreStepIntro(step.preStepIntro);
+            return;
+          }
+          if (step) await beginStep(step);
+        }}
+        onDismissCelebration={onDismissCelebration}
+        onRepeatLesson={onRepeatLesson}
+        onNextStep={onNextStep}
+        isLastStep={isLastStep}
+        onNextLesson={showNextLesson ? onNextLesson : undefined}
+        onGameReview={onGameReview}
+        onTestOpening={onTestOpening}
+        preStepIntro={preStepIntro}
+        onDismissPreStepIntro={onDismissPreStepIntro}
+        wrongQuizSteps={wrongQuizSteps}
+        gameOutcome={gameOutcome}
+      />
+    </>
   );
 
   // Ista tabla (bez remount-a) kroz korake koji nastavljaju istu partiju.
@@ -4795,7 +4827,7 @@ export const DailyLessonActivity = ({
       </span>
       <span className="flex flex-col min-w-0">
         <span className="text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#11C6D1]">
-          Your opponent
+          {tr('Your opponent')}
         </span>
         <span className="text-[15px] font-extrabold text-white leading-tight truncate">
           {lesson.opponentName ??
@@ -4820,7 +4852,7 @@ export const DailyLessonActivity = ({
       {lesson && (
         <div className="flex items-baseline justify-between gap-2 px-1">
           <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
-            Day {lesson.day} · {lesson.title}
+            {tr('Day')} {lesson.day} · {lesson.title}
           </p>
           {/* Mobilni: Score u redu sa naslovom, desno (desktop ga ima ispod trake). */}
           {scoreText && (
@@ -4999,7 +5031,7 @@ export const DailyLessonActivity = ({
                 size="md"
                 className="px-5"
               >
-                <p className="whitespace-nowrap">Skip</p>
+                <p className="whitespace-nowrap">{tr('Skip')}</p>
               </ButtonGreen>
             </div>
           )}

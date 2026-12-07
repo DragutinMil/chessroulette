@@ -536,6 +536,10 @@ export type LessonStep = {
   quizMoveOptions?: string[][];
   /** Uz quizMoveOptions: svaki drugi legalan potez na tabli je pogresan odgovor (Lessons 2 Day 32). */
   quizMoveOtherWrong?: boolean;
+  /** Uz quizMoveOptions: pogresan potez na tabli dobija crveni X i zvuk, ne broji se kao greska (Lessons 2 Day 15). */
+  quizMoveWrongX?: boolean;
+  /** Strelica figure koja je odigrala nestaje odmah, ne tek sa odgovorom crnog (Lessons 2 Day 15). */
+  quizClearArrowsOnMove?: boolean;
   /** Posle odgovora oboji centralna polja koja tacan potez zauzima/napada (Lessons 2 Day 4). */
   quizCenterControl?: boolean;
   /**
@@ -10031,6 +10035,8 @@ function l2DecoyMove(
     quizOptions: [label],
     quizCorrectIndex: 0,
     quizMoveOptions: [[uci]],
+    quizMoveWrongX: true,
+    quizClearArrowsOnMove: true,
     quizAutoPlayMove: uci,
     quizBoardHighlight: plan,
     quizBoardHighlightUpfront: true,
@@ -24269,13 +24275,30 @@ const LESSON_TRACKS: Lesson[][] = [
   LESSON_DATABASE_3,
 ];
 
+// web app po okruzenju: play -> test-app, chess -> app, lokalno isti host na portu 8080
+function webAppOrigin(): string {
+  const { hostname, protocol } = window.location;
+  if (hostname.startsWith('play.')) return 'https://test-app.outpostchess.com';
+  if (hostname.endsWith('outpostchess.com'))
+    return 'https://app.outpostchess.com';
+  return `${protocol}//${hostname}:8080`;
+}
+
 /** Stranica sa spiskom lekcija iz iste ture (Done dugme). */
 export function getLessonsPagePath(lessonId?: string): string {
-  if (lessonId && LESSON_DATABASE_3.some((l) => l.id === lessonId))
-    return '/lesson_3';
-  return lessonId && LESSON_DATABASE_2.some((l) => l.id === lessonId)
-    ? '/lesson_2'
-    : '/lessons';
+  const level =
+    lessonId && LESSON_DATABASE_3.some((l) => l.id === lessonId)
+      ? 3
+      : lessonId && LESSON_DATABASE_2.some((l) => l.id === lessonId)
+      ? 2
+      : 1;
+  // lekcija otvorena sa web app-a (from=web) vraca se na njegovu stranicu /lessons/N
+  if (
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('from') === 'web'
+  )
+    return `${webAppOrigin()}/lessons/${level}`;
+  return level === 1 ? '/lessons' : `/lesson_${level}`;
 }
 
 export const DEFAULT_LESSON_ID = DAY_1_ROOK.id;

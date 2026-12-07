@@ -16,9 +16,14 @@ import {
   LessonAccessStatus,
   LessonProgress,
   getLessonAccess,
+  getLessonProgress,
   getSubscribeInfo,
-  readLessonProgress,
+  lessonProgressFor,
 } from '../Room/activities/DailyLesson/util';
+import {
+  LessonLang,
+  trList,
+} from '../Room/activities/DailyLesson/lessonI18n';
 
 const DAYS_PER_WEEK = 7;
 
@@ -45,6 +50,8 @@ type Props = {
    * otisao van ekrana. Na desktopu ga stranica crta iznad (vidi app/lessons).
    */
   mobileHeader?: React.ReactNode;
+  // jezik natpisa; samo /lesson_2 ga prosledjuje (iz kolacica)
+  lang?: LessonLang;
 };
 
 type Row = {
@@ -186,12 +193,12 @@ const QueenWatermark: React.FC<{ className: string }> = ({ className }) => (
   </span>
 );
 
-const GradBadge: React.FC = () => (
+const GradBadge: React.FC<{ lang: LessonLang }> = ({ lang }) => (
   <span
     className="inline-flex items-center whitespace-nowrap text-[9px] font-extrabold tracking-[0.8px] px-2 py-[3px] rounded-full text-[#001008]"
     style={{ background: GRAD_BORDER }}
   >
-    GRADUATION
+    {trList(lang, 'GRADUATION')}
   </span>
 );
 
@@ -216,10 +223,11 @@ const LessonLink: React.FC<{
     </div>
   );
 
-const ProgressSegments: React.FC<{ rows: Row[]; currentIndex: number }> = ({
-  rows,
-  currentIndex,
-}) => {
+const ProgressSegments: React.FC<{
+  rows: Row[];
+  currentIndex: number;
+  lang: LessonLang;
+}> = ({ rows, currentIndex, lang }) => {
   const done = rows.filter((r) => r.status === 'done').length;
   return (
     <div className="flex flex-col gap-2">
@@ -250,7 +258,10 @@ const ProgressSegments: React.FC<{ rows: Row[]; currentIndex: number }> = ({
         ))}
       </div>
       <span className="text-[13px] font-bold">
-        {done} of {rows.length} lessons complete
+        {trList(lang, '{done} of {total} lessons complete', {
+          done,
+          total: rows.length,
+        })}
       </span>
     </div>
   );
@@ -260,8 +271,15 @@ export const DailyLessonsSection: React.FC<Props> = ({
   lessons = LESSON_DATABASE,
   levelLabel,
   mobileHeader,
+  lang = 'en',
 }) => {
-  const [progress, setProgress] = useState<LessonProgress>({});
+  const t = (text: string, vars?: Record<string, string | number>) =>
+    trList(lang, text, vars);
+  const [progress, setProgress] = useState<LessonProgress>({
+    nextDay: 1,
+    doneToday: 0,
+    fresh: false,
+  });
   const [progressLoaded, setProgressLoaded] = useState(false);
   const [isPro, setIsPro] = useState<boolean | undefined>(undefined);
   const [paywallVisible, setPaywallVisible] = useState(false);
@@ -271,9 +289,16 @@ export const DailyLessonsSection: React.FC<Props> = ({
   const currentPathItemRef = useRef<HTMLLIElement>(null);
   const stickyTopRef = useRef<HTMLDivElement>(null);
 
+  // kohorta stranice (/lessons = 1, /lesson_2 = 2); napredak iz baze (GET lesson_progress)
+  const level = lessons[0]?.level ?? 1;
   useEffect(() => {
-    setProgress(readLessonProgress());
-    setProgressLoaded(true);
+    getLessonProgress().then((row) => {
+      setProgress(lessonProgressFor(row, level));
+      setProgressLoaded(true);
+    });
+  }, [level]);
+
+  useEffect(() => {
     const p = new URLSearchParams(window.location.search).get('preview');
     setPreview(p === 'pro' || p === 'free' ? p : null);
     getSubscribeInfo().then((data) =>
@@ -300,7 +325,7 @@ export const DailyLessonsSection: React.FC<Props> = ({
 
   const rows: Row[] = useMemo(() => {
     const access = getLessonAccess(
-      ordered.map((l) => l.id),
+      ordered.map((l) => l.day),
       progress,
       !!effectivePro,
       unlockAll
@@ -368,8 +393,10 @@ export const DailyLessonsSection: React.FC<Props> = ({
   const week = Math.floor(current.index / DAYS_PER_WEEK) + 1;
 
   const renderCta = (variant: 'card' | 'pill') => {
-    if (effectivePro === undefined && !unlockAll) return null;
-    if (showProLock) {
+    if ((effectivePro === undefined || !progressLoaded) && !unlockAll)
+      return null;
+    // bez PRO-a probna lekcija vodi u lekciju, sve posle nje na paywall
+    if (showProLock && !current.canOpen) {
       return (
         <button
           type="button"
@@ -381,7 +408,7 @@ export const DailyLessonsSection: React.FC<Props> = ({
           }
         >
           <LockIcon size={15} stroke="#001008" />
-          Unlock PRO
+          {t('Unlock PRO')}
         </button>
       );
     }
@@ -392,7 +419,7 @@ export const DailyLessonsSection: React.FC<Props> = ({
           className="flex items-center justify-center gap-2 min-h-[52px] rounded-xl border border-white/15 text-[#B5C4BA] font-extrabold text-base"
         >
           <LockIcon size={15} />
-          Opens tomorrow
+          {t('Opens tomorrow')}
         </div>
       ) : null;
     }
@@ -408,9 +435,9 @@ export const DailyLessonsSection: React.FC<Props> = ({
         <PlayIcon size={variant === 'card' ? 14 : 11} />
         {variant === 'card'
           ? allDone
-            ? 'Play it again'
-            : 'Continue'
-          : 'Start'}
+            ? t('Play it again')
+            : t('Continue')
+          : t('Start')}
       </Link>
     );
   };
@@ -448,24 +475,26 @@ export const DailyLessonsSection: React.FC<Props> = ({
               {showProLock && (
                 <span className="inline-flex items-center gap-1.5 text-[12px] md:text-[13px] font-extrabold text-[#001008] bg-[#DF488B] px-2.5 md:px-3 py-1 md:py-1.5 rounded-full">
                   <LockIcon size={13} stroke="#001008" />
-                  Lessons are a PRO feature
+                  {t('Lessons are a PRO feature')}
                 </span>
               )}
               {unlockAll && (
                 <span className="text-[12px] md:text-[13px] font-bold text-[#C9D6CD] border border-white/20 px-2.5 md:px-3 py-[3px] md:py-[5px] rounded-full">
-                  Admin · all lessons open
+                  {t('Admin · all lessons open')}
                 </span>
               )}
             </div>
             <h1 className="m-0 text-[34px] md:text-[64px] leading-[1.08] md:leading-none font-extrabold tracking-[-1px] md:tracking-[-2px]">
-              {rows.length} lessons.
+              {t('{n} lessons.', { n: rows.length })}
               <br />
               <span className="text-[#64D771]">
-                {allDone ? 'All done.' : `You're on ${current.lesson.day}.`}
+                {allDone
+                  ? t('All done.')
+                  : t("You're on {day}.", { day: current.lesson.day })}
               </span>
             </h1>
             <p className="hidden md:block m-0 text-[17px] leading-normal text-[#B5C4BA]">
-              One lesson a day. Each one ends on the board.
+              {t('One lesson a day. Each one ends on the board.')}
             </p>
           </div>
 
@@ -499,7 +528,9 @@ export const DailyLessonsSection: React.FC<Props> = ({
                 </div>
                 <div className="flex flex-col gap-[3px] min-w-0">
                   <span className="text-[11px] md:text-[12px] font-extrabold text-[#11C6D1] tracking-[0.6px] md:tracking-[0.8px]">
-                    {allDone ? 'ALL DONE' : `CONTINUE · WEEK ${week}`}
+                    {allDone
+                      ? t('ALL DONE')
+                      : t('CONTINUE · WEEK {week}', { week })}
                   </span>
                   <h2 className="md:hidden m-0 text-[20px] leading-[1.2] font-extrabold">
                     {current.lesson.title}
@@ -514,10 +545,14 @@ export const DailyLessonsSection: React.FC<Props> = ({
                   {firstStep.prompt}
                 </p>
               )}
-              <ProgressSegments rows={rows} currentIndex={currentIndex} />
+              <ProgressSegments
+                rows={rows}
+                currentIndex={currentIndex}
+                lang={lang}
+              />
               {current.status === 'tomorrow' && !current.canOpen && (
                 <p className="m-0 text-[13px] text-[#B5C4BA]">
-                  Today&apos;s lesson is done. The next one opens tomorrow.
+                  {t("Today's lesson is done. The next one opens tomorrow.")}
                 </p>
               )}
               {renderCta('card')}
@@ -544,16 +579,23 @@ export const DailyLessonsSection: React.FC<Props> = ({
                     className="m-0 text-[22px] font-extrabold"
                     style={{ color: reached ? '#FFFFFF' : '#64D771' }}
                   >
-                    Week {w + 1}
+                    {t('Week {n}', { n: w + 1 })}
                   </h3>
                   <span className="text-[12px] text-[#B5C4BA]">
-                    {doneCount} of {weekRows.length} complete
+                    {t('{done} of {total} complete', {
+                      done: doneCount,
+                      total: weekRows.length,
+                    })}
                   </span>
                 </div>
                 <ol className="flex-[1_1_600px] min-w-0 list-none m-0 p-0 grid grid-cols-7 gap-2.5">
                   {weekRows.map((r) => (
                     <li key={r.lesson.id} className="flex">
-                      <CalendarTile row={r} currentIndex={currentIndex} />
+                      <CalendarTile
+                        row={r}
+                        currentIndex={currentIndex}
+                        lang={lang}
+                      />
                     </li>
                   ))}
                 </ol>
@@ -600,21 +642,21 @@ export const DailyLessonsSection: React.FC<Props> = ({
                       <span className="flex-1 min-w-0 flex flex-col gap-0.5">
                         <span className="text-[11px] font-extrabold text-[#11C6D1] tracking-[0.8px]">
                           {r.status === 'tomorrow'
-                            ? 'OPENS TOMORROW'
-                            : 'UP NEXT'}
-                          {isGraduation(r) && ' · GRADUATION'}
+                            ? t('OPENS TOMORROW')
+                            : t('UP NEXT')}
+                          {isGraduation(r) && t(' · GRADUATION')}
                         </span>
                         <span className="text-[17px] font-extrabold leading-[1.2]">
                           {r.lesson.title}
                         </span>
                         <span className="text-[12px] font-semibold text-[#11C6D1]">
                           {isOpponent(r)
-                            ? `Game · Day ${r.lesson.day}${
+                            ? `${t('Game · Day {day}', { day: r.lesson.day })}${
                                 r.lesson.pawnyRating?.fixed
                                   ? ` · ${r.lesson.pawnyRating.fixed}`
                                   : ''
                               }`
-                            : `Lesson ${r.lesson.day}`}
+                            : t('Lesson {day}', { day: r.lesson.day })}
                         </span>
                       </span>
                       {renderCta('pill')}
@@ -697,11 +739,11 @@ export const DailyLessonsSection: React.FC<Props> = ({
                       }}
                     >
                       {isGraduation(r)
-                        ? 'Graduation test'
+                        ? t('Graduation test')
                         : isOpponent(r)
-                        ? 'Game'
-                        : 'Lesson'}{' '}
-                      {r.lesson.day} · {isDone ? 'Done' : 'Locked'}
+                        ? t('Game')
+                        : t('Lesson')}{' '}
+                      {r.lesson.day} · {isDone ? t('Done') : t('Locked')}
                     </span>
                   </span>
                 </LessonLink>
@@ -726,10 +768,11 @@ export const DailyLessonsSection: React.FC<Props> = ({
   );
 };
 
-const CalendarTile: React.FC<{ row: Row; currentIndex: number }> = ({
-  row,
-  currentIndex,
-}) => {
+const CalendarTile: React.FC<{
+  row: Row;
+  currentIndex: number;
+  lang: LessonLang;
+}> = ({ row, currentIndex, lang }) => {
   const isCurrent = row.index === currentIndex;
   const isDone = row.status === 'done';
   const ahead = row.index - currentIndex;
@@ -755,13 +798,16 @@ const CalendarTile: React.FC<{ row: Row; currentIndex: number }> = ({
         opacity,
       };
 
-  const statusText = isCurrent
-    ? row.status === 'tomorrow'
-      ? 'Tomorrow'
-      : 'Up next'
-    : isDone
-    ? 'Done'
-    : 'Locked';
+  const statusText = trList(
+    lang,
+    isCurrent
+      ? row.status === 'tomorrow'
+        ? 'Tomorrow'
+        : 'Up next'
+      : isDone
+      ? 'Done'
+      : 'Locked'
+  );
   const statusColor = isCurrent ? '#001008' : isDone ? '#64D771' : '#B5C4BA';
 
   if (isGraduation(row)) {
@@ -814,7 +860,7 @@ const CalendarTile: React.FC<{ row: Row; currentIndex: number }> = ({
             {row.lesson.title}
           </span>
           <span className="relative">
-            <GradBadge />
+            <GradBadge lang={lang} />
           </span>
           <span
             className="relative text-[11px] font-extrabold"
@@ -878,7 +924,7 @@ const CalendarTile: React.FC<{ row: Row; currentIndex: number }> = ({
           </span>
           <span className="relative p-2.5 pt-0 flex flex-col">
             <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#3FE0E8]">
-              {isCurrent ? 'Up next · Game' : 'Game vs'}
+              {trList(lang, isCurrent ? 'Up next · Game' : 'Game vs')}
             </span>
             <span className="text-[17px] font-extrabold leading-tight text-white">
               {row.lesson.opponentName}

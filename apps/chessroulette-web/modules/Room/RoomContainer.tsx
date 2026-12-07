@@ -35,6 +35,11 @@ import socketUtil from '../../socketUtil';
 import { useState, useEffect } from 'react';
 import { ChallengeAcceptedNotification } from '@app/components/ChallengeAcceptedNotification/ChallengeAcceptedNotification';
 import { useMatchViewState } from '../../modules/Match/hooks/useMatch';
+import {
+  cookieLang,
+  isLessonLangLoaded,
+  loadLessonLang,
+} from './activities/DailyLesson/lessonI18n';
 type Props = {
   rid: ResourceIdentifier<'room'>;
   iceServers: IceServerRecord[];
@@ -50,6 +55,24 @@ export const RoomContainer = ({ iceServers, rid, activity }: Props) => {
   // da zatreperi "Loading..." kad dolazimo iz JoinOrCreateRoom (resurs je vec skoro spreman)
   const isReady = !!userId && !!movexResource;
   const [showLoading, setShowLoading] = useState(false);
+
+  // Recnik jezika lekcije se ucita pre prikaza, da nijedna poruka ne krene na engleskom.
+  const [lessonLangReady, setLessonLangReady] = useState(() =>
+    isLessonLangLoaded(cookieLang())
+  );
+  const isDailyLesson =
+    movexResource?.state?.activity?.activityType === 'dailylesson';
+  useEffect(() => {
+    if (lessonLangReady || !isDailyLesson) return;
+    let alive = true;
+    // ako ucitavanje padne, lekcija ide na engleskom
+    loadLessonLang(cookieLang())
+      .catch(() => undefined)
+      .finally(() => alive && setLessonLangReady(true));
+    return () => {
+      alive = false;
+    };
+  }, [lessonLangReady, isDailyLesson]);
   useEffect(() => {
     if (isReady) {
       setShowLoading(false);
@@ -293,6 +316,7 @@ export const RoomContainer = ({ iceServers, rid, activity }: Props) => {
       );
     }
     if (activity.activityType === 'dailylesson') {
+      if (!lessonLangReady) return loadingScreen;
       return (
         <DailyLessonActivity
           {...commonActivityProps}
