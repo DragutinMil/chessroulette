@@ -48,6 +48,7 @@ export async function loadLessonLang(lang: LessonLang): Promise<void> {
 const LIST_PT: Record<string, string> = {
   'Level 0–600': 'Nível 0–600',
   'Level 600–1200': 'Nível 600–1200',
+  'Level 1200–1600': 'Nível 1200–1600',
   'Unlock PRO': 'Desbloquear PRO',
   'Opens tomorrow': 'Abre amanhã',
   'Play it again': 'Jogar de novo',
@@ -87,6 +88,7 @@ const LIST_PT: Record<string, string> = {
 const LIST_ES: Record<string, string> = {
   'Level 0–600': 'Nivel 0–600',
   'Level 600–1200': 'Nivel 600–1200',
+  'Level 1200–1600': 'Nivel 1200–1600',
   'Unlock PRO': 'Desbloquear PRO',
   'Opens tomorrow': 'Se abre mañana',
   'Play it again': 'Jugar otra vez',
@@ -126,6 +128,7 @@ const LIST_ES: Record<string, string> = {
 const LIST_FR: Record<string, string> = {
   'Level 0–600': 'Niveau 0–600',
   'Level 600–1200': 'Niveau 600–1200',
+  'Level 1200–1600': 'Niveau 1200–1600',
   'Unlock PRO': 'Débloquer PRO',
   'Opens tomorrow': 'Disponible demain',
   'Play it again': 'Rejouer',
@@ -165,6 +168,7 @@ const LIST_FR: Record<string, string> = {
 const LIST_DE: Record<string, string> = {
   'Level 0–600': 'Stufe 0–600',
   'Level 600–1200': 'Stufe 600–1200',
+  'Level 1200–1600': 'Stufe 1200–1600',
   'Unlock PRO': 'PRO freischalten',
   'Opens tomorrow': 'Ab morgen verfügbar',
   'Play it again': 'Nochmal spielen',

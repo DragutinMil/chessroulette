@@ -39,7 +39,10 @@ import {
 import { ChaptersTabProps } from '../../chapters/ChaptersTab';
 import { useWidgetPanelTabsNavAsSearchParams } from '../useWidgetPanelTabsNav';
 
-import { SendQuestionReview } from './GameReview/SendQuestionReview';
+import {
+  SendQuestionReview,
+  type ReviewEngineContext,
+} from './GameReview/SendQuestionReview';
 import { CheckPiece } from './CheckPiece';
 import { ChessEngineProbabilityCalc } from '@app/modules/ChessEngine/components/ChessEngineCalculator';
 import { EvalBar } from '@app/modules/ChessEngine/components/EvalBar';
@@ -337,6 +340,14 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
       currentChapterState.displayFen.split(' ')[1] ===
       currentChapterState.orientation;
 
+    // zivi engine za poziciju na tabli, ide u kontekst za AI
+    const engineContext: ReviewEngineContext = {
+      moveLan,
+      scoreCP,
+      engineLines: displayedLineSans,
+      isEngineComputing: isComputingLines,
+    };
+
     const checkAnswerGPT = async (data: any, predefined?: string) => {
       if (data == 'ai_daily_limit_reached') {
         setPulseDot(false);
@@ -426,9 +437,7 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
       const data = await SendQuestionReview(
         question,
         currentChapterState,
-        moveSan,
-        moveLan,
-        scoreCP
+        engineContext
       );
 
       if (data) {
@@ -684,7 +693,11 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
         setPulseDot(true);
       }, 500);
       const question = 'Find my worst move.';
-      const data = await SendQuestionReview(question, currentChapterState);
+      const data = await SendQuestionReview(
+        question,
+        currentChapterState,
+        engineContext
+      );
       if (data) {
         setPulseDot(false);
       }
@@ -701,14 +714,11 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
         setPulseDot(true);
       }, 500);
       const question =
-        'Analize user opening. Maybe say somethig you recognize.Pop up if there were any wrong or very good moves by the user';
+        'How was my opening? Name it if you recognize it and point to my best or worst move in it.';
       const data = await SendQuestionReview(
         question,
         currentChapterState,
-        undefined,
-        undefined,
-        undefined,
-        true
+        engineContext
       );
       if (data) {
         setPulseDot(false);
