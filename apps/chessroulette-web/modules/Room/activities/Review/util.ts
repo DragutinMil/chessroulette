@@ -81,7 +81,21 @@ export const MOVE_THRESHOLDS = {
 };
 
 // prvih 6 poluporeza (otvaranje) se ne ocenjuje
-const OPENING_PLIES = 6;
+export const OPENING_PLIES = 6;
+
+export type ReviewMoveLabel = 'Blunder' | 'Bad' | 'Good' | 'Excellent' | '';
+
+// diffForMover: promena ocene iz ugla igraca koji je odigrao potez
+export const classifyReviewMove = (diffForMover: number): ReviewMoveLabel =>
+  diffForMover < -MOVE_THRESHOLDS.blunder
+    ? 'Blunder'
+    : diffForMover <= -MOVE_THRESHOLDS.badMove
+    ? 'Bad'
+    : diffForMover > MOVE_THRESHOLDS.goodMoveMax
+    ? 'Excellent'
+    : diffForMover > MOVE_THRESHOLDS.goodMoveMin
+    ? 'Good'
+    : '';
 
 export const reviewAnalitics = (moves: EvaluationMove[]) => {
   const stats = {
@@ -117,14 +131,11 @@ export const reviewAnalitics = (moves: EvaluationMove[]) => {
       // diff je iz ugla belog - za crnog se okrene, pa pragovi ostaju isti za obe boje
       const diff = isWhite ? Number(m.diff) : -Number(m.diff);
 
-      if (diff < -MOVE_THRESHOLDS.blunder) colorStats.blunders++;
-      else if (diff <= -MOVE_THRESHOLDS.badMove) colorStats.badMoves++;
-      else if (
-        diff > MOVE_THRESHOLDS.goodMoveMin &&
-        diff <= MOVE_THRESHOLDS.goodMoveMax
-      )
-        colorStats.goodMoves++;
-      else if (diff > MOVE_THRESHOLDS.goodMoveMax) colorStats.excellentMoves++;
+      const label = classifyReviewMove(diff);
+      if (label === 'Blunder') colorStats.blunders++;
+      else if (label === 'Bad') colorStats.badMoves++;
+      else if (label === 'Good') colorStats.goodMoves++;
+      else if (label === 'Excellent') colorStats.excellentMoves++;
 
       // Stockfish linije iz prethodnog poteza
       if (prevBestMoves) {

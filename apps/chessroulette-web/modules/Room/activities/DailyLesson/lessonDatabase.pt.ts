@@ -5294,6 +5294,3186 @@ const LESSONS_PT: Record<string, Record<string, string>> = {
     '**Course 2 complete.** Tactics, endgames, the rook mate. All of it, on the board.':
       '**Curso 2 concluído.** Táticas, finais, o mate de torre. Tudo isso, no tabuleiro.',
   },
+  'l3-d1-removing-the-defender': {
+    'Removing the Defender': 'Eliminação do defensor',
+    'Lesson complete.': 'Lição concluída.',
+    'The piece defending the prize is rarely safe itself. **Deal with it first.**':
+      'A peça que defende o prêmio raramente está segura. **Cuide dela primeiro.**',
+    'Removing the defender': 'Eliminação do defensor',
+    "Before you grab the prize, check **who's guarding it**. Deal with the defender first. **The prize isn't going anywhere.**":
+      'Antes de pegar o prêmio, veja **quem o protege**. Cuide do defensor primeiro. **O prêmio não vai sair daí.**',
+    Start: 'Começar',
+    '**Bb5+.** Check on the diagonal. **Whatever answers it stops guarding something.**':
+      '**Bb5+.** Xeque na diagonal. **Seja qual for a resposta, ela deixa de proteger algo.**',
+    'He answered the check. **Now find what is loose.**':
+      'Ele respondeu ao xeque. **Agora encontre o que ficou solto.**',
+    '**Something is loose now.** Take it.':
+      '**Agora algo ficou solto.** Capture.',
+    'Not that. **Find the piece with no guard.**':
+      'Não é isso. **Encontre a peça sem proteção.**',
+    '**Take what blocked the check.**': '**Capture o que bloqueou o xeque.**',
+    '**That works too.** The check forced White to give up a guard, and **the material fell.**':
+      '**Isso também funciona.** O xeque obrigou as brancas a abrir mão de um defensor, e **o material caiu.**',
+    'Worked example': 'Exemplo comentado',
+    "Watch this one first. **White's king is the only defender of the rook on e1.** Hit the king with check, and **the rook loses its guard.** Follow the arrow.":
+      'Veja este primeiro. **O rei branco é o único defensor da torre em e1.** Dê xeque no rei, e **a torre perde a proteção.** Siga a seta.',
+    DEFENDER: 'DEFENSOR',
+    PRIZE: 'PRÊMIO',
+    ATTACKER: 'ATACANTE',
+    CHECK: 'XEQUE',
+    '**Rxe1+ Kxe1** just trades rooks. **Hit the defender instead**, and the rook falls with nothing traded.':
+      '**Rxe1+ Kxe1** só troca as torres. **Ataque o defensor**, e a torre cai sem troca nenhuma.',
+    "Look at what defends White's rook on e1. **Then look at what you can throw at it.**":
+      'Veja o que defende a torre branca em e1. **Depois veja o que você pode jogar contra ele.**',
+    'Not that. **Follow the arrow: Bxg2+.**':
+      'Não é isso. **Siga a seta: Bxg2+.**',
+    '**Bxg2+.**': '**Bxg2+.**',
+    'The king took the bishop. **e1 has no guard now.**':
+      'O rei capturou o bispo. **Agora e1 está sem proteção.**',
+    '**Nothing guards e1.** Take it.': '**Nada protege e1.** Capture.',
+    'Not that. **Take the rook.**': 'Isso não. **Capture a torre.**',
+    '**Rook takes on e1.**': '**A torre captura em e1.**',
+    'PRIZE!': 'PRÊMIO!',
+    '**Bxg2+.** The king is the only thing guarding the rook on e1. **Now it has to move.**':
+      '**Bxg2+.** O rei é a única coisa protegendo a torre em e1. **Agora ele precisa se mexer.**',
+    "**A whole rook.** The king was the rook's only defender. **Chase the defender away, then take the prize.** Your turn from here.":
+      '**Uma torre inteira.** O rei era o único defensor da torre. **Afaste o defensor e depois pegue o prêmio.** Daqui em diante é com você.',
+    'Pull the first thread': 'Puxe o primeiro fio',
+    '**White to move.** Win material.': '**Brancas jogam.** Ganhe material.',
+    'One knight guards the bishop. **The other knight guards that knight.** Pull the first thread.':
+      'Um cavalo protege o bispo. **O outro cavalo protege esse cavalo.** Puxe o primeiro fio.',
+    'Not that. **A chain of defenders on the queenside.** Pull the first thread.':
+      'Não é isso. **Uma corrente de defensores na ala da dama.** Puxe o primeiro fio.',
+    '**Nxb4.**': '**Nxb4.**',
+    'He took back with the c6 knight. **Look at what it stopped guarding.**':
+      'Ele recapturou com o cavalo de c6. **Veja o que ele deixou de proteger.**',
+    '**Nothing guards e7 now.**': '**Agora nada protege e7.**',
+    'Not that. **The knight on e7 is loose.**':
+      'Não é isso. **O cavalo em e7 está solto.**',
+    '**Rook takes on e7.**': '**A torre captura em e7.**',
+    '**Nxb4.** If the c6 knight takes back, **it stops guarding e7.**':
+      '**Nxb4.** Se o cavalo de c6 recapturar, **ele deixa de proteger e7.**',
+    "**Bishop and knight for one knight.** If he hadn't taken back, **you'd still have the bishop for free.**":
+      '**Bispo e cavalo por um cavalo.** Se ele não tivesse recapturado, **você ainda teria o bispo de graça.**',
+    'Not that. **One knight guards the bishop, the other guards that knight.** Pull the first thread.':
+      'Não é isso. **Um cavalo protege o bispo, o outro protege esse cavalo.** Puxe o primeiro fio.',
+    'Win the queen': 'Ganhe a dama',
+    '**White to move.** Win the queen.': '**Brancas jogam.** Ganhe a dama.',
+    '**Qxf8+ is a straight queen trade.** Nothing extra. Find what guards f8 and move that first.':
+      '**Qxf8+ é só uma troca de damas.** Nada a mais. Encontre o que protege f8 e mova isso primeiro.',
+    "Something guards Black's queen right now. **Move that something, not your queen.**":
+      'Algo protege a dama preta agora. **Mova esse algo, não a sua dama.**',
+    "Not that. **Something guards Black's queen.** Move that, not your queen.":
+      'Não é isso. **Algo protege a dama preta.** Mova isso, não a sua dama.',
+    '**Bh7+.**': '**Bh7+.**',
+    'The king moved. **f8 has no guard.**':
+      'O rei se mexeu. **f8 está sem proteção.**',
+    '**Nothing guards f8 now.**': '**Agora nada protege f8.**',
+    'Not that. **Take the queen.**': 'Não é isso. **Capture a dama.**',
+    '**Queen takes on f8.**': '**A dama captura em f8.**',
+    '**Bh7+.** The king was the only guard on f8. **Takes the bishop or steps aside, f8 is left alone.**':
+      '**Bh7+.** O rei era o único protetor de f8. **Capturando o bispo ou saindo do lugar, f8 fica sozinho.**',
+    '**A free queen.** One check pulled the guard off its post.':
+      '**Uma dama de graça.** Um xeque tirou o defensor do posto.',
+    "Not that. **Something guards Black's queen right now.** Move that something, not your queen.":
+      'Não é isso. **Algo protege a dama preta agora.** Mova esse algo, não a sua dama.',
+    'Give something first': 'Primeiro entregue algo',
+    "**White to move.** Win the queen. **You'll have to give something up first.**":
+      '**Brancas jogam.** Ganhe a dama. **Você vai ter que entregar algo primeiro.**',
+    '**Qxd5 Rxd5** is just a queen trade, and Black stays 2 pawns up. **The rook on d8 is the only defender.** Remove it first.':
+      '**Qxd5 Rxd5** é só uma troca de damas, e as pretas continuam com 2 peões a mais. **A torre em d8 é a única defensora.** Elimine-a primeiro.',
+    "The rook on d8 is the queen's only defender. **Make it leave, even at a cost.**":
+      'A torre em d8 é a única defensora da dama. **Faça-a sair, mesmo que custe algo.**',
+    "Not that. **The rook on d8 is the queen's only defender.** Remove it first.":
+      'Não é isso. **A torre em d8 é a única defensora da dama.** Elimine-a primeiro.',
+    '**Rc8+.**': '**Rc8+.**',
+    'He took with the rook. **d5 has no defender now.**':
+      'Ele capturou com a torre. **Agora d5 está sem defensor.**',
+    '**Nothing guards d5 now.**': '**Agora nada protege d5.**',
+    '**Queen takes on d5.**': '**A dama captura em d5.**',
+    "**Rc8+.** You offer the rook. **The only piece that can take it is the queen's defender.**":
+      '**Rc8+.** Você oferece a torre. **A única peça que pode capturá-la é a defensora da dama.**',
+    '**Rook for a queen.** Ka7 instead drops the d8 rook to Rxd8. **Either way, the defender pays.**':
+      '**Torre por dama.** Se Ka7, a torre de d8 cai com Rxd8. **De qualquer jeito, o defensor paga.**',
+    "Not that. **The rook on d8 is the queen's only defender.** Remove it first, even at a cost.":
+      'Não é isso. **A torre em d8 é a única defensora da dama.** Elimine-a primeiro, mesmo que custe algo.',
+    'The forced win': 'A vitória forçada',
+    '**White to move.** Find the forced win.':
+      '**Brancas jogam.** Encontre a vitória forçada.',
+    "Queen trade again. **Same mistake as before, different position.** Your rook can do something the queen can't.":
+      'Troca de damas de novo. **Mesmo erro de antes, posição diferente.** Sua torre pode fazer algo que a dama não pode.',
+    "**Something only the rook can do here.** The queen can't.":
+      '**Algo que só a torre pode fazer aqui.** A dama não pode.',
+    'NO ESCAPE': 'SEM FUGA',
+    "Not that. **Something only the rook can do here.** The queen can't.":
+      'Não é isso. **Algo que só a torre pode fazer aqui.** A dama não pode.',
+    '**Rh8+.**': '**Rh8+.**',
+    'He had to take. **The king just left f8 alone.**':
+      'Ele teve que capturar. **O rei acabou de deixar f8 sozinho.**',
+    '**Take the queen, with check.**': '**Capture a dama, com xeque.**',
+    '**Rh8+.** No escape square, nothing to block. **Kxh8 is forced.**':
+      '**Rh8+.** Nenhuma casa de fuga, nada para bloquear. **Kxh8 é forçado.**',
+    '**Qxf8+, and White is winning.** Same idea as the third puzzle. **This time Black had no choice at all.**':
+      '**Qxf8+, e as brancas estão ganhando.** Mesma ideia do terceiro problema. **Desta vez as pretas não tinham escolha nenhuma.**',
+    'Real example 1': 'Exemplo real 1',
+    'Now the real ones': 'Agora os de verdade',
+    'Real positions now. **No labels, no arrows.** Find the defender yourself, then take the prize.':
+      'Agora posições reais. **Sem rótulos, sem setas.** Encontre o defensor sozinho e depois pegue o prêmio.',
+    "Let's go": 'Vamos lá',
+    '**Rxb4 Bxb4** and your rook is gone. **The bishop guards b4.** Deal with it first.':
+      '**Rxb4 Bxb4** e sua torre se foi. **O bispo protege b4.** Cuide dele primeiro.',
+    'The knight on b4 has one guard: **the bishop on e7.**':
+      'O cavalo em b4 tem um protetor: **o bispo em e7.**',
+    'Not that. **What guards the knight on b4?**':
+      'Não é isso. **O que protege o cavalo em b4?**',
+    '**Rxe7.**': '**Rxe7.**',
+    'He took back. **b4 has no guard now.**':
+      'Ele recapturou. **Agora b4 está sem proteção.**',
+    '**Nothing guards b4 now.**': '**Agora nada protege b4.**',
+    'Not that. **Take the knight.**': 'Não é isso. **Capture o cavalo.**',
+    '**Rook takes on b4.**': '**A torre captura em b4.**',
+    '**Rxe7.** You give a rook for the bishop. **The knight on b4 just lost its only guard.**':
+      '**Rxe7.** Você dá uma torre pelo bispo. **O cavalo em b4 acabou de perder seu único protetor.**',
+    '**Bishop and knight for one rook.** Removing the defender cost you something. **You still came out ahead.**':
+      '**Bispo e cavalo por uma torre.** Eliminar o defensor custou algo. **Mesmo assim você saiu na frente.**',
+    'Real example 2': 'Exemplo real 2',
+    '**Nxa7+** wins too. Here, look at **what guards the rook on f7.**':
+      '**Nxa7+** também ganha. Aqui, veja **o que protege a torre em f7.**',
+    'The rook on f7 has one guard: **the knight on d6.**':
+      'A torre em f7 tem um protetor: **o cavalo em d6.**',
+    'Not that. **What guards the rook on f7?**':
+      'Não é isso. **O que protege a torre em f7?**',
+    '**Rxd6.**': '**Rxd6.**',
+    'He took back. **Nothing guards f7 now.**':
+      'Ele recapturou. **Agora nada protege f7.**',
+    '**Nothing guards f7 now.** Take it.':
+      '**Agora nada protege f7.** Capture.',
+    'Not that. **Take the rook on f7.**':
+      'Não é isso. **Capture a torre em f7.**',
+    '**Qxf7.**': '**Qxf7.**',
+    '**Rxd6.** The knight was the only guard of f7.':
+      '**Rxd6.** O cavalo era o único protetor de f7.',
+    '**Knight and rook for your rook.** Remove the guard, then **take what it guarded.**':
+      '**Cavalo e torre pela sua torre.** Elimine o protetor e depois **capture o que ele protegia.**',
+  },
+  'l3-d2-bodens-mate': {
+    "Boden's Mate": 'Mate de Boden',
+    'Lesson complete.': 'Lição concluída.',
+    'Two bishops on crossing diagonals can trap a king completely. **Sometimes they need a sacrifice to clear the last square first.**':
+      'Dois bispos em diagonais cruzadas podem prender um rei por completo. **Às vezes eles precisam de um sacrifício para liberar a última casa antes.**',
+    "Boden's mate": 'Mate de Boden',
+    'Two bishops on crossing diagonals can box a king in. **Its own pieces block the rest.** Spot the box, then find the move that closes it.':
+      'Dois bispos em diagonais cruzadas podem encurralar um rei. **As próprias peças dele bloqueiam o resto.** Encontre a caixa e depois o lance que a fecha.',
+    Start: 'Começar',
+    'Worked example': 'Exemplo comentado',
+    "Watch this one first. **The bishop on d3 covers b1 and c2.** White's own knight and rook block d1 and d2. Check from a3 with the other bishop, and **the king has nowhere to go.** Follow the arrow.":
+      'Veja este primeiro. **O bispo em d3 cobre b1 e c2.** O próprio cavalo e a torre das brancas bloqueiam d1 e d2. Dê xeque de a3 com o outro bispo, e **o rei não tem para onde ir.** Siga a seta.',
+    KING: 'REI',
+    BOX: 'CAIXA',
+    COVERED: 'COBERTA',
+    BLOCKED: 'BLOQUEADO',
+    ATTACKER: 'ATACANTE',
+    'Follow the arrow: **bishop to a3.**': 'Siga a seta: **bispo para a3.**',
+    'Not that. **Follow the arrow: Ba3#.**':
+      'Não é isso. **Siga a seta: Ba3#.**',
+    '**Ba3#.**': '**Ba3#.**',
+    "**Ba3#.** One bishop seals the escape squares, the other gives check. **That's Boden's mate.** Your turn from here.":
+      '**Ba3#.** Um bispo fecha as casas de fuga, o outro dá xeque. **Isso é o mate de Boden.** Daqui em diante é com você.',
+    'Mate in 1': 'Mate em 1',
+    '**Black to move.** Find mate in 1.':
+      '**Pretas jogam.** Encontre o mate em 1.',
+    '**Bxd2+** is check, not mate. **Kxd2** gets out.':
+      '**Bxd2+** é xeque, não mate. **Kxd2** escapa.',
+    'Your bishops already box the king in. **The finishing piece does not have to be a bishop.**':
+      'Seus bispos já encurralam o rei. **A peça que finaliza não precisa ser um bispo.**',
+    'Not mate. **The bishops do the boxing.** Something else can give the check.':
+      'Não é mate. **Os bispos fazem o cerco.** Outra peça pode dar o xeque.',
+    '**Qxa3#.**': '**Qxa3#.**',
+    '**Qxa3#.** The f5 bishop covers b1 and c2. **The queen just delivers the check.** Same box, different finisher.':
+      '**Qxa3#.** O bispo de f5 cobre b1 e c2. **A dama só dá o xeque.** Mesma caixa, outra peça finalizando.',
+    'Not mate. **Your bishops already cover the escape squares.** Something else can give the check.':
+      'Não é mate. **Seus bispos já cobrem as casas de fuga.** Outra peça pode dar o xeque.',
+    'Mate in 2': 'Mate em 2',
+    '**White to move.** Find mate in 2.':
+      '**Brancas jogam.** Encontre o mate em 2.',
+    'Your f1 bishop wants **a6**. The b7 pawn guards it. **Remove the guard, even at a cost.**':
+      'Seu bispo de f1 quer ir para **a6**. O peão de b7 protege essa casa. **Elimine o protetor, mesmo que custe algo.**',
+    GUARD: 'PROTETOR',
+    PRIZE: 'PRÊMIO',
+    'No mate there. **The b7 pawn is the only thing stopping mate.**':
+      'Não há mate aí. **O peão de b7 é a única coisa que impede o mate.**',
+    '**Rxc6+.**': '**Rxc6+.**',
+    'Forced. **a6 is open now.**': 'Forçado. **Agora a6 está livre.**',
+    '**Your f1 bishop can reach a6.**': '**Seu bispo de f1 pode chegar a a6.**',
+    'Not that. **Bishop to a6.**': 'Não é isso. **Bispo para a6.**',
+    '**Ba6#.**': '**Ba6#.**',
+    '**Rxc6+.** bxc6 is the only legal reply. **That pulls the pawn off b7.**':
+      '**Rxc6+.** bxc6 é a única resposta legal. **Isso tira o peão de b7.**',
+    '**Ba6#.** The g3 bishop covers c7 and b8, the a6 bishop gives check. **A rook for mate.**':
+      '**Ba6#.** O bispo de g3 cobre c7 e b8, o bispo de a6 dá xeque. **Uma torre pelo mate.**',
+    'No mate there. **Something guards the square your bishop needs.**':
+      'Não há mate aí. **Algo protege a casa de que seu bispo precisa.**',
+    'Same square as before: **a6**, guarded by b7. **This time the queen opens it.**':
+      'Mesma casa de antes: **a6**, protegida por b7. **Desta vez quem a abre é a dama.**',
+    'No mate there. **Your queen can force open the square your bishop needs.**':
+      'Não há mate aí. **Sua dama pode forçar a abertura da casa de que seu bispo precisa.**',
+    '**Qxc6+.**': '**Qxc6+.**',
+    'Forced again. **a6 is open.**': 'Forçado de novo. **a6 está livre.**',
+    '**Your e2 bishop can reach a6.**': '**Seu bispo de e2 pode chegar a a6.**',
+    '**Qxc6+.** The queen goes. bxc6 is forced.':
+      '**Qxc6+.** A dama se vai. bxc6 é forçado.',
+    "**Ba6#.** The f4 bishop covers c7 and b8. **That's the textbook Boden's mate, queen sacrifice and all.**":
+      '**Ba6#.** O bispo de f4 cobre c7 e b8. **Esse é o mate de Boden clássico, com sacrifício de dama e tudo.**',
+    '**Black to move.** Find mate in 2.':
+      '**Pretas jogam.** Encontre o mate em 2.',
+    'The first puzzle, with one change: **a pawn on b2.** Get it off that square.':
+      'O primeiro problema, com uma mudança: **um peão em b2.** Tire-o dessa casa.',
+    'IN THE WAY': 'NO CAMINHO',
+    'No mate yet. **Same idea as the first puzzle.** The b2 pawn is in the way.':
+      'Ainda não é mate. **Mesma ideia do primeiro problema.** O peão de b2 está no caminho.',
+    '**Rxc3+.**': '**Rxc3+.**',
+    'Forced. **b2 is empty now.**': 'Forçado. **Agora b2 está vazia.**',
+    '**Same finish as the first puzzle.**':
+      '**Mesmo final do primeiro problema.**',
+    'Not that. **Bishop to a3.**': 'Não é isso. **Bispo para a3.**',
+    '**Rxc3+.** bxc3 is the only reply. **The pawn leaves b2.**':
+      '**Rxc3+.** bxc3 é a única resposta. **O peão sai de b2.**',
+    '**Ba3#.** Same finish as the first puzzle. **You just had to pay a rook to get there.**':
+      '**Ba3#.** Mesmo final do primeiro problema. **Você só teve que pagar uma torre para chegar lá.**',
+    'No mate yet. **Same idea as the first puzzle.** Something is in the way.':
+      'Ainda não é mate. **Mesma ideia do primeiro problema.** Tem algo no caminho.',
+    'Bonus: forced mate': 'Bônus: mate forçado',
+    "**White to move.** Find the forced mate. **Fair warning: this one's long.**":
+      '**Brancas jogam.** Encontre o mate forçado. **Já aviso: este é longo.**',
+    'Bonus round': 'Rodada bônus',
+    'One more, for the strongest players. **Optional, and long.** It does not count toward the lesson.':
+      'Mais um, para os jogadores mais fortes. **Opcional, e longo.** Não conta para a lição.',
+    "I'm in": 'Estou dentro',
+    'Your rook can **force the position open.** Start with a check.':
+      'Sua torre pode **forçar a abertura da posição.** Comece com um xeque.',
+    'Not the start. **Find the check that forces it open.**':
+      'Não é esse o começo. **Encontre o xeque que força a abertura.**',
+    '**Rxe6+.**': '**Rxe6+.**',
+    'He took the rook. **Now the light squares around his king are open.**':
+      'Ele capturou a torre. **Agora as casas claras em volta do rei dele estão abertas.**',
+    '**Check from h5.**': '**Xeque de h5.**',
+    'Not that. **Queen check.**': 'Não é isso. **Xeque de dama.**',
+    '**Qh5+.**': '**Qh5+.**',
+    'g6. **His only move.**': 'g6. **O único lance dele.**',
+    '**Your d3 bishop takes on g6, with check.**':
+      '**Seu bispo de d3 captura em g6, com xeque.**',
+    'Not that. **Bishop takes g6.**': 'Não é isso. **Bispo captura g6.**',
+    '**Bxg6+.**': '**Bxg6+.**',
+    'hxg6. **Forced again.**': 'hxg6. **Forçado de novo.**',
+    '**Mate on g6.**': '**Mate em g6.**',
+    'Not that. **Queen takes g6.**': 'Não é isso. **Dama captura g6.**',
+    '**Qxg6#.**': '**Qxg6#.**',
+    '**Rxe6+.** Every reply loses by force.':
+      '**Rxe6+.** Toda resposta perde à força.',
+    '**Bxg6+.** The bishop gives itself up to rip the king open.':
+      '**Bxg6+.** O bispo se entrega para abrir o rei.',
+    '**Qxg6#.** Rook, then bishop, given up to open the king. **Every Black move was forced.**':
+      '**Qxg6#.** Torre e depois bispo, entregues para abrir o rei. **Todo lance das pretas foi forçado.**',
+  },
+  'l3-d3-lucena': {
+    'Lucena Position': 'Posição de Lucena',
+    'Lesson complete.': 'Lição concluída.',
+    'When your king needs to step aside for the pawn, **build the bridge first.** Your rook on the 4th rank blocks every check the defense has left.':
+      'Quando seu rei precisa sair da frente do peão, **construa a ponte primeiro.** Sua torre na 4ª fileira bloqueia todos os xeques que a defesa ainda tem.',
+    'Building the Bridge': 'Construindo a ponte',
+    'Lucena position': 'Posição de Lucena',
+    "When your king steps aside for the pawn, the other rook checks you the whole way. **The fix: put your rook on the 4th rank first, so it blocks every check.** That's building the bridge.":
+      'Quando seu rei sai da frente do peão, a outra torre dá xeque o caminho todo. **A solução: coloque sua torre na 4ª fileira antes, para bloquear todos os xeques.** Isso é construir a ponte.',
+    Start: 'Começar',
+    'Learn it: the textbook line': 'Aprenda: a linha clássica',
+    "Your king already reached the queening square. **Now it has to get out of the pawn's way.** Play each move on the board or tap it here.":
+      'Seu rei já chegou à casa de promoção. **Agora ele precisa sair do caminho do peão.** Jogue cada lance no tabuleiro ou toque nele aqui.',
+    CHECK: 'XEQUE',
+    BRIDGE: 'PONTE',
+    QUEEN: 'DAMA',
+    'Follow the arrow: **Rd1+.**': 'Siga a seta: **Rd1+.**',
+    'Ke7. **The king steps away from the wall.**':
+      'Ke7. **O rei se afasta da parede.**',
+    'Follow the arrow: **Rd4.**': 'Siga a seta: **Rd4.**',
+    "Ra1. **Black's rook gets ready to check from behind.**":
+      'Ra1. **A torre preta se prepara para dar xeque por trás.**',
+    'Follow the arrow: **Kc7.**': 'Siga a seta: **Kc7.**',
+    'Rc1+. **The king is on the c-file, so the rook checks from there.**':
+      'Rc1+. **O rei está na coluna c, então a torre dá xeque por ali.**',
+    'Follow the arrow: **Kb6.**': 'Siga a seta: **Kb6.**',
+    'Rb1+. **Same trick:** the rook switches to whatever file the king stands on.':
+      'Rb1+. **Mesmo truque:** a torre muda para a coluna em que o rei estiver.',
+    'Follow the arrow: **Kc6.**': 'Siga a seta: **Kc6.**',
+    'Rc1+. Check again.': 'Rc1+. Xeque de novo.',
+    'Follow the arrow: **Kb5.**': 'Siga a seta: **Kb5.**',
+    "Rb1+. **Every time the king comes close, the rook checks from behind.** That's what the bridge is for.":
+      'Rb1+. **Toda vez que o rei se aproxima, a torre dá xeque por trás.** É para isso que serve a ponte.',
+    'Follow the arrow: **Rb4.**': 'Siga a seta: **Rb4.**',
+    'Rg1. **No check left to give.** Whatever Black tries here changes nothing.':
+      'Rg1. **Não sobrou xeque para dar.** O que quer que as pretas tentem aqui, nada muda.',
+    'Follow the arrow: **b8=Q.**': 'Siga a seta: **b8=Q.**',
+    '**Rd1+.** The rook takes the d-file. **That whole file is a wall** the king cannot stand on.':
+      '**Rd1+.** A torre toma a coluna d. **A coluna inteira é uma parede** onde o rei não pode ficar.',
+    '**Rd4.** The key regroup. **The rook heads for the 4th rank**, where the bridge gets built later.':
+      '**Rd4.** O reagrupamento-chave. **A torre vai para a 4ª fileira**, onde a ponte será construída depois.',
+    "**Kc7.** The king steps out beside the pawn, **onto a file Black's rook can reach.**":
+      '**Kc7.** O rei sai para o lado do peão, **para uma coluna que a torre preta alcança.**',
+    '**Kb6.** Out of check, still close to the pawn.':
+      '**Kb6.** Fora do xeque, ainda perto do peão.',
+    '**Kc6.** Still working toward the pawn.':
+      '**Kc6.** Continua indo em direção ao peão.',
+    '**Kb5.** One more step.': '**Kb5.** Mais um passo.',
+    '**Rb4.** The bridge. **Your rook stands between his rook and your king**, so the checks are over.':
+      '**Rb4.** A ponte. **Sua torre fica entre a torre dele e o seu rei**, então os xeques acabaram.',
+    '**b8=Q.** The pawn promotes and White is winning. **Rook to the 4th rank, king steps out, every check runs into the bridge.**':
+      '**b8=Q.** O peão é promovido e as brancas estão ganhando. **Torre na 4ª fileira, rei sai do caminho, todo xeque esbarra na ponte.**',
+    "We're learning this exact technique first. **Follow it through once**, then you try it yourself.":
+      'Primeiro vamos aprender exatamente esta técnica. **Acompanhe uma vez até o fim**, depois você tenta sozinho.',
+    'Now you try it': 'Agora tente você',
+    '**Same position. You play the whole line.** Stuck? Hit **Hint**.':
+      '**Mesma posição. Você joga a linha inteira.** Travou? Toque em **Dica**.',
+    'Your turn': 'Sua vez',
+    'Same position, the whole line, **on your own.** Black answers the same way. **Stuck? Hit Hint.**':
+      'Mesma posição, a linha inteira, **sozinho.** As pretas respondem do mesmo jeito. **Travou? Toque em Dica.**',
+    "Let's go": 'Vamos lá',
+    '**Check from the d-file.** Cut the king off.':
+      '**Xeque pela coluna d.** Corte o rei.',
+    NEXT: 'PRÓXIMA',
+    '**Rook to the 4th rank.** The bridge gets built there later.':
+      '**Torre para a 4ª fileira.** A ponte será construída ali depois.',
+    '**The king steps out beside the pawn.**':
+      '**O rei sai para o lado do peão.**',
+    '**Out of check, staying close to the pawn.**':
+      '**Fora do xeque, ficando perto do peão.**',
+    '**Out of check again.**': '**Fora do xeque de novo.**',
+    '**One more step, toward your rook.**':
+      '**Mais um passo, em direção à sua torre.**',
+    '**Build the bridge.** Block the check with the rook.':
+      '**Construa a ponte.** Bloqueie o xeque com a torre.',
+    '**Promote.**': '**Promova.**',
+    '**Rb4.** The bridge. **No more checks.**':
+      '**Rb4.** A ponte. **Chega de xeques.**',
+    '**b8=Q.** The whole Lucena, on your own. **Rook to the 4th rank, king steps out, the bridge stops the checks.**':
+      '**b8=Q.** A Lucena inteira, sozinho. **Torre na 4ª fileira, rei sai do caminho, a ponte para os xeques.**',
+    'Not this line. **Think back to the moves you just played.**':
+      'Não é essa linha. **Lembre-se dos lances que você acabou de jogar.**',
+  },
+  'l3-d4-good-bad-bishop': {
+    'Good Bishop vs. Bad Bishop': 'Bispo bom vs. bispo ruim',
+    'Lesson complete.': 'Lição concluída.',
+    'A bishop is only as good as the diagonal its own pawns leave open. **Count the squares, not just the piece.**':
+      'Um bispo só vale o que vale a diagonal que os próprios peões deixam aberta. **Conte as casas, não só a peça.**',
+    'Good vs. Bad Bishop': 'Bispo bom vs. bispo ruim',
+    'Good bishop, bad bishop': 'Bispo bom, bispo ruim',
+    "A bishop's value isn't fixed. **It depends on whether its own pawns block its diagonals or leave them open.**":
+      'O valor de um bispo não é fixo. **Depende de os próprios peões bloquearem ou deixarem abertas as suas diagonais.**',
+    Start: 'Começar',
+    "Same color bishops, different jobs. **White's bishop on c1 is stuck behind its own pawns: one square, d2.** Black's on d6 sits outside its pawns, **9 squares, including h2 next to White's king.** It's never about the bishop. **It's about whether its own pawns let it work.**":
+      'Bispos da mesma cor, trabalhos diferentes. **O bispo branco em c1 está preso atrás dos próprios peões: uma casa, d2.** O preto em d6 fica fora dos seus peões, **9 casas, incluindo h2, ao lado do rei branco.** Nunca é sobre o bispo. **É sobre os próprios peões deixarem ele trabalhar.**',
+    GOOD: 'BOM',
+    BAD: 'RUIM',
+    BLOCKS: 'BLOQUEIA',
+    'Which bishop is better?': 'Qual bispo é melhor?',
+    "Two bishops, two diagonals. **Which one's actually earning its keep:** White's on d3, or Black's still at home on c8?":
+      'Dois bispos, duas diagonais. **Qual deles está realmente fazendo por merecer:** o branco em d3 ou o preto ainda em casa, em c8?',
+    "White's bishop": 'O bispo branco',
+    "Black's bishop": 'O bispo preto',
+    "Right. **White's bishop reaches 10 squares, all the way to h7 next to Black's king.** Black's is boxed in on c8 by its own pawns on b7 and e6: **one square.**":
+      'Certo. **O bispo branco alcança 10 casas, até h7, ao lado do rei preto.** O preto está preso em c8 pelos próprios peões em b7 e e6: **uma casa.**',
+    "Not this one. **Count how far each diagonal really goes.** White's bishop reaches 10 squares, up to h7 next to Black's king. Black's reaches one, d7, boxed in by its own pawns on b7 and e6.":
+      'Não é esse. **Conte até onde cada diagonal realmente vai.** O bispo branco alcança 10 casas, até h7, ao lado do rei preto. O preto alcança uma, d7, preso pelos próprios peões em b7 e e6.',
+    "Same question, different position. These bishops run on different colors, so **judge each one by its own pawns.** Which one is working: White's on d2, or Black's on f5?":
+      'Mesma pergunta, posição diferente. Estes bispos andam em cores diferentes, então **julgue cada um pelos próprios peões.** Qual deles está trabalhando: o branco em d2 ou o preto em f5?',
+    "Right. **Black's bishop sits outside its pawns and reaches 7 squares**, down the long diagonal to b1. White's is squeezed by its own king on e3 and pawn on c3: **two squares, both useless.**":
+      'Certo. **O bispo preto fica fora dos seus peões e alcança 7 casas**, pela grande diagonal até b1. O branco está espremido pelo próprio rei em e3 e pelo peão em c3: **duas casas, ambas inúteis.**',
+    "Not this time. **Count the squares, don't assume.** Black's bishop reaches 7, down the long diagonal to b1. White's is squeezed by its own king on e3 and pawn on c3: two squares.":
+      'Desta vez não. **Conte as casas, não suponha.** O bispo preto alcança 7, pela grande diagonal até b1. O branco está espremido pelo próprio rei em e3 e pelo peão em c3: duas casas.',
+    'Fix the bad bishop': 'Conserte o bispo ruim',
+    '**Black to move.** The bishop on c8 is doing nothing. **Find the 3-move plan that makes it a good bishop.**':
+      '**Pretas jogam.** O bispo em c8 não está fazendo nada. **Encontre o plano de 3 lances que o transforma em um bispo bom.**',
+    'Now fix it': 'Agora conserte',
+    "You can spot a bad bishop. **Now's the time to fix one and find the plan.** Two positions, both count.":
+      'Você já reconhece um bispo ruim. **Agora é hora de consertar um e encontrar o plano.** Duas posições, as duas contam.',
+    "Let's go": 'Vamos lá',
+    'First stop: **d7.**': 'Primeira parada: **d7.**',
+    'NEXT STOP': 'PRÓXIMA PARADA',
+    'Not part of the plan. **First stop: d7.**':
+      'Isso não faz parte do plano. **Primeira parada: d7.**',
+    '**Bd7.**': '**Bd7.**',
+    'Next stop: **e8.**': 'Próxima parada: **e8.**',
+    'Not part of the plan. **Next stop: e8.**':
+      'Isso não faz parte do plano. **Próxima parada: e8.**',
+    '**Be8.**': '**Be8.**',
+    'Last stop: **g6.**': 'Última parada: **g6.**',
+    'Not part of the plan. **Last stop: g6.**':
+      'Isso não faz parte do plano. **Última parada: g6.**',
+    '**Bg6.**': '**Bg6.**',
+    '**Bd7.** Step one. Off c8, out from behind the pawns.':
+      '**Bd7.** Primeiro passo. Sai de c8, de trás dos peões.',
+    '**Be8.** Step two. Looks strange. **It clears the way to swing out to the kingside.**':
+      '**Be8.** Segundo passo. Parece estranho. **Ele abre caminho para ir para a ala do rei.**',
+    '**Bg6.** From here the bishop finally has a real diagonal, all the way to b1. **Same piece, different job.**':
+      '**Bg6.** Daqui o bispo finalmente tem uma diagonal de verdade, até b1. **Mesma peça, outro trabalho.**',
+    'Not part of the plan. **The bishop needs three moves to reach a good diagonal.**':
+      'Isso não faz parte do plano. **O bispo precisa de três lances para chegar a uma boa diagonal.**',
+    'Make it dangerous': 'Torne-o perigoso',
+    '**White to move.** Your bishop on b3 only bites into its own pawn chain. **Find the move that makes it dangerous.**':
+      '**Brancas jogam.** Seu bispo em b3 só morde a própria cadeia de peões. **Encontre o lance que o torna perigoso.**',
+    'The diagonal to **h7** opens the moment your queen leaves d3.':
+      'A diagonal para **h7** se abre no momento em que sua dama sai de d3.',
+    TARGET: 'ALVO',
+    "That doesn't change what the bishop's doing. **It needs the diagonal your queen is standing on.**":
+      'Isso não muda o que o bispo está fazendo. **Ele precisa da diagonal onde está a sua dama.**',
+    '**Bc2.**': '**Bc2.**',
+    'Qh7#?': 'Qh7#?',
+    '**Bc2.** Quiet, and dangerous. **The threat is Qh7#**: the queen leaves d3, the diagonal opens, and the king cannot take on h7. Black has to answer with f5 or f6.':
+      '**Bc2.** Silencioso e perigoso. **A ameaça é Qh7#**: a dama sai de d3, a diagonal se abre e o rei não pode capturar em h7. As pretas precisam responder com f5 ou f6.',
+  },
+  'l3-d5-sicilian-dragon': {
+    'Sicilian Defense: Dragon': 'Defesa Siciliana: Dragão',
+    'Lesson complete.': 'Lição concluída.',
+    "The Sicilian is Black's most popular answer to 1.e4, and the Dragon is one of its sharpest forms. **Opposite-side castling means both kings are racing, not hiding.**":
+      'A Siciliana é a resposta mais popular das pretas a 1.e4, e o Dragão é uma de suas formas mais agudas. **Roques em lados opostos significam que os dois reis estão correndo, não se escondendo.**',
+    'Sicilian Dragon': 'Siciliana Dragão',
+    'Sicilian Defense': 'Defesa Siciliana',
+    'The Sicilian is the most popular answer to 1.e4, at every level up to the very top. Today you play one real, standard line: **the Dragon.** Watch for two things: **the kings castle on opposite sides**, and that turns the game into a race.':
+      'A Siciliana é a resposta mais popular a 1.e4, em todos os níveis, até o topo. Hoje você joga uma linha real e padrão: **o Dragão.** Preste atenção a duas coisas: **os reis rocam em lados opostos**, e isso transforma a partida em uma corrida.',
+    Start: 'Começar',
+    'Learn it: the Dragon': 'Aprenda: o Dragão',
+    "You're Black. **White opens 1.e4**, the most popular first move in chess, grabbing the center with the king's pawn. Play each move on the board or tap it here.":
+      'Você joga com as pretas. **As brancas abrem com 1.e4**, o primeiro lance mais popular do xadrez, tomando o centro com o peão do rei. Jogue cada lance no tabuleiro ou toque nele aqui.',
+    TARGET: 'ALVO',
+    DRAGON: 'DRAGÃO',
+    PRESSURE: 'PRESSÃO',
+    KING: 'REI',
+    '**c5. This is the Sicilian Defense**, the most popular reply to 1.e4. Instead of mirroring White in the center, **Black strikes from the side.**':
+      '**c5. Esta é a Defesa Siciliana**, a resposta mais popular a 1.e4. Em vez de espelhar as brancas no centro, **as pretas atacam pelo lado.**',
+    '**d6.** A quiet support move. It holds e5 and opens a path for the dark-squared bishop later.':
+      '**d6.** Um lance tranquilo de apoio. Segura e5 e abre caminho para o bispo de casas escuras depois.',
+    "**cxd4.** The point of c5: **trade a wing pawn for one of White's central pawns.**":
+      '**cxd4.** O sentido de c5: **trocar um peão de ala por um dos peões centrais das brancas.**',
+    '**Nf6.** Development, and **it hits e4 right away.** White has to deal with that.':
+      '**Nf6.** Desenvolvimento, e **ataca e4 na hora.** As brancas precisam lidar com isso.',
+    "**g6. This is the move that names the line.** The bishop goes to g7 next. The pawns on f7, g6, h7 are said to look like a **dragon's back.**":
+      '**g6. Este é o lance que dá nome à linha.** O bispo vai para g7 em seguida. Dizem que os peões em f7, g6 e h7 parecem as **costas de um dragão.**',
+    "**Bg7.** The fianchetto is done. **This bishop aims down the long diagonal**, one of Black's main weapons in the Dragon.":
+      '**Bg7.** O fianqueto está feito. **Este bispo mira a grande diagonal**, uma das principais armas das pretas no Dragão.',
+    '**O-O.** Black castles kingside. The king looks safe, for now.':
+      '**O-O.** As pretas rocam do lado do rei. O rei parece seguro, por enquanto.',
+    "**Nc6.** Development, and **a second attacker on White's knight on d4.**":
+      '**Nc6.** Desenvolvimento, e **um segundo atacante contra o cavalo branco em d4.**',
+    '**Bd7.** The last minor piece out, keeping options open.':
+      '**Bd7.** A última peça menor sai, mantendo as opções abertas.',
+    "**Rc8.** Black's side of the race: **the rook takes the c-file, pointed at White's king.** Both sides now attack where the other castled. That's the Dragon.":
+      '**Rc8.** O lado das pretas na corrida: **a torre toma a coluna c, apontada para o rei branco.** Agora os dois lados atacam onde o outro rocou. Isso é o Dragão.',
+    'Follow the arrow: **c5.**': 'Siga a seta: **c5.**',
+    'Nf3. White develops toward the center, **eyeing d4 and e5.**':
+      'Nf3. As brancas desenvolvem em direção ao centro, **de olho em d4 e e5.**',
+    'Follow the arrow: **d6.**': 'Siga a seta: **d6.**',
+    'd4. White offers a trade **right in the center.**':
+      'd4. As brancas oferecem uma troca **bem no centro.**',
+    TRADE: 'TROCA',
+    'Follow the arrow: **cxd4.**': 'Siga a seta: **cxd4.**',
+    'Nxd4. The knight lands in the center. **This is the Open Sicilian**, the sharpest version of this opening.':
+      'Nxd4. O cavalo chega ao centro. **Esta é a Siciliana Aberta**, a versão mais aguda desta abertura.',
+    'Follow the arrow: **Nf6.**': 'Siga a seta: **Nf6.**',
+    'Nc3. **Defends e4**, standard in this whole family of Sicilians.':
+      'Nc3. **Defende e4**, padrão em toda esta família de Sicilianas.',
+    DEFENDED: 'DEFENDIDO',
+    'Follow the arrow: **g6.**': 'Siga a seta: **g6.**',
+    'Be3. Supports the knight on d4 and **clears d2 for the queen.**':
+      'Be3. Apoia o cavalo em d4 e **libera d2 para a dama.**',
+    'Follow the arrow: **Bg7.**': 'Siga a seta: **Bg7.**',
+    "f3. Quiet-looking. **It's the first sign of White's plan:** a pawn storm on the kingside, right where Black's king is going.":
+      'f3. Parece tranquilo. **É o primeiro sinal do plano das brancas:** um avanço de peões na ala do rei, exatamente onde o rei preto vai ficar.',
+    'Follow the arrow: **castle kingside.**':
+      'Siga a seta: **roque do lado do rei.**',
+    "Qd2. **This is the real signal.** The queen steps aside so White's king can go queenside next.":
+      'Qd2. **Este é o sinal de verdade.** A dama sai do caminho para que o rei branco possa ir para a ala da dama em seguida.',
+    'KING NEXT': 'AGORA O REI',
+    'Follow the arrow: **Nc6.**': 'Siga a seta: **Nc6.**',
+    "O-O-O. **There it is: opposite-side castling.** White's king goes queenside, Black's is kingside. **Both sides can throw pawns at the other king** without weakening their own. That's why the Sicilian turns into a race.":
+      'O-O-O. **Aí está: roques em lados opostos.** O rei branco vai para a ala da dama, o preto está na ala do rei. **Os dois lados podem lançar peões contra o outro rei** sem enfraquecer o próprio. É por isso que a Siciliana vira uma corrida.',
+    'Follow the arrow: **Bd7.**': 'Siga a seta: **Bd7.**',
+    "Kb1. A safety move: **White's king steps off the c-file** before the real fight starts.":
+      'Kb1. Um lance de segurança: **o rei branco sai da coluna c** antes que a luta de verdade comece.',
+    SAFE: 'SEGURO',
+    'Follow the arrow: **Rc8.**': 'Siga a seta: **Rc8.**',
+    "**That's the Dragon.** Popular, sharp, opposite-side castling. **Now play it yourself.**":
+      '**Isso é o Dragão.** Popular, agudo, roques em lados opostos. **Agora jogue você mesmo.**',
+    "We're learning this exact line first. **Follow it through once**, then branch out later.":
+      'Primeiro vamos aprender exatamente esta linha. **Acompanhe uma vez até o fim**, depois você explora outras.',
+    'Now you try it': 'Agora tente você',
+    "Same line, the Dragon. **This time you find Black's moves.**":
+      'Mesma linha, o Dragão. **Desta vez você encontra os lances das pretas.**',
+    'Your turn': 'Sua vez',
+    "Same line, no explanations. **You find Black's moves.** Hints are there if you get stuck.":
+      'Mesma linha, sem explicações. **Você encontra os lances das pretas.** As dicas estão aí se você travar.',
+    "Let's go": 'Vamos lá',
+    '**The move that makes it a Sicilian.**':
+      '**O lance que faz disso uma Siciliana.**',
+    SICILIAN: 'SICILIANA',
+    '**Support a central square, free a bishop later.**':
+      '**Apoie uma casa central, libere um bispo depois.**',
+    '**These two pawns can trade.**':
+      '**Estes dois peões podem ser trocados.**',
+    "**Develop a piece that hits White's last central pawn.**":
+      '**Desenvolva uma peça que ataca o último peão central das brancas.**',
+    '**The move that names the whole variation.**':
+      '**O lance que dá nome à variante inteira.**',
+    '**Finish the fianchetto.**': '**Termine o fianqueto.**',
+    '**Get the king safe, kingside.**':
+      '**Coloque o rei em segurança, do lado do rei.**',
+    "**A second piece on White's knight.**":
+      '**Uma segunda peça contra o cavalo branco.**',
+    KNIGHT: 'CAVALO',
+    '**Last minor piece out.**': '**A última peça menor sai.**',
+    "**Point a rook down the c-file, at White's king.**":
+      '**Aponte uma torre pela coluna c, para o rei branco.**',
+    '**The whole Dragon, from memory.** Opposite-side castling, and both sides already aiming at the other king.':
+      '**O Dragão inteiro, de memória.** Roques em lados opostos, e os dois lados já mirando o outro rei.',
+    'Not this line. **Think back to the moves you just played.**':
+      'Não é essa linha. **Lembre-se dos lances que você acabou de jogar.**',
+  },
+  'l3-d6-trapped-piece': {
+    'Trapped Piece': 'Peça presa',
+    'Lesson complete.': 'Lição concluída.',
+    "A piece doesn't need to be attacked to be lost. **Check if it has anywhere left to run.**":
+      'Uma peça não precisa ser atacada para ser perdida. **Veja se ela ainda tem para onde fugir.**',
+    'Trapped piece': 'Peça presa',
+    "A piece can be lost before it's even attacked. **If it has nowhere safe left to go, it's already trapped.**":
+      'Uma peça pode ser perdida antes mesmo de ser atacada. **Se ela não tem mais nenhuma casa segura, já está presa.**',
+    Start: 'Começar',
+    'Worked example': 'Exemplo comentado',
+    "Watch this one first. **Black's knight on a5 has four squares, and you cover all of them**: b3 and c4 with pawns, b7 and c6 with your bishop. It's trapped. **Now aim a rook at it.** Follow the arrow.":
+      'Veja este primeiro. **O cavalo preto em a5 tem quatro casas, e você cobre todas**: b3 e c4 com peões, b7 e c6 com seu bispo. Ele está preso. **Agora aponte uma torre para ele.** Siga a seta.',
+    TRAPPED: 'PRESO',
+    COVERED: 'COBERTA',
+    'Follow the arrow: **Ra1.**': 'Siga a seta: **Ra1.**',
+    'Not that. **Follow the arrow: Ra1.**': 'Não é isso. **Siga a seta: Ra1.**',
+    '**Ra1.**': '**Ra1.**',
+    'Rb8. **The knight still has nowhere to go.**':
+      'Rb8. **O cavalo continua sem ter para onde ir.**',
+    '**Take the knight.**': '**Capture o cavalo.**',
+    PRIZE: 'PRÊMIO',
+    'Not that. **Take the knight.**': 'Não é isso. **Capture o cavalo.**',
+    '**Rxa5.**': '**Rxa5.**',
+    'PRIZE!': 'PRÊMIO!',
+    '**Ra1.** The rook sees straight down to a5. **Whatever Black plays, the knight falls.**':
+      '**Ra1.** A torre enxerga direto até a5. **Seja qual for o lance das pretas, o cavalo cai.**',
+    "**Rxa5.** The knight wasn't attacked at first. **It just had nowhere to run.** Your turn from here.":
+      '**Rxa5.** No início o cavalo não estava sendo atacado. **Ele só não tinha para onde fugir.** Daqui em diante é com você.',
+    'Trap it': 'Prenda-a',
+    "**White to move.** Black's queen on c7 is about to get trapped.":
+      '**Brancas jogam.** A dama preta em c7 está prestes a ficar presa.',
+    '**Attack the queen along the 7th rank.**':
+      '**Ataque a dama pela 7ª fileira.**',
+    QUEEN: 'DAMA',
+    "The queen's still safe. **You haven't attacked it yet.**":
+      'A dama ainda está segura. **Você ainda não a atacou.**',
+    '**Ra7.**': '**Ra7.**',
+    'Qxa7. She had to.': 'Qxa7. Ela não tinha escolha.',
+    '**Take the queen back.**': '**Recapture a dama.**',
+    'Not that. **Take it.**': 'Não é isso. **Capture.**',
+    '**Ra7.** The queen has no good square. **Taking the rook is her best try.**':
+      '**Ra7.** A dama não tem uma boa casa. **Capturar a torre é a melhor tentativa dela.**',
+    '**Qxa7.** Rook for a queen. **She had nowhere else to go.**':
+      '**Qxa7.** Torre por dama. **Ela não tinha para onde ir.**',
+    "**White to move.** Black's rook on h4 is boxed in by its own pawns, and yours. **Bring the king.**":
+      '**Brancas jogam.** A torre preta em h4 está encurralada pelos próprios peões e pelos seus. **Traga o rei.**',
+    '**The rook has no safe square.** Your king closes the box.':
+      '**A torre não tem casa segura.** Seu rei fecha a caixa.',
+    'The rook can still hold on. **It needs your king to close in.**':
+      'A torre ainda pode resistir. **Seu rei precisa se aproximar.**',
+    '**Kg3.**': '**Kg3.**',
+    'Kg6. Nothing saves it.': 'Kg6. Nada a salva.',
+    '**Take the rook.**': '**Capture a torre.**',
+    '**Kg3.** Now the rook has no safe square. **It is lost, whatever Black tries.**':
+      '**Kg3.** Agora a torre não tem casa segura. **Ela está perdida, façam as pretas o que fizerem.**',
+    '**Kxh4.** Your king did the trapping and the taking.':
+      '**Kxh4.** Seu rei prendeu e capturou.',
+    "**White to move.** Black's own pieces box in their queen. **Find the move that finishes it.**":
+      '**Brancas jogam.** As próprias peças pretas encurralam a dama delas. **Encontre o lance que termina o serviço.**',
+    '**Attack the queen on her one open diagonal.**':
+      '**Ataque a dama na única diagonal aberta que ela tem.**',
+    "The queen's still breathing. **Attack it on its one open diagonal.**":
+      'A dama ainda respira. **Ataque-a na única diagonal aberta que ela tem.**',
+    '**Bc7.**': '**Bc7.**',
+    'Qxc7. Forced.': 'Qxc7. Forçado.',
+    '**Take the queen.**': '**Capture a dama.**',
+    '**Bc7.** Her own pieces block every other square. **Qxc7 is her only move.**':
+      '**Bc7.** As próprias peças bloqueiam todas as outras casas. **Qxc7 é o único lance dela.**',
+    '**Qxc7.** Bishop for a queen. **Her own pieces did the trapping.**':
+      '**Qxc7.** Bispo por dama. **As próprias peças dela fizeram a armadilha.**',
+    "**Black to move.** White's queen grabbed a pawn on h7 and **now it's stuck.**":
+      '**Pretas jogam.** A dama branca pegou um peão em h7 e **agora está presa.**',
+    '**Attack the queen directly.**': '**Ataque a dama diretamente.**',
+    'The queen can still get away. **Attack it directly first.**':
+      'A dama ainda pode escapar. **Ataque-a diretamente primeiro.**',
+    '**Rh8.**': '**Rh8.**',
+    'Qxh8+. She had to.': 'Qxh8+. Ela não tinha escolha.',
+    '**Rh8.** The queen has no square. **Taking the rook is her best try.**':
+      '**Rh8.** A dama não tem casa. **Capturar a torre é a melhor tentativa dela.**',
+    '**Bxh8.** Rook for a queen. **Greedy queens get trapped.**':
+      '**Bxh8.** Torre por dama. **Damas gulosas acabam presas.**',
+    "**White to move.** Black's queen looks safe on a5. **It isn't.** Find the pawn move that traps it.":
+      '**Brancas jogam.** A dama preta parece segura em a5. **Não está.** Encontre o lance de peão que a prende.',
+    '**Attack the queen with a pawn.**': '**Ataque a dama com um peão.**',
+    "The queen's not under pressure yet. **Attack it with the pawn.**":
+      'A dama ainda não está sob pressão. **Ataque-a com o peão.**',
+    '**b4.**': '**b4.**',
+    'Qxb4. She had to.': 'Qxb4. Ela não tinha escolha.',
+    '**Take the queen with your pawn.**': '**Capture a dama com o seu peão.**',
+    '**b4.** The queen has no good square. **Taking the pawn is her best try.**':
+      '**b4.** A dama não tem uma boa casa. **Capturar o peão é a melhor tentativa dela.**',
+    '**axb4.** A pawn for a queen. **She had nowhere good to go.**':
+      '**axb4.** Um peão por uma dama. **Ela não tinha uma boa casa para ir.**',
+    "**Black to move.** White's queen sits deep on b7. **Attack it, and there's no good square left.**":
+      '**Pretas jogam.** A dama branca está lá no fundo, em b7. **Ataque-a, e não sobra nenhuma boa casa.**',
+    '**Attack the queen with the bishop.**': '**Ataque a dama com o bispo.**',
+    "The queen's still comfortable. **Attack it with the bishop.**":
+      'A dama ainda está confortável. **Ataque-a com o bispo.**',
+    '**Bd5.**': '**Bd5.**',
+    'The rook to d1 hits your queen back. **Take first.**':
+      'A torre para d1 ataca a sua dama de volta. **Capture primeiro.**',
+    '**Bd5.** Every square the queen tries still loses material.':
+      '**Bd5.** Qualquer casa que a dama tente ainda perde material.',
+    '**Bxb7.** The queen went too deep. **No way back.**':
+      '**Bxb7.** A dama foi longe demais. **Não tem volta.**',
+  },
+  'l3-d7-game-vs-ben': {
+    'Game vs Ben': 'Partida contra Ben',
+    'Game over vs. Ben ({rating})': 'Fim de partida contra Ben ({rating})',
+    'Ben ({rating})': 'Ben ({rating})',
+    'Rated 1150–1350': 'Rating 1150–1350',
+    'Meet Ben': 'Conheça o Ben',
+    "**Your first game at the 1200-1600 level.** Ben knows his openings and checks every line. Today's rating: **{rating}**. Full game, no hints.":
+      '**Sua primeira partida no nível 1200-1600.** Ben conhece bem as aberturas e confere cada linha. Rating de hoje: **{rating}**. Partida completa, sem dicas.',
+    Ready: 'Vamos jogar',
+    Theorist: 'Teórico',
+    "Make your first move **whenever you're ready**.":
+      'Faça seu primeiro lance **quando quiser**.',
+    'First game at this level, done. **No puzzles, no hints, just you.**':
+      'Primeira partida neste nível, concluída. **Sem problemas, sem dicas, só você.**',
+    "First game at this level. Let's see where you're at.":
+      'Primeira partida neste nível. Vamos ver como você está.',
+    'I know this opening. Do you?': 'Eu conheço esta abertura. E você?',
+    "That's a book move. I've read the book.":
+      'Esse lance é de livro. Eu li o livro.',
+    'Every tempo counts at this level.': 'Neste nível, cada tempo conta.',
+    'Interesting. Not what the engine would play.':
+      'Interessante. Não é o que o computador jogaria.',
+    "You're thinking longer. Good. Me too.":
+      'Você está pensando mais. Ótimo. Eu também.',
+    "Loose pieces don't last long here.": 'Peças soltas não duram muito aqui.',
+    "Fine move. I'll find the reply.": 'Bom lance. Vou achar a resposta.',
+    'The theory runs out in the middlegame. Welcome.':
+      'A teoria acaba no meio-jogo. Bem-vindo.',
+    'Still level. For now.': 'Ainda igual. Por enquanto.',
+  },
+  'l3-d8-what-rooks-love': {
+    'What Rooks Love': 'O que as torres adoram',
+    'Lesson complete.': 'Lição concluída.',
+    'A rook wants **an open file, a partner, the rank behind the enemy pawns, or a lift into the attack.** Give it one of those and it stops being a back-rank piece.':
+      'Uma torre quer **uma coluna aberta, uma parceira, a fileira atrás dos peões inimigos ou um levantamento para o ataque.** Dê uma dessas a ela, e ela deixa de ser uma peça da última fileira.',
+    'What rooks love': 'O que as torres adoram',
+    'A rook is only as good as the line in front of it. **Open file, doubled up, deep in the enemy camp, or lifted into the attack.** That is what a rook is always looking for.':
+      'Uma torre só vale o que vale a linha à sua frente. **Coluna aberta, dobrada, no fundo do campo inimigo ou levantada para o ataque.** É isso que uma torre está sempre procurando.',
+    Start: 'Começar',
+    'The open file': 'A coluna aberta',
+    "**Rc1.** No pawns on the c-file for anyone. **This rook sees all the way down the board.** That's an open file: nothing in the way.":
+      '**Rc1.** Nenhum peão na coluna c, de nenhum lado. **Esta torre enxerga o tabuleiro inteiro.** Isso é uma coluna aberta: nada no caminho.',
+    'OPEN FILE': 'COLUNA ABERTA',
+    'Doubling up': 'Dobrando',
+    '**Rfa8.** Two rooks, one file. **Whatever happens on the a-file, they back each other up.** A rook gets much stronger when its partner joins it.':
+      '**Rfa8.** Duas torres, uma coluna. **Aconteça o que acontecer na coluna a, uma apoia a outra.** Uma torre fica muito mais forte quando a parceira se junta a ela.',
+    DOUBLED: 'DOBRADAS',
+    'Behind the pawns': 'Atrás dos peões',
+    "**Rd7.** This rank sits right behind Black's pawns. **The rook hits them from the side**, where they can't fight back. A rook loves getting there.":
+      '**Rd7.** Esta fileira fica logo atrás dos peões pretos. **A torre os ataca pelo lado**, onde eles não conseguem reagir. Uma torre adora chegar ali.',
+    DEEP: 'NO FUNDO',
+    'Doubled on that rank': 'Dobradas nessa fileira',
+    "**Rdd2.** Same idea as doubling on a file, on that dangerous rank instead. **Two rooks deep in White's camp, side by side.** That's about as dangerous as a rook pair gets.":
+      '**Rdd2.** Mesma ideia de dobrar em uma coluna, só que nessa fileira perigosa. **Duas torres no fundo do campo das brancas, lado a lado.** Um par de torres não fica muito mais perigoso que isso.',
+    'The lift': 'O levantamento',
+    "**Ra4.** First the rook climbs off the back rank. **It isn't attacking yet**, it just gets to a rank where it can swing sideways.":
+      '**Ra4.** Primeiro a torre sobe da última fileira. **Ainda não está atacando**, só chega a uma fileira de onde pode ir para o lado.',
+    LIFT: 'LEVANTAMENTO',
+    'The swing': 'A virada',
+    "**Rxh4+.** That's the point of the lift. **One move up, one move sideways**, and the rook from a1 gives check next to the king.":
+      '**Rxh4+.** Esse é o sentido do levantamento. **Um lance para cima, um lance para o lado**, e a torre de a1 dá xeque ao lado do rei.',
+    SWING: 'VIRADA',
+    CHECK: 'XEQUE',
+    'Find the rook move': 'Encontre o lance de torre',
+    "**Black to move.** Double your rooks on White's 2nd rank.":
+      '**Pretas jogam.** Dobre suas torres na 2ª fileira das brancas.',
+    'Your rook is already on **c2**. Put the other one next to it.':
+      'Sua torre já está em **c2**. Coloque a outra ao lado dela.',
+    ROOK: 'TORRE',
+    "That doesn't put your rooks together. **Where's the other rook already sitting?**":
+      'Isso não junta as suas torres. **Onde a outra torre já está?**',
+    "**Rdd2.** Both rooks, same rank, right in White's camp.":
+      '**Rdd2.** As duas torres, mesma fileira, bem no campo das brancas.',
+    'Now you find it': 'Agora encontre você',
+    'Same five ideas, one move earlier, in a new order. **Find the rook move.** Hints are there if you need them.':
+      'As mesmas cinco ideias, um lance antes, em uma nova ordem. **Encontre o lance de torre.** As dicas estão aí se você precisar.',
+    "Let's go": 'Vamos lá',
+    '**White to move.** Put your rook on the file that is completely open.':
+      '**Brancas jogam.** Coloque sua torre na coluna que está totalmente aberta.',
+    '**The c-file** has no pawns on it.': '**A coluna c** não tem nenhum peão.',
+    "That rook's still on the side. **Which file has no pawns on it at all?**":
+      'Essa torre ainda está de lado. **Qual coluna não tem nenhum peão?**',
+    '**Rc1.** Straight onto the one file nothing blocks.':
+      '**Rc1.** Direto para a única coluna que nada bloqueia.',
+    '**White to move.** Lift the rook off the back rank. **It is about to swing into the attack.**':
+      '**Brancas jogam.** Tire a torre da última fileira. **Ela está prestes a virar para o ataque.**',
+    '**Climb up the a-file first.**': '**Suba primeiro pela coluna a.**',
+    "That rook's still stuck on the back rank. **Climb it up the file first.**":
+      'Essa torre ainda está presa na última fileira. **Suba com ela pela coluna primeiro.**',
+    'Kh7. **Now swing.**': 'Kh7. **Agora vire.**',
+    '**The 4th rank is open all the way to h4.**':
+      '**A 4ª fileira está aberta até h4.**',
+    KING: 'REI',
+    "The rook's in position. **Swing it all the way across the open rank.**":
+      'A torre está em posição. **Leve-a até o fim da fileira aberta.**',
+    '**Ra4.** Up off the back rank. Now it can go sideways.':
+      '**Ra4.** Saiu da última fileira. Agora ela pode ir para o lado.',
+    '**Rxh4+.** One lift, one swing, check next to the king.':
+      '**Rxh4+.** Um levantamento, uma virada, xeque ao lado do rei.',
+    '**Black to move.** Bring the other rook to join the one on the a-file.':
+      '**Pretas jogam.** Traga a outra torre para se juntar à que está na coluna a.',
+    'Your rook on **a6** owns the a-file. Join it.':
+      'Sua torre em **a6** domina a coluna a. Junte-se a ela.',
+    "That doesn't connect your rooks. **Where's your other rook headed?**":
+      'Isso não conecta as suas torres. **Para onde vai a sua outra torre?**',
+    '**Rfa8.** Both rooks, one file, backing each other up.':
+      '**Rfa8.** As duas torres, uma coluna, uma apoiando a outra.',
+    "**White to move.** Get a rook onto the rank right behind Black's pawns.":
+      '**Brancas jogam.** Coloque uma torre na fileira logo atrás dos peões pretos.',
+    "**The 7th rank**, right behind Black's pawns.":
+      '**A 7ª fileira**, logo atrás dos peões pretos.',
+    "That rook's still on the back rank. **One rank deeper, and it's in Black's camp.**":
+      'Essa torre ainda está na última fileira. **Uma fileira mais fundo e ela está no campo das pretas.**',
+    '**Rd7.** Right behind the pawns, attacking from the side.':
+      '**Rd7.** Logo atrás dos peões, atacando pelo lado.',
+  },
+  'l3-d9-philidor': {
+    'The Philidor Position': 'A posição de Philidor',
+    'Lesson complete.': 'Lição concluída.',
+    'Rook vs. rook and pawn: **rook on the rank between king and pawn**, hold it as long as you can, **then check from behind.** A draw you can hold with your eyes closed.':
+      'Torre contra torre e peão: **torre na fileira entre o rei e o peão**, segure-a o máximo que puder, **depois dê xeques por trás.** Um empate que dá para segurar de olhos fechados.',
+    'Philidor Draw': 'Empate de Philidor',
+    'The Philidor drawing position': 'A posição de empate de Philidor',
+    'Rook and pawn vs. rook is one of the most common endgames there is. **Down the pawn, you can still hold the draw.** It starts with one move: **your rook on the rank between their king and their pawn.** Watch what that one move does.':
+      'Torre e peão contra torre é um dos finais mais comuns que existem. **Com um peão a menos, você ainda pode segurar o empate.** Tudo começa com um lance: **sua torre na fileira entre o rei e o peão deles.** Veja o que esse único lance faz.',
+    Start: 'Começar',
+    'Key moment 1 of 3': 'Momento-chave 1 de 3',
+    "**Ra3! This is the core of the whole defense.** Your rook takes the 3rd rank, and **Black's king must never step onto it.** (Defending with Black, it's the 6th rank.) Hold that rank and the king can never get in front of its pawn.":
+      '**Ra3! Este é o coração de toda a defesa.** Sua torre toma a 3ª fileira, e **o rei preto nunca pode pisar nela.** (Defendendo com as pretas, é a 6ª fileira.) Segure essa fileira e o rei nunca consegue ficar na frente do peão.',
+    KEY: 'CHAVE',
+    'NO ENTRY': 'ENTRADA PROIBIDA',
+    'Black tries something': 'As pretas tentam algo',
+    "**Rh2.** Black's rook moves around. **It doesn't touch the real problem:** the king still can't set foot on the 3rd rank.":
+      '**Rh2.** A torre preta se movimenta. **Ela não toca no problema de verdade:** o rei continua sem poder pisar na 3ª fileira.',
+    'White waits': 'As brancas esperam',
+    '**Kd1.** Nothing urgent to do. **While the rook holds the 3rd rank, White just waits.** Black has no way to make progress.':
+      '**Kd1.** Nada urgente a fazer. **Enquanto a torre segura a 3ª fileira, as brancas só esperam.** As pretas não têm como progredir.',
+    'The king creeps closer': 'O rei se aproxima',
+    '**Kf4.** The king creeps closer. **f3 and g3 are still on the guarded rank**, still off-limits.':
+      '**Kf4.** O rei se aproxima aos poucos. **f3 e g3 continuam na fileira vigiada**, ainda proibidas.',
+    'Still waiting': 'Ainda esperando',
+    '**Ke1.** Still no need to commit. **The rook alone does all the defending.**':
+      '**Ke1.** Ainda não é preciso se comprometer. **A torre sozinha faz toda a defesa.**',
+    'The pawn steps onto the rank': 'O peão pisa na fileira',
+    '**e3.** This changes everything. **The pawn just stepped onto the rank your rook was guarding.** Something has to give.':
+      '**e3.** Isso muda tudo. **O peão acabou de pisar na fileira que sua torre vigiava.** Algo tem que mudar.',
+    PAWN: 'PEÃO',
+    'Key moment 2 of 3': 'Momento-chave 2 de 3',
+    "**Ra8! Remember this picture too.** The moment the pawn steps onto that rank, **don't stay and don't grab it. Swing the rook behind the pawn.** Pawn steps onto the rank, rook goes behind it.":
+      '**Ra8! Lembre-se também desta imagem.** No momento em que o peão pisa nessa fileira, **não fique e não o capture. Leve a torre para trás do peão.** O peão pisa na fileira, a torre vai para trás dele.',
+    TRIGGER: 'GATILHO',
+    BEHIND: 'ATRÁS',
+    'The king joins the pawn': 'O rei se junta ao peão',
+    "**Kf3.** The rank is clear, so the king joins the pawn. **It doesn't matter. The checks are coming.**":
+      '**Kf3.** A fileira está livre, então o rei se junta ao peão. **Não importa. Os xeques estão chegando.**',
+    'The first check': 'O primeiro xeque',
+    '**Rf8+.** Check from behind. **The king has to move**, and it never gets comfortable enough to push the pawn.':
+      '**Rf8+.** Xeque por trás. **O rei precisa se mexer**, e nunca fica confortável o bastante para avançar o peão.',
+    CHECK: 'XEQUE',
+    'Key moment 3 of 3': 'Momento-chave 3 de 3',
+    "**Re8+, Rf8+, Re8+. Remember this picture.** The rook follows the king and keeps checking. **The king never gets close enough to chase it, and can't leave its pawn to try.** That's a draw.":
+      '**Re8+, Rf8+, Re8+. Lembre-se desta imagem.** A torre segue o rei e continua dando xeque. **O rei nunca chega perto o bastante para persegui-la, e não pode largar o peão para tentar.** Isso é empate.',
+    'TOO FAR': 'LONGE DEMAIS',
+    ALONE: 'SOZINHO',
+    'Now you hold the draw': 'Agora segure o empate',
+    '**Same position, you play White.** Black answers the same way. Stuck? Hit **Hint**.':
+      '**Mesma posição, você joga com as brancas.** As pretas respondem do mesmo jeito. Travou? Toque em **Dica**.',
+    'Three pictures': 'Três imagens',
+    '**Remember these three, and this endgame is always a draw:**':
+      '**Lembre-se destas três, e este final é sempre empate:**',
+    'Rook on the 3rd rank (the 6th if you defend with Black). **The enemy king must never step onto it.**':
+      'Torre na 3ª fileira (a 6ª se você defende com as pretas). **O rei inimigo nunca pode pisar nela.**',
+    'The moment the pawn steps onto that rank, rook goes behind it.':
+      'No momento em que o peão pisa nessa fileira, a torre vai para trás dele.',
+    'Then check forever. The king can never get close enough to stop it.':
+      'Depois, xeque para sempre. O rei nunca chega perto o bastante para impedir.',
+    "Let's go": 'Vamos lá',
+    "**Rxe3?? Kxe3** and your rook is gone. **Don't grab it. Swing behind the pawn.**":
+      '**Rxe3?? Kxe3** e sua torre se foi. **Não capture. Vá para trás do peão.**',
+    '**The rank between the king and the pawn.**':
+      '**A fileira entre o rei e o peão.**',
+    "That doesn't block anything yet. **Which rank is between Black's king and pawn?**":
+      'Isso ainda não bloqueia nada. **Qual fileira fica entre o rei e o peão pretos?**',
+    "**Don't touch the rook.** Just move your king.":
+      '**Não mexa na torre.** Só mova o seu rei.',
+    "Don't move the rook off the 3rd rank. **Move the king instead.**":
+      'Não tire a torre da 3ª fileira. **Mova o rei.**',
+    '**Still nothing to do.** Another quiet king move.':
+      '**Ainda nada a fazer.** Mais um lance tranquilo de rei.',
+    'The rook stays on the 3rd rank until the pawn forces it. **Move the king.**':
+      'A torre fica na 3ª fileira até o peão obrigá-la a sair. **Mova o rei.**',
+    '**The pawn stepped onto your rank.** Get behind it.':
+      '**O peão pisou na sua fileira.** Vá para trás dele.',
+    "Don't grab it, don't stay. **Get your rook behind the pawn.**":
+      'Não capture, não fique. **Leve sua torre para trás do peão.**',
+    '**Check from behind.**': '**Xeque por trás.**',
+    "You're lined up behind the pawn. **Check the king from the back rank.**":
+      'Você está alinhado atrás do peão. **Dê xeque no rei pela última fileira.**',
+    '**Follow the king. Check again.**': '**Siga o rei. Xeque de novo.**',
+    '**Follow the king and check it again.**':
+      '**Siga o rei e dê xeque de novo.**',
+    '**Keep checking.**': '**Continue dando xeque.**',
+    '**Keep checking from behind.**': '**Continue dando xeque por trás.**',
+    '**One more check. This is the draw.**':
+      '**Mais um xeque. Este é o empate.**',
+    '**One more check from behind.**': '**Mais um xeque por trás.**',
+    '**Ra3.** Key moment 1, the core: **the king must never step onto the 3rd rank.**':
+      '**Ra3.** Momento-chave 1, o coração: **o rei nunca pode pisar na 3ª fileira.**',
+    '**Ra8.** Key moment 2. Pawn on the rank, rook behind it.':
+      '**Ra8.** Momento-chave 2. Peão na fileira, torre atrás dele.',
+    "**Re8+. Draw held.** Key moment 3: the king can't escape the checks and can't leave its pawn. **Rank, behind, check forever.**":
+      '**Re8+. Empate garantido.** Momento-chave 3: o rei não escapa dos xeques e não pode largar o peão. **Fileira, por trás, xeque para sempre.**',
+    'Not this line. **Think back to the three pictures.**':
+      'Não é essa linha. **Lembre-se das três imagens.**',
+  },
+  'l3-d10-overloading': {
+    Overloading: 'Sobrecarga',
+    'Lesson complete.': 'Lição concluída.',
+    'A piece defending two things at once can only save one. **Attack the first, and the second one is yours.**':
+      'Uma peça que defende duas coisas ao mesmo tempo só consegue salvar uma. **Ataque a primeira, e a segunda é sua.**',
+    'A piece defending two things at once is one hit away from failing at both. **Take the first thing. The trade drags the defender away from the second, and that one is free.**':
+      'Uma peça que defende duas coisas ao mesmo tempo está a um golpe de falhar nas duas. **Capture a primeira. A troca arrasta o defensor para longe da segunda, e ela fica de graça.**',
+    Start: 'Começar',
+    'Worked example': 'Exemplo comentado',
+    "Watch this one first. **Black's rook on d5 guards two things: the rook on d8 and the knight on h5.** Take on d8 with check. When it recaptures, h5 is left alone. Follow the arrow.":
+      'Veja este primeiro. **A torre preta em d5 protege duas coisas: a torre em d8 e o cavalo em h5.** Capture em d8 com xeque. Quando ela recapturar, h5 fica sozinho. Siga a seta.',
+    OVERLOADED: 'SOBRECARREGADA',
+    'JOB 1': 'TAREFA 1',
+    'JOB 2': 'TAREFA 2',
+    'Follow the arrow: **Rxd8+.**': 'Siga a seta: **Rxd8+.**',
+    'Not that. **Follow the arrow: Rxd8+.**':
+      'Não é isso. **Siga a seta: Rxd8+.**',
+    'Rxd8, his only move. **The rook just left h5 alone.**':
+      'Rxd8, o único lance dele. **A torre acabou de deixar h5 sozinho.**',
+    '**Take the knight.**': '**Capture o cavalo.**',
+    PRIZE: 'PRÊMIO',
+    'Not that. **Take the knight on h5.**':
+      'Não é isso. **Capture o cavalo em h5.**',
+    'PRIZE!': 'PRÊMIO!',
+    '**Rxd8+.** Check. **Black has exactly one reply.**':
+      '**Rxd8+.** Xeque. **As pretas têm exatamente uma resposta.**',
+    "**Bxh5.** An even trade, then a free knight. **The rook couldn't be in two places at once.** Your turn from here.":
+      '**Bxh5.** Uma troca igual e depois um cavalo de graça. **A torre não podia estar em dois lugares ao mesmo tempo.** Daqui em diante é com você.',
+    'Overload it': 'Sobrecarregue',
+    "**White to move.** Black's e6 pawn guards two pieces at once. **Trade the first one off.**":
+      '**Brancas jogam.** O peão preto de e6 protege duas peças ao mesmo tempo. **Troque a primeira.**',
+    '**The e6 pawn guards d5 and f5.** Take one of them.':
+      '**O peão de e6 protege d5 e f5.** Capture uma delas.',
+    'Not yet. **Take one of the pieces that pawn guards.**':
+      'Ainda não. **Capture uma das peças que esse peão protege.**',
+    'exd5. **The pawn left e6.**': 'exd5. **O peão saiu de e6.**',
+    '**Nothing guards f5 now.**': '**Agora nada protege f5.**',
+    'Not that. **Take the bishop on f5.**':
+      'Não é isso. **Capture o bispo em f5.**',
+    '**Bxd5.** An even trade. If the pawn takes back, **it stops guarding f5.**':
+      '**Bxd5.** Uma troca igual. Se o peão recapturar, **ele deixa de proteger f5.**',
+    '**Nxf5.** One pawn, two jobs. **It could only keep one.**':
+      '**Nxf5.** Um peão, duas tarefas. **Ele só conseguia cumprir uma.**',
+    "**White to move.** Black's queen on e8 guards two things: **the knight on e7 and the rook on a8.** Start unraveling it.":
+      '**Brancas jogam.** A dama preta em e8 protege duas coisas: **o cavalo em e7 e a torre em a8.** Comece a desmontar isso.',
+    '**The queen guards e7 and a8.** Take the knight first.':
+      '**A dama protege e7 e a8.** Capture o cavalo primeiro.',
+    'Not yet. **Take the piece the queen guards on the e-file.**':
+      'Ainda não. **Capture a peça que a dama protege na coluna e.**',
+    'Qxe7. **The queen left the 8th rank.**':
+      'Qxe7. **A dama saiu da 8ª fileira.**',
+    '**Nothing guards a8 now.** Take it, with check.':
+      '**Agora nada protege a8.** Capture, com xeque.',
+    'Not that. **Take the rook on a8.**':
+      'Não é isso. **Capture a torre em a8.**',
+    'Qf8, the only block that is not mate. **Look what it walked into.**':
+      'Qf8, o único bloqueio que não leva a mate. **Veja onde ela foi parar.**',
+    '**Take the queen.**': '**Capture a dama.**',
+    'Not that. **Take the queen on f8.**':
+      'Não é isso. **Capture a dama em f8.**',
+    "**Rxe7.** Looks like a rook for a knight. **It isn't.**":
+      '**Rxe7.** Parece uma torre por um cavalo. **Não é.**',
+    '**Qxa8+.** The rook falls with check.':
+      '**Qxa8+.** A torre cai com xeque.',
+    '**Qxf8+.** Rook, then queen. **The queen could guard the knight or the rook, never both.**':
+      '**Qxf8+.** Torre e depois dama. **A dama podia proteger o cavalo ou a torre, nunca os dois.**',
+    "**White to move.** Black's queen on a8 does two jobs: **guards the bishop on d5 and blocks your a-pawn.** Attack the bishop.":
+      '**Brancas jogam.** A dama preta em a8 tem duas tarefas: **proteger o bispo em d5 e bloquear o seu peão de a.** Ataque o bispo.',
+    '**The queen guards d5 and blocks a8.** Take the bishop.':
+      '**A dama protege d5 e bloqueia a8.** Capture o bispo.',
+    'Not yet. **Attack what the queen guards on the long diagonal.**':
+      'Ainda não. **Ataque o que a dama protege na grande diagonal.**',
+    'Qxd5. **The queen left a8.**': 'Qxd5. **A dama saiu de a8.**',
+    '**Promote.**': '**Promova.**',
+    'Not that. **Push the pawn and promote.**':
+      'Não é isso. **Avance o peão e promova.**',
+    '**Nxd5.** If the queen takes back, **a8 is free.**':
+      '**Nxd5.** Se a dama recapturar, **a8 fica livre.**',
+    '**a8=Q.** A brand new queen. **One queen, two jobs, and she could only keep one.**':
+      '**a8=Q.** Uma dama novinha. **Uma dama, duas tarefas, e ela só conseguia cumprir uma.**',
+    'From a real game': 'De uma partida real',
+    "**White to move.** Black's queen on d8 has two jobs. **Find them, then hit the first one.**":
+      '**Brancas jogam.** A dama preta em d8 tem duas tarefas. **Encontre-as e depois ataque a primeira.**',
+    'From real games': 'De partidas reais',
+    'Now two positions from real games. **Same idea: one defender, two jobs.** Both count.':
+      'Agora duas posições de partidas reais. **Mesma ideia: um defensor, duas tarefas.** As duas contam.',
+    "Let's go": 'Vamos lá',
+    '**The queen guards the bishop on e7 and the back rank.**':
+      '**A dama protege o bispo em e7 e a última fileira.**',
+    'Not yet. **Take the piece the queen guards.**':
+      'Ainda não. **Capture a peça que a dama protege.**',
+    'Qxe7. **The queen left the back rank.**':
+      'Qxe7. **A dama saiu da última fileira.**',
+    '**The back rank has no guard now.**':
+      '**Agora a última fileira está sem proteção.**',
+    'Not that. **Check on the back rank.**':
+      'Não é isso. **Xeque na última fileira.**',
+    'Qd8, the only block.': 'Qd8, o único bloqueio.',
+    '**Take the queen. It is mate.**': '**Capture a dama. É mate.**',
+    'Not that. **Take on d8.**': 'Não é isso. **Capture em d8.**',
+    '**Rxe7!** If the queen takes back, **the back rank is empty.**':
+      '**Rxe7!** Se a dama recapturar, **a última fileira fica vazia.**',
+    '**Qc8+.** Check on the rank the queen just left.':
+      '**Qc8+.** Xeque na fileira que a dama acabou de deixar.',
+    '**Qxd8#.** The queen guarded the bishop and the back rank. **She could only keep one.**':
+      '**Qxd8#.** A dama protegia o bispo e a última fileira. **Ela só conseguia cumprir uma tarefa.**',
+    '**White to move.** One black pawn guards two pieces. **Find it, then take the first piece.**':
+      '**Brancas jogam.** Um peão preto protege duas peças. **Encontre-o e depois capture a primeira peça.**',
+    '**The c6 pawn guards the knight on b5 and the bishop on d5.**':
+      '**O peão de c6 protege o cavalo em b5 e o bispo em d5.**',
+    'cxb5. **The pawn left c6.**': 'cxb5. **O peão saiu de c6.**',
+    '**Nothing guards d5 now.**': '**Agora nada protege d5.**',
+    'Not that. **Take the bishop on d5.**':
+      'Não é isso. **Capture o bispo em d5.**',
+    '**Rxb5!** If the pawn takes back, **it stops guarding d5.**':
+      '**Rxb5!** Se o peão recapturar, **ele deixa de proteger d5.**',
+    '**Qxd5+.** The bishop falls with check. **One pawn, two pieces to guard. It could only keep one.**':
+      '**Qxd5+.** O bispo cai com xeque. **Um peão, duas peças para proteger. Ele só conseguia cumprir uma.**',
+  },
+  'l3-d11-opposition-draw': {
+    'King vs. Pawn: Opposition Draw': 'Rei contra peão: empate pela oposição',
+    'Lesson complete.': 'Lição concluída.',
+    "A lone king holds king and pawn: **never let the enemy king get ahead of its pawn**, take the opposition when it's offered, **use the waiting move when it isn't.** Every move exact, and it's a draw.":
+      'Um rei sozinho segura rei e peão: **nunca deixe o rei inimigo passar à frente do seu peão**, tome a oposição quando ela for oferecida e **use o lance de espera quando não for.** Cada lance exato, e é empate.',
+    'Opposition Draw': 'Empate pela oposição',
+    'The opposition draw': 'O empate pela oposição',
+    "Never let the enemy king get in front of its pawn. **Push it back with opposition**, and the pawn has to advance to get anywhere. **That's a draw, only if you play it exactly right.** One wrong move can turn it into a loss.":
+      'Nunca deixe o rei inimigo ficar na frente do seu peão. **Empurre-o de volta com a oposição**, e o peão precisa avançar para chegar a algum lugar. **Isso é empate, mas só se você jogar exatamente certo.** Um lance errado pode virar derrota.',
+    'Learn the draw': 'Aprenda o empate',
+    Opposition: 'Oposição',
+    "**Ke6. Opposition!** Don't let the king get ahead of its pawn. **Face it, two squares apart on the same file.** Hold this and White can't make progress.":
+      '**Ke6. Oposição!** Não deixe o rei passar à frente do peão. **Fique de frente para ele, a duas casas, na mesma coluna.** Mantenha isso e as brancas não conseguem progredir.',
+    OPPOSITION: 'OPOSIÇÃO',
+    'White tests you': 'As brancas testam você',
+    'Kd3. White steps back instead of pushing. **Still a draw.**':
+      'Kd3. As brancas recuam em vez de avançar. **Continua empate.**',
+    "**Kd5.** Same idea, new file. **Kings facing each other with White to move: you're fine.**":
+      '**Kd5.** Mesma ideia, nova coluna. **Reis frente a frente com as brancas para jogar: você está bem.**',
+    'Kc3. White tries the other side.': 'Kc3. As brancas tentam o outro lado.',
+    'The waiting move': 'O lance de espera',
+    "**Kd6! Remember this one: the waiting move.** Don't chase the king sideways. **Step back onto the pawn's file and wait.** Wherever White goes next, you meet it with opposition.":
+      '**Kd6! Lembre-se deste: o lance de espera.** Não persiga o rei para o lado. **Volte para a coluna do peão e espere.** Para onde quer que as brancas vão, você responde com a oposição.',
+    'WAITING MOVE': 'LANCE DE ESPERA',
+    'Kd2. White tests whether you know this.':
+      'Kd2. As brancas testam se você sabe isso.',
+    "**Kd5!** Back into opposition. **Take it every time it's offered.**":
+      '**Kd5!** De volta à oposição. **Tome-a toda vez que ela for oferecida.**',
+    'Kd3. Same test, different square.': 'Kd3. Mesmo teste, outra casa.',
+    '**Kd6! The waiting move again.** Whichever side White tries, you have the same answer.':
+      '**Kd6! O lance de espera de novo.** Seja qual for o lado que as brancas tentem, você tem a mesma resposta.',
+    'Ke4. White finally picks a side.':
+      'Ke4. As brancas finalmente escolhem um lado.',
+    '**Ke6. Opposition, right on time.** The waiting move set it up.':
+      '**Ke6. Oposição, na hora certa.** O lance de espera preparou isso.',
+    'The pawn pushes': 'O peão avança',
+    '**d5+.** White has no useful king moves left, so **the pawn has to push.** Every push, you meet it again one rank closer.':
+      '**d5+.** As brancas não têm mais lances úteis de rei, então **o peão precisa avançar.** A cada avanço, você o enfrenta de novo uma fileira mais perto.',
+    PUSH: 'AVANÇO',
+    'Hold the line': 'Segure a linha',
+    '**Kd6.** Same setup, one rank closer to the queening square.':
+      '**Kd6.** Mesma montagem, uma fileira mais perto da casa de promoção.',
+    'Kd4.': 'Kd4.',
+    '**Kd7! The waiting move.** Closer to the edge, same technique.':
+      '**Kd7! O lance de espera.** Mais perto da borda, mesma técnica.',
+    'Kc5.': 'Kc5.',
+    '**Kc7. Opposition!** Every flank try gets the same answer.':
+      '**Kc7. Oposição!** Toda tentativa pelo flanco recebe a mesma resposta.',
+    '**d6+.** Forced again. You know what to do.':
+      '**d6+.** Forçado de novo. Você sabe o que fazer.',
+    'Kd7.': 'Kd7.',
+    'Kd5.': 'Kd5.',
+    '**Kd8! The waiting move**, on the back rank. **The technique holds all the way to the edge.**':
+      '**Kd8! O lance de espera**, na última fileira. **A técnica funciona até a borda.**',
+    'Ke6.': 'Ke6.',
+    '**Ke8. Opposition!** Last rank, same idea.':
+      '**Ke8. Oposição!** Última fileira, mesma ideia.',
+    "**d7+.** One square from queening, and **it still doesn't matter.**":
+      '**d7+.** A uma casa da promoção, e **ainda não faz diferença.**',
+    '**Kd8! The waiting move, one last time.** Right in front of the pawn, blocking the queening square.':
+      '**Kd8! O lance de espera, uma última vez.** Bem na frente do peão, bloqueando a casa de promoção.',
+    Stalemate: 'Afogamento',
+    "Kd6. **Stalemate. Draw!** Black's king has no legal move and isn't in check. **Play it exactly like this.** One wrong move anywhere can turn it into a loss.":
+      'Kd6. **Afogamento. Empate!** O rei preto não tem lance legal e não está em xeque. **Jogue exatamente assim.** Um lance errado em qualquer momento pode virar derrota.',
+    STALEMATE: 'AFOGAMENTO',
+    '**Opposition!** Kings face to face, and Black has to give way.':
+      '**Oposição!** Reis frente a frente, e as pretas precisam ceder.',
+    '**Opposition.** That is the move.': '**Oposição.** Esse é o lance.',
+    "**Opposition!** Black's king can't get past.":
+      '**Oposição!** O rei preto não consegue passar.',
+    "**The waiting move.** Back on the pawn's file. Now meet whatever comes.":
+      '**O lance de espera.** De volta à coluna do peão. Agora responda ao que vier.',
+    '**Waiting move.** Stay in front of the pawn and let Black commit.':
+      '**Lance de espera.** Fique na frente do peão e deixe as pretas se comprometerem.',
+    "That lets Black's king get ahead of the pawn. **Stay in its path:** opposition when it's offered, the waiting move when it isn't.":
+      'Isso deixa o rei preto passar à frente do peão. **Fique no caminho dele:** oposição quando for oferecida, o lance de espera quando não for.',
+    'Now you hold the draw': 'Agora segure o empate',
+    "**You're White now, the lone king.** Same technique, mirrored. Hold the draw until the game ends.":
+      '**Agora você joga com as brancas, o rei sozinho.** Mesma técnica, espelhada. Segure o empate até o fim da partida.',
+    'Your turn': 'Sua vez',
+    "Same idea, mirrored. **You're White now, the lone king.** A move that loses gets taken back. Stuck? Hit **Hint**. Hold it until the draw.":
+      'Mesma ideia, espelhada. **Agora você joga com as brancas, o rei sozinho.** Um lance que perde é desfeito. Travou? Toque em **Dica**. Segure até o empate.',
+    "Let's go": 'Vamos lá',
+    "**Draw held.** Opposition when it's offered, the waiting move when it isn't.":
+      '**Empate garantido.** Oposição quando for oferecida, o lance de espera quando não for.',
+  },
+  'l3-d12-queens-gambit': {
+    "Queen's Gambit": 'Gambito da Dama',
+    'Lesson complete.': 'Lição concluída.',
+    "The Queen's Gambit isn't about keeping the pawn. **It's about trading on d5 and using the open files that trade leaves behind.** 15 moves deep, both times.":
+      'O Gambito da Dama não é sobre ficar com o peão. **É sobre trocar em d5 e usar as colunas abertas que essa troca deixa.** 15 lances de profundidade, nas duas vezes.',
+    'One of the most played, most respected ways to open as White. **Despite the name, you almost never give the pawn away for good.** Today: the first 15 moves of the main line. Watch the plan: **trade on d5, then pile rooks and queen onto the open files.**':
+      'Uma das formas mais jogadas e respeitadas de abrir com as brancas. **Apesar do nome, você quase nunca entrega o peão de vez.** Hoje: os primeiros 15 lances da linha principal. Preste atenção ao plano: **trocar em d5 e depois acumular torres e dama nas colunas abertas.**',
+    Start: 'Começar',
+    "Learn it: the Queen's Gambit": 'Aprenda: o Gambito da Dama',
+    "You're White. **Play each move on the board or tap it here.** Black answers with the main line.":
+      'Você joga com as brancas. **Jogue cada lance no tabuleiro ou toque nele aqui.** As pretas respondem com a linha principal.',
+    GAMBIT: 'GAMBITO',
+    PINNED: 'CRAVADA',
+    'STILL PINNED': 'AINDA CRAVADO',
+    'THE TRADE': 'A TROCA',
+    'OPEN FILE': 'COLUNA ABERTA',
+    "**d4.** The queen's pawn takes the center. It opens the door for the whole plan.":
+      '**d4.** O peão da dama toma o centro. Ele abre a porta para o plano inteiro.',
+    "**c4. This is the Queen's Gambit.** You offer the c-pawn. **It almost always comes back**, so the name is a bit of a lie.":
+      '**c4. Este é o Gambito da Dama.** Você oferece o peão de c. **Ele quase sempre volta**, então o nome é meio mentiroso.',
+    '**Nc3.** Development, and **more pressure on d5.**':
+      '**Nc3.** Desenvolvimento, e **mais pressão em d5.**',
+    '**Bg5.** The move that names the line. **It pins the knight to the queen on d8.**':
+      '**Bg5.** O lance que dá nome à linha. **Ele crava o cavalo na dama em d8.**',
+    '**e3.** Supports d4 and **opens a path for your other bishop.**':
+      '**e3.** Apoia d4 e **abre caminho para o seu outro bispo.**',
+    '**Nf3.** A second defender for d4.':
+      '**Nf3.** Um segundo defensor para d4.',
+    '**Bh4.** You keep the bishop and **keep the pin alive.**':
+      '**Bh4.** Você mantém o bispo e **mantém a cravada viva.**',
+    '**cxd5.** The gambit pawn does its job. **You resolve the center on your terms.**':
+      '**cxd5.** O peão do gambito cumpre seu papel. **Você resolve o centro nos seus termos.**',
+    '**Bxe7.** The bishop cashes in the pin it held since move 4.':
+      '**Bxe7.** O bispo aproveita a cravada que mantinha desde o lance 4.',
+    '**Nxd5! The key moment.** A second trade right on d5. **This is what the opening was building toward.**':
+      '**Nxd5! O momento-chave.** Uma segunda troca bem em d5. **É para isso que a abertura estava se preparando.**',
+    '**Rc1! The plan pays off.** The trades opened the c-file, and **your rook takes it first.**':
+      '**Rc1! O plano dá resultado.** As trocas abriram a coluna c, e **sua torre a toma primeiro.**',
+    "**Bd3.** The last bishop comes out, **aiming at Black's kingside** and watching d5.":
+      '**Bd3.** O último bispo sai, **mirando a ala do rei das pretas** e vigiando d5.',
+    "**O-O.** Development done, king safe. **Now it's all about the open files.**":
+      '**O-O.** Desenvolvimento concluído, rei seguro. **Agora tudo gira em torno das colunas abertas.**',
+    '**Qb3.** The queen hits **two weaknesses at once: d5 and b6.**':
+      '**Qb3.** A dama ataca **duas fraquezas ao mesmo tempo: d5 e b6.**',
+    "**Rfd1.** Both rooks on the two open files, the queen on two weaknesses. **That's the Queen's Gambit Declined in one picture.**":
+      '**Rfd1.** As duas torres nas duas colunas abertas, a dama em duas fraquezas. **Esse é o Gambito da Dama Recusado em uma imagem.**',
+    'd5. Black meets the center head on. **Now White has an idea ready.**':
+      'd5. As pretas enfrentam o centro de frente. **Agora as brancas já têm uma ideia pronta.**',
+    "e6. **This is the Declined part.** Black doesn't take, just supports d5 and opens a path for the bishop.":
+      'e6. **Esta é a parte do Recusado.** As pretas não capturam, só apoiam d5 e abrem caminho para o bispo.',
+    'Nf6. Black develops and **adds a defender to d5.**':
+      'Nf6. As pretas desenvolvem e **acrescentam um defensor a d5.**',
+    'Be7. Black takes the sting out of the pin and **gets ready to castle.**':
+      'Be7. As pretas tiram o veneno da cravada e **se preparam para rocar.**',
+    'O-O. Black tucks the king away kingside.':
+      'O-O. As pretas guardam o rei na ala do rei.',
+    'h6. **A direct question to your bishop:** trade, or step back?':
+      'h6. **Uma pergunta direta para o seu bispo:** trocar ou recuar?',
+    'b6. Black prepares Bb7, **aiming down the long diagonal.**':
+      'b6. As pretas preparam Bb7, **mirando a grande diagonal.**',
+    'Nxd5. Black takes back with the knight, back in the center.':
+      'Nxd5. As pretas recapturam com o cavalo, de volta ao centro.',
+    'Qxe7. Black takes back with the queen.':
+      'Qxe7. As pretas recapturam com a dama.',
+    'exd5. **This is the structure for the rest of the game:** a lonely pawn on d5, **open c- and d-files on both sides of it.**':
+      'exd5. **Esta é a estrutura para o resto da partida:** um peão solitário em d5, **colunas c e d abertas dos dois lados dele.**',
+    TARGET: 'ALVO',
+    'Bb7. Black finally develops the last bishop, following through on b6.':
+      'Bb7. As pretas finalmente desenvolvem o último bispo, completando a ideia de b6.',
+    "Nd7. Black's last piece comes out, ready to fight for the open files.":
+      'Nd7. A última peça das pretas sai, pronta para lutar pelas colunas abertas.',
+    'Rac8. **Black contests the c-file** instead of handing it over.':
+      'Rac8. **As pretas disputam a coluna c** em vez de entregá-la.',
+    'a5. Holds b6 in place and **gains a little queenside space.**':
+      'a5. Mantém b6 no lugar e **ganha um pouco de espaço na ala da dama.**',
+    'Qd6. **Black adds a direct defender to d5.** The position is balanced, and **White has the easier plan.**':
+      'Qd6. **As pretas acrescentam um defensor direto a d5.** A posição está equilibrada, e **as brancas têm o plano mais fácil.**',
+    "**That's the Queen's Gambit Declined.** Trade on d5, take the open files. **Now play it yourself.**":
+      '**Esse é o Gambito da Dama Recusado.** Troque em d5, tome as colunas abertas. **Agora jogue você mesmo.**',
+    "We're learning this exact line first. **Follow it through once**, then branch out later.":
+      'Primeiro vamos aprender exatamente esta linha. **Acompanhe uma vez até o fim**, depois você explora outras.',
+    'Opening test': 'Teste de abertura',
+    "Same line, the Queen's Gambit Declined. **This time you find White's moves.**":
+      'Mesma linha, o Gambito da Dama Recusado. **Desta vez você encontra os lances das brancas.**',
+    "Same line, no explanations. **You find White's moves.** Hints are there if you get stuck.":
+      'Mesma linha, sem explicações. **Você encontra os lances das brancas.** As dicas estão aí se você travar.',
+    "Let's go": 'Vamos lá',
+    '**One of the two most popular first moves.**':
+      '**Um dos dois primeiros lances mais populares.**',
+    "**The move that makes it the Queen's Gambit.**":
+      '**O lance que faz disso o Gambito da Dama.**',
+    "**Develop, and add pressure on Black's center pawn.**":
+      '**Desenvolva e aumente a pressão no peão central das pretas.**',
+    '**Pin the knight to the queen.**': '**Crave o cavalo na dama.**',
+    '**Support d4 and free the other bishop.**':
+      '**Apoie d4 e libere o outro bispo.**',
+    '**A second defender for the center.**':
+      '**Um segundo defensor para o centro.**',
+    '**Keep the pin alive.**': '**Mantenha a cravada viva.**',
+    '**The gambit pawn finally does its job.**':
+      '**O peão do gambito finalmente cumpre seu papel.**',
+    '**Cash in the pin from move 4.**': '**Aproveite a cravada do lance 4.**',
+    '**The key central trade.**': '**A troca central decisiva.**',
+    '**The c-file is wide open. Claim it first.**':
+      '**A coluna c está escancarada. Tome-a primeiro.**',
+    '**The last bishop, aiming at the kingside.**':
+      '**O último bispo, mirando a ala do rei.**',
+    '**Development done. Get the king safe.**':
+      '**Desenvolvimento concluído. Coloque o rei em segurança.**',
+    '**Hit d5 and b6 at the same time.**': '**Ataque d5 e b6 ao mesmo tempo.**',
+    '**The second open file. Double up on it.**':
+      '**A segunda coluna aberta. Dobre nela.**',
+    '**The whole line, from memory.** Trade on d5, take the c- and d-files, hit d5 and b6.':
+      '**A linha inteira, de memória.** Troque em d5, tome as colunas c e d, ataque d5 e b6.',
+    'Not this line. **Think back to the moves you just played.**':
+      'Não é essa linha. **Lembre-se dos lances que você acabou de jogar.**',
+  },
+  'l3-d13-outposts': {
+    Outposts: 'Postos avançados',
+    'Lesson complete.': 'Lição concluída.',
+    'An outpost is a square the enemy pawns can never reach, guarded by one of yours. **Remove the guard before you land, use the holes their pawns leave, and check every route.**':
+      'Um posto avançado é uma casa que os peões inimigos nunca alcançam, protegida por um dos seus. **Elimine o protetor antes de pousar, use os buracos que os peões deles deixam e confira cada rota.**',
+    "Rooks want open files. Bishops want open diagonals. **A knight wants an outpost:** a square on the enemy side that their pawns can never attack, guarded by one of yours. **Park a knight there and it's a monster for the rest of the game.**":
+      'Torres querem colunas abertas. Bispos querem diagonais abertas. **Um cavalo quer um posto avançado:** uma casa no lado inimigo que os peões deles nunca podem atacar, protegida por um dos seus. **Estacione um cavalo ali e ele vira um monstro pelo resto da partida.**',
+    Start: 'Começar',
+    'What counts as an outpost': 'O que conta como posto avançado',
+    "**c5 and e6 are outposts for White.** No black pawn can ever attack them, and a white pawn already guards each one: d4 guards c5, f5 guards e6. **e4 is an outpost for Black**, guarded by d5. Two things, every time: **their pawns can't touch it, and one of yours defends it.**":
+      '**c5 e e6 são postos avançados das brancas.** Nenhum peão preto pode atacá-las, e um peão branco já protege cada uma: d4 protege c5, f5 protege e6. **e4 é um posto avançado das pretas**, protegido por d5. Duas coisas, sempre: **os peões deles não podem tocá-lo, e um dos seus o defende.**',
+    OUTPOST: 'POSTO AVANÇADO',
+    'BLACK OUTPOST': 'POSTO DAS PRETAS',
+    "Don't land too early": 'Não pouse cedo demais',
+    '**d5 is a great outpost for your knight.** Jump there now, though, and Black just trades it off: **Nxd5, exd5, and your knight is gone from it.** The guard has to go first.':
+      '**d5 é um ótimo posto avançado para o seu cavalo.** Se você pular para lá agora, porém, as pretas simplesmente o trocam: **Nxd5, exd5, e seu cavalo sai de lá.** O protetor precisa sair primeiro.',
+    GUARD: 'PROTETOR',
+    'Remove the guard': 'Elimine o protetor',
+    '**Bxf6!** Trade off the piece that guards the outpost, **not the piece you want sitting there.**':
+      '**Bxf6!** Troque a peça que protege o posto avançado, **não a peça que você quer colocar lá.**',
+    'Bxf6. Black takes back. **Now nothing can ever challenge d5.**':
+      'Bxf6. As pretas recapturam. **Agora nada pode desafiar d5.**',
+    'Now land': 'Agora pouse',
+    '**Nd5!** Guarded by e4, untouchable by any black pawn, nothing left to trade it off. **Same square as before, and this time the knight stays.**':
+      '**Nd5!** Protegido por e4, intocável por qualquer peão preto, sem nada para trocá-lo. **Mesma casa de antes, e desta vez o cavalo fica.**',
+    'OUTPOST!': 'POSTO AVANÇADO!',
+    'Doubled pawns leave a hole': 'Peões dobrados deixam um buraco',
+    "**White's doubled f-pawns leave a hole on f4.** Neither can ever cover it, and White has no e- or g-pawn to do it either. **That square will never be contested by a pawn.**":
+      '**Os peões dobrados de f das brancas deixam um buraco em f4.** Nenhum deles pode cobri-lo, e as brancas não têm peão de e nem de g para isso. **Essa casa nunca será disputada por um peão.**',
+    DOUBLED: 'DOBRADAS',
+    HOLE: 'BURACO',
+    'Head for the hole': 'Rumo ao buraco',
+    '**Nh5.** The knight heads for the hole: **f6, h5, f4. Two jumps.**':
+      '**Nh5.** O cavalo vai para o buraco: **f6, h5, f4. Dois saltos.**',
+    'Land on it': 'Pouse nele',
+    "**Nf4!** The outpost, guarded by your e5 pawn, right in the middle of White's camp. **A doubled pawn isn't abstract. It's a square with your name on it.**":
+      '**Nf4!** O posto avançado, protegido pelo seu peão de e5, bem no meio do campo das brancas. **Um peão dobrado não é abstrato. É uma casa com o seu nome.**',
+    'Two routes': 'Duas rotas',
+    '**e5 is your outpost:** Black has no f-pawn, so no black pawn can ever attack it, and d4 guards it. The knight on f2 can get there **through d3 or through g4.** Check both first.':
+      '**e5 é o seu posto avançado:** as pretas não têm peão de f, então nenhum peão preto pode atacá-lo, e d4 o protege. O cavalo em f2 pode chegar lá **por d3 ou por g4.** Confira as duas primeiro.',
+    'One road is closed': 'Um caminho está fechado',
+    "**Black's bishop on a6 covers d3.** Play Nd3 and the bishop just takes it. **One road is closed.**":
+      '**O bispo preto em a6 cobre d3.** Jogue Nd3 e o bispo simplesmente captura. **Um caminho está fechado.**',
+    COVERED: 'COBERTA',
+    'Take the other road': 'Pegue o outro caminho',
+    "**Ng4!** This route doesn't cross the bishop's diagonal at all.":
+      '**Ng4!** Esta rota não cruza a diagonal do bispo.',
+    'Safe on the outpost': 'Seguro no posto avançado',
+    '**Ne5!** Safe on the outpost. **Check both routes before you commit.** If they can only block one, the other is yours.':
+      '**Ne5!** Seguro no posto avançado. **Confira as duas rotas antes de se comprometer.** Se eles só conseguem bloquear uma, a outra é sua.',
+    'Find the outpost move': 'Encontre o lance do posto avançado',
+    "**White to move.** d5 is the outpost. **Don't jump there yet.** Deal with its guard first.":
+      '**Brancas jogam.** d5 é o posto avançado. **Não pule para lá ainda.** Cuide do protetor dele primeiro.',
+    'Now you play it': 'Agora você joga',
+    'The same three ideas, plus one new position. **No explanations. Find the moves.** Hints are there if you need them.':
+      'As mesmas três ideias, mais uma posição nova. **Sem explicações. Encontre os lances.** As dicas estão aí se você precisar.',
+    "Let's go": 'Vamos lá',
+    'Not yet. **Nxd5 exd5** and your knight is traded off the outpost. **Remove the guard first.**':
+      'Ainda não. **Nxd5 exd5** e seu cavalo é trocado no posto avançado. **Elimine o protetor primeiro.**',
+    '**The knight on f6 is the only piece that can ever take on d5.**':
+      '**O cavalo em f6 é a única peça que pode capturar em d5.**',
+    'Not yet. **Trade off the piece guarding d5 first.**':
+      'Ainda não. **Troque primeiro a peça que protege d5.**',
+    '**Now land on the outpost.**': '**Agora pouse no posto avançado.**',
+    'Not that. **The knight goes to d5.**':
+      'Não é isso. **O cavalo vai para d5.**',
+    '**Nd5.** Trade the guard, then land. **The knight stays for good.**':
+      '**Nd5.** Troque o protetor e depois pouse. **O cavalo fica de vez.**',
+    "**Black to move.** White's doubled f-pawns left a hole. **Find your knight's path to it.**":
+      '**Pretas jogam.** Os peões dobrados de f das brancas deixaram um buraco. **Encontre o caminho do seu cavalo até ele.**',
+    '**f4: no white pawn can ever cover it.**':
+      '**f4: nenhum peão branco pode cobri-la.**',
+    "Not the right direction. **Where's the square White's pawns can never cover?**":
+      'Não é essa a direção. **Qual é a casa que os peões brancos nunca podem cobrir?**',
+    '**Land in the hole.**': '**Pouse no buraco.**',
+    'Not that. **The knight goes to f4.**':
+      'Não é isso. **O cavalo vai para f4.**',
+    '**Nf4.** Parked in the hole, guarded by your e5 pawn.':
+      '**Nf4.** Estacionado no buraco, protegido pelo seu peão de e5.',
+    '**White to move.** e5 is the outpost. **There are two ways there, and one is closed.** Find the other.':
+      '**Brancas jogam.** e5 é o posto avançado. **Há dois caminhos até lá, e um está fechado.** Encontre o outro.',
+    "That hangs the knight. **Black's bishop on a6 covers d3.** Use the other route.":
+      'Isso deixa o cavalo pendurado. **O bispo preto em a6 cobre d3.** Use a outra rota.',
+    "**The a6 bishop's diagonal runs through d3.**":
+      '**A diagonal do bispo de a6 passa por d3.**',
+    'Not this path. **The knight has two routes to e5, and one is blocked.**':
+      'Não é esse caminho. **O cavalo tem duas rotas até e5, e uma está bloqueada.**',
+    '**Land on the outpost.**': '**Pouse no posto avançado.**',
+    'Not that. **The knight goes to e5.**':
+      'Não é isso. **O cavalo vai para e5.**',
+    '**Ne5.** Safe on the outpost, through the road that stayed open.':
+      '**Ne5.** Seguro no posto avançado, pelo caminho que continuou aberto.',
+    'New position': 'Posição nova',
+    '**White to move.** No hint about the square this time. **Find the best outpost for your knight, then the path there.**':
+      '**Brancas jogam.** Desta vez, nenhuma dica sobre a casa. **Encontre o melhor posto avançado para o seu cavalo e depois o caminho até lá.**',
+    '**d5: no black pawn can ever attack it, and your e4 pawn guards it.**':
+      '**d5: nenhum peão preto pode atacá-la, e seu peão de e4 a protege.**',
+    "Not yet. **Find a square Black's pawns can never attack that one of yours guards.** Then the path.":
+      'Ainda não. **Encontre uma casa que os peões pretos nunca podem atacar e que um dos seus protege.** Depois o caminho.',
+    '**Nd5.** You found the square and the road. **Nothing can ever touch it there.**':
+      '**Nd5.** Você encontrou a casa e o caminho. **Nada pode tocá-lo ali.**',
+  },
+  'l3-d14-game-vs-lara': {
+    'Game vs Lara': 'Partida contra Lara',
+    'Game over vs. Lara ({rating})': 'Fim de partida contra Lara ({rating})',
+    'Lara ({rating})': 'Lara ({rating})',
+    'Rated 1300–1500': 'Rating 1300–1500',
+    'Meet Lara': 'Conheça a Lara',
+    "**A step up from Ben.** Lara attacks first and asks questions later. Today's rating: **{rating}**. Full game, no hints.":
+      '**Um degrau acima do Ben.** Lara ataca primeiro e pergunta depois. Rating de hoje: **{rating}**. Partida completa, sem dicas.',
+    Ready: 'Vamos jogar',
+    Attacker: 'Atacante',
+    "Make your first move **whenever you're ready**.":
+      'Faça seu primeiro lance **quando quiser**.',
+    'Second game at this level, done. **No puzzles, no hints, just you.**':
+      'Segunda partida neste nível, concluída. **Sem problemas, sem dicas, só você.**',
+    'This one bites back a little harder. Stay sharp.':
+      'Esta morde de volta um pouco mais forte. Fique atento.',
+    "I don't hang pieces. Let's see if you do.":
+      'Eu não deixo peças penduradas. Vamos ver se você deixa.',
+    'Every loose square is a target.': 'Cada casa solta é um alvo.',
+    'Nice. I had that one prepared too.':
+      'Boa. Eu também tinha preparado essa.',
+    'You think, I calculate. Fair fight.':
+      'Você pensa, eu calculo. Luta justa.',
+    "I like this position. You shouldn't.":
+      'Eu gosto desta posição. Você não deveria.',
+    'Tempo matters more than material. Remember that.':
+      'O tempo importa mais que o material. Lembre-se disso.',
+    'Still standing. Good.': 'Ainda de pé. Ótimo.',
+    "That move has a hole in it. I'm looking.":
+      'Esse lance tem um buraco. Estou de olho.',
+    "You've improved since Ben. So have I.":
+      'Você melhorou desde o Ben. Eu também.',
+  },
+  'l3-d15-hook-mate': {
+    'Hook Mate': 'Mate do gancho',
+    'Lesson complete.': 'Lição concluída.',
+    "Hook mate: **box the king with its own pawns, let the knight cover what's left, then bring the rook in.** Six real puzzles down. The pattern is yours.":
+      'Mate do gancho: **encurrale o rei com os próprios peões, deixe o cavalo cobrir o que sobra e depois traga a torre.** Seis problemas reais resolvidos. O padrão é seu.',
+    'Hook mate': 'Mate do gancho',
+    "A king boxed in by its own pawns, **a knight covering the escape squares**, and a rook finishing it from a distance. **The knight's L-shaped reach is the hook** that closes the last way out.":
+      'Um rei encurralado pelos próprios peões, **um cavalo cobrindo as casas de fuga** e uma torre finalizando de longe. **O alcance em L do cavalo é o gancho** que fecha a última saída.',
+    Start: 'Começar',
+    'The box': 'A caixa',
+    "**Look at the king first.** g7 is its own pawn. **The knight on f6 reaches both g8 and h7 at once.** That's the hook: one knight, two escape squares.":
+      '**Olhe primeiro para o rei.** g7 é um peão dele. **O cavalo em f6 alcança g8 e h7 ao mesmo tempo.** Esse é o gancho: um cavalo, duas casas de fuga.',
+    KING: 'REI',
+    'OWN PAWN': 'PEÃO DELE',
+    HOOK: 'GANCHO',
+    'The rook finishes': 'A torre finaliza',
+    '**Ra8#.** The rook checks from across the board, and every square around the king is already covered. **The knight does the quiet work, the rook just shows up.**':
+      '**Ra8#.** A torre dá xeque do outro lado do tabuleiro, e todas as casas em volta do rei já estão cobertas. **O cavalo faz o trabalho silencioso, a torre só aparece.**',
+    'The other corner': 'O outro canto',
+    '**a7 and b7 are its own pawns.** The knight on c6 reaches **b8, the only square left.** Boxed in, same as before.':
+      '**a7 e b7 são peões dele.** O cavalo em c6 alcança **b8, a única casa que sobra.** Encurralado, igual a antes.',
+    '**Rd8#.** Two boards, two corners, one mechanism: **pawns box the king, the knight covers the rest, the rook comes in from far away.**':
+      '**Rd8#.** Dois tabuleiros, dois cantos, um mecanismo: **os peões encurralam o rei, o cavalo cobre o resto, a torre chega de longe.**',
+    'Mate in 2': 'Mate em 2',
+    "**Black to move. Mate in 2.** White's king is short on room. **Find the check that drives it to a worse square.**":
+      '**Pretas jogam. Mate em 2.** O rei branco tem pouco espaço. **Encontre o xeque que o empurra para uma casa pior.**',
+    'Now you find it': 'Agora encontre você',
+    'Six real Hook mates. **Each one ends only when the mate lands.** Hints are there if you need them.':
+      'Seis mates do gancho reais. **Cada um só termina quando o mate acontece.** As dicas estão aí se você precisar.',
+    "Let's go": 'Vamos lá',
+    '**The first rank is open.** Check along it.':
+      '**A primeira fileira está aberta.** Dê xeque por ela.',
+    "Not forcing enough. **Check along the back rank, where the king can't block or take.**":
+      'Não é forçante o bastante. **Dê xeque pela última fileira, onde o rei não pode bloquear nem capturar.**',
+    'Kg2. **The king stepped onto the g-file.**':
+      'Kg2. **O rei pisou na coluna g.**',
+    '**Use the g-file.**': '**Use a coluna g.**',
+    'The king just stepped onto the g-file. **Use it.**':
+      'O rei acabou de pisar na coluna g. **Use-a.**',
+    '**Rd1+.** Check along the first rank. The king has to move.':
+      '**Rd1+.** Xeque pela primeira fileira. O rei precisa se mexer.',
+    '**Rg1#.** Your knight on f3 covers the squares next to the king, and **the rook finishes it.**':
+      '**Rg1#.** Seu cavalo em f3 cobre as casas ao lado do rei, e **a torre finaliza.**',
+    '**Black to move. Mate in 2.** The king is boxed in by its own pawns. **Find the check that leaves it one square.**':
+      '**Pretas jogam. Mate em 2.** O rei está encurralado pelos próprios peões. **Encontre o xeque que deixa só uma casa para ele.**',
+    "**A knight check the king can't walk away from.**":
+      '**Um xeque de cavalo do qual o rei não consegue se afastar.**',
+    'ONLY SQUARE': 'ÚNICA CASA',
+    "Not quite. **Look for a knight check the king can't just walk away from.**":
+      'Quase. **Procure um xeque de cavalo do qual o rei não consegue simplesmente se afastar.**',
+    'Kg4, his only move.': 'Kg4, o único lance dele.',
+    '**Take the pawn right next to the king.**':
+      '**Capture o peão bem ao lado do rei.**',
+    'The king is cornered. **One of your pieces can capture right next to it.**':
+      'O rei está encurralado. **Uma das suas peças pode capturar bem ao lado dele.**',
+    '**Nf5+.** Check, and **the king has exactly one square.**':
+      '**Nf5+.** Xeque, e **o rei tem exatamente uma casa.**',
+    "**Rxg3#.** The rook takes the king's last cover, and **the knight on f5 seals the rest.**":
+      '**Rxg3#.** A torre tira a última proteção do rei, e **o cavalo em f5 fecha o resto.**',
+    "**White to move. Mate in 2.** Black's king is still in the center. **Find the knight check that drives it where your rook already aims.**":
+      '**Brancas jogam. Mate em 2.** O rei preto ainda está no centro. **Encontre o xeque de cavalo que o empurra para onde sua torre já mira.**',
+    '**Your rook already looks down the f-file.**':
+      '**Sua torre já olha pela coluna f.**',
+    'Not this one. **Look for a knight check.** Then look at the f-file.':
+      'Não é esse. **Procure um xeque de cavalo.** Depois olhe para a coluna f.',
+    'Kf8.': 'Kf8.',
+    '**Look at what your rook on f1 already sees.**':
+      '**Veja o que sua torre em f1 já enxerga.**',
+    '**Nd6+.** Check, and **the f-file is about to matter.**':
+      '**Nd6+.** Xeque, e **a coluna f está prestes a fazer diferença.**',
+    '**Rxf7#.** The knight on d6 and the pawn on e5 cover everything else. **The rook just had to arrive.** Ke7 instead ends the same way.':
+      '**Rxf7#.** O cavalo em d6 e o peão em e5 cobrem todo o resto. **A torre só precisava chegar.** Se Ke7, termina do mesmo jeito.',
+    'Mate in 3': 'Mate em 3',
+    '**Black to move. Mate in 3**, the longest one here. **Start with a knight check and keep the pressure on.**':
+      '**Pretas jogam. Mate em 3**, o mais longo daqui. **Comece com um xeque de cavalo e mantenha a pressão.**',
+    '**A knight check that also opens the first rank for your rook.**':
+      '**Um xeque de cavalo que também abre a primeira fileira para a sua torre.**',
+    'Not forcing. **Find a knight check that also opens a line for your rook.**':
+      'Não é forçante. **Encontre um xeque de cavalo que também abra uma linha para a sua torre.**',
+    'Kh1.': 'Kh1.',
+    '**Move the same knight again, with check.**':
+      '**Mova o mesmo cavalo de novo, com xeque.**',
+    'Keep going. **Move the same knight again.**':
+      'Continue. **Mova o mesmo cavalo de novo.**',
+    'Kh2, forced.': 'Kh2, forçado.',
+    '**Bring the rook to the file the king just landed on.**':
+      '**Leve a torre para a coluna onde o rei acabou de parar.**',
+    'One more. **Bring the rook down to the king.**':
+      'Mais um. **Desça a torre até o rei.**',
+    '**Nf1+.** Check, and **the rook on a1 now sees down the first rank.**':
+      '**Nf1+.** Xeque, e **a torre em a1 agora enxerga a primeira fileira.**',
+    '**Ng3+.** The knight keeps checking and **covers the escape squares.**':
+      '**Ng3+.** O cavalo continua dando xeque e **cobre as casas de fuga.**',
+    '**Rh1#.** One knight doing all the forcing, the rook finishing from across the board. **Same hook, one extra step.**':
+      '**Rh1#.** Um cavalo forçando tudo, a torre finalizando do outro lado do tabuleiro. **O mesmo gancho, com um passo a mais.**',
+    '**White to move. Mate in 3.** Your knight on f6 is already in place. **Clear the back rank for your rook.**':
+      '**Brancas jogam. Mate em 3.** Seu cavalo em f6 já está no lugar. **Libere a última fileira para a sua torre.**',
+    '**The back rank is the road.** Start with a capture that gives check.':
+      '**A última fileira é o caminho.** Comece com uma captura que dá xeque.',
+    'Not forcing. **Start with a rook capture that gives check.**':
+      'Não é forçante. **Comece com uma captura de torre que dá xeque.**',
+    'Bf8, the only block.': 'Bf8, o único bloqueio.',
+    '**Take the blocker, with check again.**':
+      '**Capture a peça que bloqueia, com xeque de novo.**',
+    '**Take the bishop on f8.**': '**Capture o bispo em f8.**',
+    'Kg7, forced.': 'Kg7, forçado.',
+    '**The knight guards g8.** Put the rook there.':
+      '**O cavalo protege g8.** Coloque a torre ali.',
+    'One more. **The knight on f6 protects the mating square.**':
+      'Mais um. **O cavalo em f6 protege a casa do mate.**',
+    '**Rxd8+!** Check along the back rank.':
+      '**Rxd8+!** Xeque pela última fileira.',
+    '**Rxf8+.** The blocker is gone. **The king has to step out.**':
+      '**Rxf8+.** A peça que bloqueava se foi. **O rei precisa sair.**',
+    "**Rg8#.** The knight guards the rook and h7, the g5 pawn covers f6 and h6, and f7 and g6 are the king's own pawns. **The hook, closed.**":
+      '**Rg8#.** O cavalo protege a torre e h7, o peão de g5 cobre f6 e h6, e f7 e g6 são peões do próprio rei. **O gancho, fechado.**',
+    "**White to move. Mate in 3.** Black's king is out on f5, **and your knight on g4 already guards squares around it.**":
+      '**Brancas jogam. Mate em 3.** O rei preto está fora, em f5, **e seu cavalo em g4 já protege casas em volta dele.**',
+    '**Check the king along its own rank.**':
+      '**Dê xeque no rei pela própria fileira dele.**',
+    'Not forcing. **Check the king along the 5th rank.**':
+      'Não é forçante. **Dê xeque no rei pela 5ª fileira.**',
+    'Rc5. **Black blocks with the rook.**':
+      'Rc5. **As pretas bloqueiam com a torre.**',
+    '**Take the blocker, with check.**':
+      '**Capture a peça que bloqueia, com xeque.**',
+    '**Take the rook on c5.**': '**Capture a torre em c5.**',
+    'e5, the only block left.': 'e5, o único bloqueio que sobra.',
+    '**Take on e5. The knight guards it.**':
+      '**Capture em e5. O cavalo protege essa casa.**',
+    'One more. **Take the pawn that just blocked.**':
+      'Mais um. **Capture o peão que acabou de bloquear.**',
+    '**Rb5+!** Check along the 5th rank.': '**Rb5+!** Xeque pela 5ª fileira.',
+    '**Rxc5+.** One blocker gone. **Black has one left.**':
+      '**Rxc5+.** Uma peça de bloqueio a menos. **As pretas têm só mais uma.**',
+    '**Rxe5#.** The knight on g4 guards the rook and f6, your h-pawn takes g5 and your king takes f4. **Hook mate, in the middle of the board.**':
+      '**Rxe5#.** O cavalo em g4 protege a torre e f6, seu peão de h cobre g5 e seu rei cobre f4. **Mate do gancho, no meio do tabuleiro.**',
+  },
+  'l3-d16-zugzwang': {
+    Zugzwang: 'Zugzwang',
+    'Lesson complete.': 'Lição concluída.',
+    "Zugzwang: every move they have makes things worse, and chess never lets them pass. **Spot it, then don't rush.** Put every piece on its best square first.":
+      'Zugzwang: todo lance que eles têm piora as coisas, e o xadrez nunca deixa passar a vez. **Reconheça, e depois não tenha pressa.** Coloque cada peça na sua melhor casa primeiro.',
+    'Every move hurts': 'Todo lance machuca',
+    "In chess you always have to move. **You can never pass.** Zugzwang is when every move you have makes things worse. Spot it, and **don't rush:** get every piece to its best square first, because the opponent is stuck either way.":
+      'No xadrez você sempre precisa jogar. **Nunca dá para passar a vez.** Zugzwang é quando todo lance que você tem piora as coisas. Reconheça isso e **não tenha pressa:** leve cada peça para a sua melhor casa primeiro, porque o adversário está preso de qualquer jeito.',
+    Start: 'Começar',
+    'You have to move': 'Você é obrigado a jogar',
+    "**You're White, and it's your move. That's the problem.** The king can't take the pawn: Black's king guards it. **Your only legal move is a bad one.** You're in zugzwang: you have to move, and every move hurts.":
+      '**Você joga com as brancas, e é a sua vez. Esse é o problema.** O rei não pode capturar o peão: o rei preto o protege. **Seu único lance legal é ruim.** Você está em zugzwang: precisa jogar, e todo lance machuca.',
+    ZUGZWANG: 'ZUGZWANG',
+    GUARDED: 'PROTEGIDA',
+    'The only move': 'O único lance',
+    "**Play it.** Follow the arrow. **It's the only legal move you have.**":
+      '**Jogue.** Siga a seta. **É o único lance legal que você tem.**',
+    'ONLY MOVE': 'ÚNICO LANCE',
+    'Follow the arrow: **Kd2.**': 'Siga a seta: **Kd2.**',
+    '**Kd2** is the only legal move.': '**Kd2** é o único lance legal.',
+    "Kf2. **Now e1 is covered, and nothing can stop the pawn.** It's queening.":
+      'Kf2. **Agora e1 está coberta, e nada pode parar o peão.** Ele vai promover.',
+    QUEENS: 'PROMOVE',
+    SUPPORT: 'APOIO',
+    "**Kf2.** Now e1 is covered and nothing can stop the pawn. **It's queening, and Black wins**, only because you had to move. If you could pass, it's a draw. **That's zugzwang.**":
+      '**Kf2.** Agora e1 está coberta e nada pode parar o peão. **Ele vai promover, e as pretas ganham**, só porque você era obrigado a jogar. Se você pudesse passar a vez, seria empate. **Isso é zugzwang.**',
+    'Your task': 'Sua tarefa',
+    "**Your job: drive Black's king into the corner.** The moment it's there, you can put Black in zugzwang and win the game. **Look for a brilliant sacrifice.** Stuck? Tap **Hint**.":
+      '**Sua tarefa: levar o rei preto para o canto.** No momento em que ele estiver lá, você pode colocar as pretas em zugzwang e ganhar a partida. **Procure um sacrifício brilhante.** Travou? Toque em **Dica**.',
+    'BOXED IN': 'ENCURRALADO',
+    CORNER: 'CANTO',
+    STUCK: 'PRESO',
+    "Kc1 boxes the king in too. **Black's g-pawn queens on g1 later, and on the first rank that's check.** On c2 your king is safe from it. **Play Kc2.**":
+      'Kc1 também encurrala o rei. **O peão de g das pretas promove em g1 depois, e na primeira fileira isso é xeque.** Em c2 seu rei está a salvo disso. **Jogue Kc2.**',
+    '**Give up the rook.** Drag the king into the corner.':
+      '**Entregue a torre.** Arraste o rei para o canto.',
+    'Not that. **A rook sacrifice drags the king into the corner.**':
+      'Não é isso. **Um sacrifício de torre arrasta o rei para o canto.**',
+    "Kxa1. **Black's king lands on a1**, the worst square on the board for it.":
+      'Kxa1. **O rei preto vai parar em a1**, a pior casa do tabuleiro para ele.',
+    '**Kc2.** Take away b1 and b2, and keep your king off the first rank.':
+      '**Kc2.** Tire b1 e b2, e mantenha seu rei fora da primeira fileira.',
+    'Not that. **Kc2** takes away b1 and b2, and keeps your king off the first rank.':
+      'Não é isso. **Kc2** tira b1 e b2, e mantém seu rei fora da primeira fileira.',
+    "h5. **The only legal move Black has, and it helps you.** That's zugzwang.":
+      'h5. **O único lance legal das pretas, e ele ajuda você.** Isso é zugzwang.',
+    '**Take on h5.** Your pawn runs from there.':
+      '**Capture em h5.** Seu peão corre a partir dali.',
+    '**Take the pawn on h5.**': '**Capture o peão em h5.**',
+    'g4. Black has nothing else.': 'g4. As pretas não têm mais nada.',
+    '**Push the h-pawn.**': '**Avance o peão de h.**',
+    '**Keep pushing the h-pawn.**': '**Continue avançando o peão de h.**',
+    'g3.': 'g3.',
+    '**One more step.**': '**Mais um passo.**',
+    '**Push it to h7.**': '**Avance até h7.**',
+    'g2. Too slow.': 'g2. Lento demais.',
+    "**Promote to a queen. It's mate.**": '**Promova a dama. É mate.**',
+    '**h8=Q#.**': '**h8=Q#.**',
+    '**Ra1!!** A rook sacrifice, and **the only move that wins.**':
+      '**Ra1!!** Um sacrifício de torre, e **o único lance que ganha.**',
+    "**Kc2! This is zugzwang.** Black's king can't move, and Black still has to play something. **Every move it has works against it.** Kc2, not Kc1: when Black's g-pawn queens on g1, a king on the first rank is in check. **On c2 it's safe.**":
+      '**Kc2! Isso é zugzwang.** O rei preto não pode se mexer, e as pretas ainda precisam jogar alguma coisa. **Todo lance que elas têm joga contra elas.** Kc2, não Kc1: quando o peão de g das pretas promove em g1, um rei na primeira fileira está em xeque. **Em c2 ele está seguro.**',
+    '**h8=Q#.** After Kc2, Black never got one useful move. **No flashy attack. The other side just ran out of moves.**':
+      '**h8=Q#.** Depois de Kc2, as pretas nunca tiveram um lance útil. **Nenhum ataque espetacular. O outro lado só ficou sem lances.**',
+    'Quick check': 'Teste rápido',
+    'In your own words: **what is zugzwang?**':
+      'Com as suas palavras: **o que é zugzwang?**',
+    'Every legal move makes your position worse, and you still have to move':
+      'Todo lance legal piora a sua posição, e mesmo assim você precisa jogar',
+    'You have no legal moves at all, and it is a draw':
+      'Você não tem nenhum lance legal, e é empate',
+    "A forced checkmate that can't be avoided":
+      'Um xeque-mate forçado que não dá para evitar',
+    "Right. **Zugzwang isn't about having no moves.** It's about every move you do have being bad, and chess never lets you pass.":
+      'Certo. **Zugzwang não é ficar sem lances.** É quando todo lance que você tem é ruim, e o xadrez nunca deixa você passar a vez.',
+    'Not quite. **No legal moves at all is stalemate.** Zugzwang is when you must move and every option makes things worse.':
+      'Quase. **Não ter nenhum lance legal é afogamento.** Zugzwang é quando você precisa jogar e toda opção piora as coisas.',
+    "Your opponent is already in zugzwang, and you haven't struck yet. **What's the smart move first?**":
+      'Seu adversário já está em zugzwang, e você ainda não atacou. **Qual é o lance inteligente primeiro?**',
+    'Take your time and put every piece on its best square':
+      'Ir com calma e colocar cada peça na sua melhor casa',
+    'Attack right away with the most forcing move':
+      'Atacar na hora com o lance mais forçante',
+    'Trade pieces as fast as possible': 'Trocar peças o mais rápido possível',
+    "Right. **There's no rush.** They're stuck whatever they play, so use the free moves to make your position as strong as it gets.":
+      'Certo. **Não há pressa.** Eles estão presos seja o que for que joguem, então use os lances livres para deixar sua posição o mais forte possível.',
+    "Not the idea. **When they're in zugzwang, time is on your side.** Spend a few moves making your pieces as strong as possible first.":
+      'Não é essa a ideia. **Quando eles estão em zugzwang, o tempo está do seu lado.** Gaste alguns lances deixando suas peças o mais fortes possível primeiro.',
+    'Total zugzwang': 'Zugzwang total',
+    "**White to move.** Black's king is stuck between its own pieces. **Find the rook move that leaves Black no useful move anywhere.**":
+      '**Brancas jogam.** O rei preto está preso entre as próprias peças. **Encontre o lance de torre que deixa as pretas sem nenhum lance útil.**',
+    'Now you find it': 'Agora encontre você',
+    'Two positions. **Spot the zugzwang, then finish it.** Each one ends only when the mate lands.':
+      'Duas posições. **Reconheça o zugzwang e depois finalize.** Cada uma só termina quando o mate acontece.',
+    "Let's go": 'Vamos lá',
+    "**The king can't move at all.** Take away every other piece's safe option too.":
+      '**O rei não pode se mexer.** Tire também a opção segura de cada outra peça.',
+    "CAN'T MOVE": 'NÃO PODE MEXER',
+    "Not forcing enough. **Find a rook move that takes away the bishop's and the pawn's safe options too.**":
+      'Não é forçante o bastante. **Encontre um lance de torre que também tire as opções seguras do bispo e do peão.**',
+    '**Every move Black has loses.** Find the mate.':
+      '**Todo lance das pretas perde.** Encontre o mate.',
+    '**Mate in one.** Look at what Black just gave up.':
+      '**Mate em um.** Veja o que as pretas acabaram de abandonar.',
+    'Not mate. **Look at what Black just gave up.**':
+      'Não é mate. **Veja o que as pretas acabaram de abandonar.**',
+    '**Ra6! Zugzwang.** Any bishop move allows Rxa7#, and bxa6 allows b7#.':
+      '**Ra6! Zugzwang.** Qualquer lance de bispo permite Rxa7#, e bxa6 permite b7#.',
+    "**Mate.** It didn't matter what Black played. **Every move lost the same way.**":
+      '**Mate.** Não importava o que as pretas jogassem. **Todo lance perdia do mesmo jeito.**',
+    'Squeeze to mate': 'Aperte até o mate',
+    "**White to move.** This one's tricky. **Try it yourself first.** Stuck? Hit **Hint** any time.":
+      '**Brancas jogam.** Este é traiçoeiro. **Tente sozinho primeiro.** Travou? Toque em **Dica** quando quiser.',
+    '**The pawn on g7 is one square from queening.** What if you promote it, even as a sacrifice?':
+      '**O peão em g7 está a uma casa da promoção.** E se você promover, mesmo como sacrifício?',
+    PROMOTE: 'PROMOVA',
+    'Not yet. **The g7 pawn can promote right now, with check.**':
+      'Ainda não. **O peão de g7 pode promover agora mesmo, com xeque.**',
+    'Kxg8, forced.': 'Kxg8, forçado.',
+    '**Walk your king toward the corner.**':
+      '**Leve seu rei em direção ao canto.**',
+    "Keep squeezing. **Bring your king in. There's nowhere to hide.**":
+      'Continue apertando. **Traga seu rei. Não há onde se esconder.**',
+    'Kh8, the only square left.': 'Kh8, a única casa que sobra.',
+    '**One more step. Close the net.**': '**Mais um passo. Feche a rede.**',
+    'One more step. **Close the net completely.**':
+      'Mais um passo. **Feche a rede por completo.**',
+    "**Zugzwang.** The king can't move, only the e-pawn can.":
+      '**Zugzwang.** O rei não pode se mexer, só o peão de e.',
+    '**The bishop covers the last square.**':
+      '**O bispo cobre a última casa.**',
+    'Finish it. **Bring the bishop to the square that covers every escape.**':
+      'Finalize. **Leve o bispo para a casa que cobre todas as fugas.**',
+    '**g8=Q+!** A queen sacrifice. **Black has to take.**':
+      '**g8=Q+!** Um sacrifício de dama. **As pretas precisam capturar.**',
+    '**Ke6.** The king is pushed toward the corner.':
+      '**Ke6.** O rei é empurrado em direção ao canto.',
+    "**Kf7! Pure zugzwang.** Black's king is boxed into the corner.":
+      '**Kf7! Zugzwang puro.** O rei preto está encurralado no canto.',
+    "**Bg7#.** You gave up a queen to drag the king into the corner. **Zugzwang doesn't care about material**, only whether the other side has a move that doesn't hurt.":
+      '**Bg7#.** Você entregou uma dama para arrastar o rei para o canto. **O zugzwang não liga para material**, só para se o outro lado tem um lance que não machuca.',
+  },
+  'l3-d17-pawn-structures': {
+    'Pawn Structures: Basics': 'Estruturas de peões: o básico',
+    'Lesson complete.': 'Lição concluída.',
+    'Center, chain, isolated, doubled, double-isolated, tripled, passed, protected passed, decoy, hanging, backward. **You can name them on sight now.** Next comes what to do with each one.':
+      'Centro, cadeia, isolado, dobrados, dobrados e isolados, triplicados, passado, passado protegido, isca, pendentes, atrasado. **Agora você reconhece todos à primeira vista.** Depois vem o que fazer com cada um.',
+    'Pawn Structure Types': 'Tipos de estrutura de peões',
+    'The shape your pawns make **decides what your pieces can do** for the rest of the game. Today: 11 structures, one at a time, then a short quiz.':
+      'A forma dos seus peões **decide o que suas peças podem fazer** pelo resto da partida. Hoje: 11 estruturas, uma de cada vez, e depois um quiz rápido.',
+    Start: 'Começar',
+    'Pawn center': 'Centro de peões',
+    '**Two pawns side by side in the middle**, here d4 and e4. Together they **control c5, d5, e5 and f5.** That is the strongest center you can build. Fewer good squares for the opponent, more for you.':
+      '**Dois peões lado a lado no meio**, aqui d4 e e4. Juntos eles **controlam c5, d5, e5 e f5.** É o centro mais forte que você pode montar. Menos casas boas para o adversário, mais para você.',
+    CENTER: 'CENTRO',
+    'Pawn chain': 'Cadeia de peões',
+    '**Pawns on a diagonal, each one protecting the pawn in front.** f2 guards e3, e3 guards d4, d4 guards c5. Very hard to break through the middle. **The weak link is the base, f2:** nobody protects it. Attacking a chain? **Aim at the base.**':
+      '**Peões em diagonal, cada um protegendo o da frente.** f2 protege e3, e3 protege d4, d4 protege c5. Muito difícil de romper pelo meio. **O elo fraco é a base, f2:** ninguém a protege. Vai atacar uma cadeia? **Mire na base.**',
+    BASE: 'BASE',
+    'Isolated pawn': 'Peão isolado',
+    "**No friendly pawn on either neighboring file.** Nothing on c, nothing on e, so **no pawn can ever protect d4.** Only pieces can, and pieces hate babysitting. Not fatal. **A long-term weakness you'll be watching all game.**":
+      '**Nenhum peão amigo nas duas colunas vizinhas.** Nada em c, nada em e, então **nenhum peão pode proteger d4.** Só peças podem, e peças detestam ficar de babá. Não é fatal. **É uma fraqueza de longo prazo que você vai vigiar a partida inteira.**',
+    Understood: 'Entendi',
+    ISOLATED: 'ISOLADO',
+    'Doubled pawns': 'Peões dobrados',
+    "**Two pawns of the same color on one file**, here c4 and c3. Could go either way. They can cover extra squares. **They're also slow, can't protect each other, and make easy targets.** Don't create them for no reason. Don't panic when you get them.":
+      '**Dois peões da mesma cor na mesma coluna**, aqui c4 e c3. Pode dar certo ou errado. Eles podem cobrir casas a mais. **Também são lentos, não protegem um ao outro e viram alvos fáceis.** Não os crie sem motivo. Não entre em pânico quando os tiver.',
+    Onward: 'Adiante',
+    DOUBLED: 'DOBRADAS',
+    'Double-isolated pawns': 'Peões dobrados e isolados',
+    '**Doubled and isolated at once.** d4 and d3, with nothing on c or e to help. Slow, easy to hit, and **they can never form a chain.** As pawn weaknesses go, this is close to the worst.':
+      '**Dobrados e isolados ao mesmo tempo.** d4 e d3, sem nada em c ou e para ajudar. Lentos, fáceis de atacar, e **nunca podem formar uma cadeia.** Entre as fraquezas de peões, essa está perto da pior.',
+    'Tripled pawns': 'Peões triplicados',
+    '**Three pawns on one file.** Same problem as doubled pawns, only bigger. **Three pawns that could cover three files, stuck fighting over one.** You will rarely see it. When you do, **that file is a target for the rest of the game.**':
+      '**Três peões na mesma coluna.** O mesmo problema dos peões dobrados, só que maior. **Três peões que poderiam cobrir três colunas, presos disputando uma.** Você vai ver isso raramente. Quando vir, **essa coluna é um alvo pelo resto da partida.**',
+    Noted: 'Anotado',
+    TRIPLED: 'TRIPLICADOS',
+    'Passed pawn': 'Peão passado',
+    "**No enemy pawn ahead of it, on its own file or the files next to it.** Only the king or pieces can stop it. **Black's a6 and White's g3 are both passed.** c3 and d3 are not: d6 blocks d3 and covers c5. **The closer a passed pawn gets to queening, the more it's worth.**":
+      '**Nenhum peão inimigo à frente dele, na própria coluna ou nas colunas vizinhas.** Só o rei ou as peças podem pará-lo. **O a6 das pretas e o g3 das brancas são ambos passados.** c3 e d3 não são: d6 bloqueia d3 e cobre c5. **Quanto mais perto da promoção, mais vale um peão passado.**',
+    PASSED: 'PASSADO',
+    'Protected passed pawn': 'Peão passado protegido',
+    '**The strongest pawn there is.** d5 is passed: nothing stops it on the way to d1. **And c6 protects it.** A free road plus a bodyguard. **It does its job just standing there.** Push it when the moment is right, not before.':
+      '**O peão mais forte que existe.** d5 é passado: nada o impede no caminho até d1. **E c6 o protege.** Caminho livre mais um guarda-costas. **Ele faz o trabalho só de estar ali.** Avance-o quando for a hora certa, não antes.',
+    Clear: 'Claro',
+    PROTECTED: 'PROTEGIDO',
+    'Decoy pawn': 'Peão isca',
+    "**A passed pawn far away from the other pawns**, like a3 here. The opponent can't ignore it, or it queens. **So their king has to go chase it**, far from where the real fight is. Often the pawn falls anyway. **The win is what their king left behind.**":
+      '**Um peão passado longe dos outros peões**, como a3 aqui. O adversário não pode ignorá-lo, senão ele promove. **Então o rei dele precisa ir atrás dele**, longe de onde está a luta de verdade. Muitas vezes o peão cai mesmo assim. **A vitória está no que o rei dele deixou para trás.**',
+    DECOY: 'ISCA',
+    'Hanging pawns': 'Peões pendentes',
+    '**Two pawns side by side, no friendly pawns on the files next to them.** c4 and d4, nothing on b or e. **They can be a strength or a weakness.** They grab central space and can push together. They can also become two fixed targets. **For now, just recognize them.** When they are good and when they are bad comes in a later lesson.':
+      '**Dois peões lado a lado, sem peões amigos nas colunas vizinhas.** c4 e d4, nada em b ou e. **Podem ser uma força ou uma fraqueza.** Eles ganham espaço central e podem avançar juntos. Também podem virar dois alvos fixos. **Por enquanto, só aprenda a reconhecê-los.** Quando são bons e quando são ruins fica para uma lição futura.',
+    HANGING: 'PENDENTES',
+    'Backward pawn': 'Peão atrasado',
+    "**A pawn left behind by its neighbor.** d4 is behind c5, and no pawn can protect it anymore. **The square in front, d5, is covered by Black's c6 pawn**, so pushing just loses it. **A fixed target that can't move forward.**":
+      '**Um peão deixado para trás pelo vizinho.** d4 está atrás de c5, e nenhum peão pode mais protegê-lo. **A casa da frente, d5, é coberta pelo peão preto de c6**, então avançar só o perde. **Um alvo fixo que não pode avançar.**',
+    "Let's go": 'Vamos lá',
+    BACKWARD: 'ATRASADO',
+    'NO GO': 'PROIBIDO',
+    'Name it': 'Dê o nome',
+    '**Name this structure.** Pick the most precise name.':
+      '**Dê o nome desta estrutura.** Escolha o nome mais preciso.',
+    '**Pawn center.** Two pawns side by side in the middle, controlling four central squares.':
+      '**Centro de peões.** Dois peões lado a lado no meio, controlando quatro casas centrais.',
+    "That's a **pawn center.** Giveaway: **two pawns side by side** on d4 and e4, not on a diagonal.":
+      'Isso é um **centro de peões.** A pista: **dois peões lado a lado** em d4 e e4, não em diagonal.',
+    '**Pawn chain.** A diagonal of pawns, each protecting the one in front. The base is the weak link.':
+      '**Cadeia de peões.** Uma diagonal de peões, cada um protegendo o da frente. A base é o elo fraco.',
+    "That's a **pawn chain.** Giveaway: **one diagonal line**, each pawn protecting the next.":
+      'Isso é uma **cadeia de peões.** A pista: **uma única linha diagonal**, cada peão protegendo o seguinte.',
+    '**Isolated pawn.** No friendly pawn on either neighboring file, so only pieces can defend it.':
+      '**Peão isolado.** Nenhum peão amigo nas duas colunas vizinhas, então só peças podem defendê-lo.',
+    "That's an **isolated pawn.** Giveaway: **the c-file and e-file are empty**, so no pawn can ever protect d4.":
+      'Isso é um **peão isolado.** A pista: **as colunas c e e estão vazias**, então nenhum peão pode proteger d4.',
+    '**Doubled pawns.** Two pawns of the same color on one file.':
+      '**Peões dobrados.** Dois peões da mesma cor na mesma coluna.',
+    "That's **doubled pawns.** Giveaway: **two pawns on the c-file**, and b2 next to them, so they're not isolated.":
+      'Isso são **peões dobrados.** A pista: **dois peões na coluna c**, e b2 ao lado deles, então não estão isolados.',
+    '**Double-isolated pawns.** Doubled, with no friendly pawns on the files next to them.':
+      '**Peões dobrados e isolados.** Dobrados, sem peões amigos nas colunas vizinhas.',
+    "That's **double-isolated pawns.** Giveaway: **two pawns on the d-file and nothing on c or e.** Doubled and isolated at once.":
+      'Isso são **peões dobrados e isolados.** A pista: **dois peões na coluna d e nada em c ou e.** Dobrados e isolados ao mesmo tempo.',
+    '**Tripled pawns.** Three pawns of the same color on one file.':
+      '**Peões triplicados.** Três peões da mesma cor na mesma coluna.',
+    "That's **tripled pawns.** Giveaway: **count them. Three pawns on the d-file**, not two.":
+      'Isso são **peões triplicados.** A pista: **conte. Três peões na coluna d**, não dois.',
+    '**Passed pawns.** a6 and g3 have no enemy pawn ahead of them on their own file or the files next to it.':
+      '**Peões passados.** a6 e g3 não têm nenhum peão inimigo à frente, na própria coluna ou nas colunas vizinhas.',
+    "That's **passed pawns.** Giveaway: **a6 and g3 have a free road**, and no pawn protects either of them.":
+      'Isso são **peões passados.** A pista: **a6 e g3 têm caminho livre**, e nenhum peão protege nenhum dos dois.',
+    '**Protected passed pawn.** d5 has a free road to d1, and c6 guards it.':
+      '**Peão passado protegido.** d5 tem caminho livre até d1, e c6 o protege.',
+    "That's a **protected passed pawn.** Giveaway: d5 is passed **and c6 protects it.** That makes it more than just passed.":
+      'Isso é um **peão passado protegido.** A pista: d5 é passado **e c6 o protege.** Isso o torna mais do que só passado.',
+    '**Decoy pawn.** A passed pawn far from the rest, there to drag the enemy king away.':
+      '**Peão isca.** Um peão passado longe dos outros, ali para arrastar o rei inimigo para longe.',
+    "That's a **decoy pawn.** Giveaway: **a3 is alone on the other wing**, far from every other pawn, with nothing protecting it.":
+      'Isso é um **peão isca.** A pista: **a3 está sozinho na outra ala**, longe de todos os outros peões, sem nada protegendo-o.',
+    '**Hanging pawns.** Two pawns side by side with no friendly pawns on the files next to them.':
+      '**Peões pendentes.** Dois peões lado a lado, sem peões amigos nas colunas vizinhas.',
+    "That's **hanging pawns.** Giveaway: **c4 and d4 side by side, nothing on b or e** to support them.":
+      'Isso são **peões pendentes.** A pista: **c4 e d4 lado a lado, nada em b ou e** para apoiá-los.',
+    '**Backward pawn.** Left behind by its neighbor, with the square in front covered by an enemy pawn.':
+      '**Peão atrasado.** Deixado para trás pelo vizinho, com a casa da frente coberta por um peão inimigo.',
+    "That's a **backward pawn**, not isolated. Giveaway: **c5 is right next to it**, already past it, and Black's c6 covers d5.":
+      'Isso é um **peão atrasado**, não isolado. A pista: **c5 está bem ao lado dele**, já passou dele, e o c6 preto cobre d5.',
+  },
+  'l3-d18-opening-principles': {
+    'Opening Principles': 'Princípios de abertura',
+    'Lesson complete.': 'Lição concluída.',
+    "Develop with purpose, fight for the center, get your king safe, **and don't move the same piece twice without a reason, especially the queen.** Break those rules and nobody needs a trick to punish you. **The position does it.**":
+      'Desenvolva com propósito, lute pelo centro, coloque seu rei em segurança **e não mova a mesma peça duas vezes sem motivo, principalmente a dama.** Quebre essas regras e ninguém precisa de truque para punir você. **A posição faz isso.**',
+    'The four rules': 'As quatro regras',
+    'No new opening today. **Two games: one side follows the rules, the other breaks them.** Every move gets a verdict.':
+      'Nenhuma abertura nova hoje. **Duas partidas: um lado segue as regras, o outro as quebra.** Cada lance recebe um veredito.',
+    'Control the center': 'Controlar o centro',
+    'Develop your pieces fast': 'Desenvolva suas peças rápido',
+    'Get your king safe': 'Coloque seu rei em segurança',
+    "Don't waste moves": 'Não desperdice lances',
+    Start: 'Começar',
+    '1.e4': '1.e4',
+    '**Good.** Grabs a central square on move one and **opens lines for the bishop and the queen.** The most principled first move there is.':
+      '**Bom.** Toma uma casa central no primeiro lance e **abre linhas para o bispo e a dama.** O primeiro lance mais fiel aos princípios que existe.',
+    GOOD: 'BOM',
+    '1...e5': '1...e5',
+    '**Good.** Black claims the center right back. **Equal and balanced.**':
+      '**Bom.** As pretas reivindicam o centro na hora. **Igual e equilibrado.**',
+    '2.Nf3': '2.Nf3',
+    '**Good.** A piece comes out **with a threat:** e5 is attacked. Develop with purpose.':
+      '**Bom.** Uma peça sai **com uma ameaça:** e5 está atacado. Desenvolva com propósito.',
+    '2...d6': '2...d6',
+    '**Mistake.** It defends e5 **with a pawn instead of a piece.** Nc6 or Nf6 do the same job and develop. **Still zero black pieces out.**':
+      '**Erro.** Defende e5 **com um peão em vez de uma peça.** Nc6 ou Nf6 fazem o mesmo serviço e desenvolvem. **Ainda zero peças pretas fora.**',
+    MISTAKE: 'ERRO',
+    '3.Bc4': '3.Bc4',
+    '**Good.** Second piece out, on its best diagonal, **aimed at f7.** Right now only the king defends that square.':
+      '**Bom.** Segunda peça fora, na sua melhor diagonal, **mirando f7.** Neste momento só o rei defende essa casa.',
+    WEAK: 'FRACO',
+    '3...Be7': '3...Be7',
+    "**Passive.** A piece is out, finally. **On a square that attacks nothing.** Black is already a tempo behind, and this doesn't close the gap.":
+      '**Passivo.** Finalmente uma peça fora. **Numa casa que não ataca nada.** As pretas já estão um tempo atrás, e isso não diminui a diferença.',
+    PASSIVE: 'PASSIVO',
+    '4.O-O': '4.O-O',
+    '**Good.** King safe, **castled before the center opens.**':
+      '**Bom.** Rei seguro, **rocado antes de o centro se abrir.**',
+    '4...h6': '4...h6',
+    '**Mistake.** It stops Ng5. **The e7 bishop already covers g5.** Both knights still at home, king still in the center. **Second wasted pawn move.**':
+      '**Erro.** Impede Ng5. **O bispo de e7 já cobre g5.** Os dois cavalos ainda em casa, o rei ainda no centro. **Segundo lance de peão desperdiçado.**',
+    '5.d4': '5.d4',
+    "**Good.** Ahead in development, **White opens the center now**, while Black's pieces are still at home.":
+      '**Bom.** À frente no desenvolvimento, **as brancas abrem o centro agora**, enquanto as peças pretas ainda estão em casa.',
+    '5...a6': '5...a6',
+    '**Mistake, the clearest one yet.** Nothing is aimed at b5. **Three pawn moves: d6, h6, a6.** Zero knights out, king still on e8.':
+      '**Erro, o mais claro até agora.** Nada mira b5. **Três lances de peão: d6, h6, a6.** Zero cavalos fora, rei ainda em e8.',
+    '6.dxe5': '6.dxe5',
+    '**Good.** The center opens **exactly when the lead in development hurts most.**':
+      '**Bom.** O centro se abre **exatamente quando a vantagem no desenvolvimento mais dói.**',
+    '6...dxe5': '6...dxe5',
+    "**Forced.** The natural recapture. **The center is wide open now**, and Black's king is still on e8.":
+      '**Forçado.** A recaptura natural. **Agora o centro está escancarado**, e o rei preto ainda está em e8.',
+    FORCED: 'FORÇADO',
+    '7.Qxd8+': '7.Qxd8+',
+    '**Good.** Queens come off with check. **Black has to recapture on d8**, and after that nothing defends e5.':
+      '**Bom.** As damas saem com xeque. **As pretas precisam recapturar em d8**, e depois disso nada defende e5.',
+    '7...Kxd8': '7...Kxd8',
+    '**Mistake.** Bxd8 was there, and it kept castling rights. **Kxd8 gives them up for good.** The king is stuck in the middle of an open board.':
+      '**Erro.** Bxd8 estava disponível e mantinha o direito de rocar. **Kxd8 abre mão dele de vez.** O rei fica preso no meio de um tabuleiro aberto.',
+    'Your move': 'Seu lance',
+    '**Your move.** Good play from you, bad play from Black. **Now grab your gift.** Stuck? Tap **Hint**.':
+      '**Sua vez.** Jogo bom seu, jogo ruim das pretas. **Agora pegue o seu presente.** Travou? Toque em **Dica**.',
+    '**e5 has no defender left.** Take it.':
+      '**e5 ficou sem defensor.** Capture.',
+    'Not that. **e5 has no defender left.**':
+      'Não é isso. **e5 ficou sem defensor.**',
+    '+1 PAWN': '+1 PEÃO',
+    '**Nxe5.** A free pawn. **And Nxf7+ is coming next**, forking king and rook.':
+      '**Nxe5.** Um peão de graça. **E Nxf7+ vem a seguir**, garfando rei e torre.',
+    Verdict: 'Veredito',
+    '**White was winning before move 10.** No trick, just the rules: **pieces out with purpose** (Nf3 with a threat, Bc4 on its best diagonal), **the center opened at the right moment** (d4, dxe5), **the king safe early** (O-O). Black spent three moves on pawns (d6, h6, a6) and paid: **a pawn down, no castling, king stuck in the center.**':
+      '**As brancas estavam ganhando antes do lance 10.** Nenhum truque, só as regras: **peças fora com propósito** (Nf3 com ameaça, Bc4 na sua melhor diagonal), **o centro aberto no momento certo** (d4, dxe5), **o rei seguro cedo** (O-O). As pretas gastaram três lances com peões (d6, h6, a6) e pagaram: **um peão a menos, sem roque, rei preso no centro.**',
+    'NO CASTLING': 'SEM ROQUE',
+    '1.d4': '1.d4',
+    '**Good.** Center control, and **the c1 bishop gets a line.**':
+      '**Bom.** Controle do centro, e **o bispo de c1 ganha uma linha.**',
+    'Now the colors flip': 'Agora as cores se invertem',
+    'This time **Black plays by the rules.** White wastes moves on pawns and the queen. **Watch who pays for it.**':
+      'Desta vez **as pretas jogam conforme as regras.** As brancas desperdiçam lances com peões e com a dama. **Veja quem paga por isso.**',
+    "Let's go": 'Vamos lá',
+    '1...d5': '1...d5',
+    '**Good.** Black meets the center head-on. **Balanced.**':
+      '**Bom.** As pretas enfrentam o centro de frente. **Equilibrado.**',
+    '2.f3': '2.f3',
+    "**Mistake.** No piece out, no fight for the center, **and it takes f3, the knight's best square.** It also loosens the squares around White's king.":
+      '**Erro.** Nenhuma peça fora, nenhuma luta pelo centro, **e ocupa f3, a melhor casa do cavalo.** Também enfraquece as casas em volta do rei branco.',
+    '2...Nf6': '2...Nf6',
+    '**Good.** A knight toward the center on move 2. **Black is already playing the better chess.**':
+      '**Bom.** Um cavalo em direção ao centro no lance 2. **As pretas já estão jogando o xadrez melhor.**',
+    '3.Bg5': '3.Bg5',
+    '**Okay.** The bishop develops. Not bad.':
+      '**Razoável.** O bispo se desenvolve. Nada mau.',
+    '3...e6': '3...e6',
+    '**Good.** A solid center **and a way out for the f8 bishop.** The knight is pinned now, and Be7 can break that any time.':
+      '**Bom.** Um centro sólido **e uma saída para o bispo de f8.** O cavalo agora está cravado, e Be7 pode desfazer isso a qualquer momento.',
+    '4.Bh4': '4.Bh4',
+    "**Passive.** The pin stays. **Same bishop, second move**, while the g1 knight and the king haven't moved.":
+      '**Passivo.** A cravada continua. **O mesmo bispo, segundo lance**, enquanto o cavalo de g1 e o rei não saíram do lugar.',
+    '4...c5': '4...c5',
+    "**Good, and sharp.** Black hits White's center **instead of developing quietly.**":
+      '**Bom, e agudo.** As pretas atacam o centro branco **em vez de desenvolver tranquilamente.**',
+    '5.c3': '5.c3',
+    '**OK.** It connects the pawns: c3 supports d4.':
+      '**OK.** Liga os peões: c3 apoia d4.',
+    '5...Nc6': '5...Nc6',
+    '**Good.** Second knight out, **more pressure on d4.** Black has two pieces out, White has one.':
+      '**Bom.** Segundo cavalo fora, **mais pressão em d4.** As pretas têm duas peças fora, as brancas têm uma.',
+    '6.Qa4': '6.Qa4',
+    '**Mistake, a classic one.** The queen comes out with one minor piece developed and the king in the center. **Every hit on the queen is a free tempo for Black.**':
+      '**Erro, um clássico.** A dama sai com uma única peça menor desenvolvida e o rei no centro. **Cada ataque à dama é um tempo de graça para as pretas.**',
+    '6...cxd4': '6...cxd4',
+    '**Good.** Black settles the center on its own terms **and opens the c-file** for a rook later.':
+      '**Bom.** As pretas resolvem o centro nos seus termos **e abrem a coluna c** para uma torre depois.',
+    '7.cxd4': '7.cxd4',
+    '**Forced.** The natural recapture. **d4 is loose now**, and White still has one piece out.':
+      '**Forçado.** A recaptura natural. **Agora d4 está solto**, e as brancas continuam com uma peça fora.',
+    '7...Qb6': '7...Qb6',
+    '**Excellent.** Develop with a threat, in its purest form: **the queen hits b2 and d4 at once.**':
+      '**Excelente.** Desenvolver com ameaça, na forma mais pura: **a dama ataca b2 e d4 ao mesmo tempo.**',
+    'DOUBLE ATTACK': 'ATAQUE DUPLO',
+    '8.Qc2': '8.Qc2',
+    "**Mistake.** The queen's second move. It covers b2. **d4 is still loose**, and the g1 knight, the f1 bishop and the king haven't moved.":
+      '**Erro.** O segundo lance da dama. Ela cobre b2. **d4 continua solto**, e o cavalo de g1, o bispo de f1 e o rei não saíram do lugar.',
+    "**Your move.** White's queen just walked away from d4. **Take what's loose.** Stuck? Tap **Hint**.":
+      '**Sua vez.** A dama branca acabou de se afastar de d4. **Capture o que está solto.** Travou? Toque em **Dica**.',
+    '**d4 is loose.** Take it with a piece that also hits the queen.':
+      '**d4 está solto.** Capture com uma peça que também ataque a dama.',
+    'Not that. **d4 is loose.** Take it.':
+      'Não é isso. **d4 está solto.** Capture.',
+    "Qxd4 wins the pawn too. **Nxd4 is stronger: the knight also hits White's queen.**":
+      'Qxd4 também ganha o peão. **Nxd4 é mais forte: o cavalo também ataca a dama branca.**',
+    '**Nxd4. Black cashes in.** A pawn up, **the knight hits the queen**, and nothing White has attacks d4.':
+      '**Nxd4. As pretas colhem o resultado.** Um peão a mais, **o cavalo ataca a dama**, e nada das brancas ataca d4.',
+    '9.Qc1': '9.Qc1',
+    "**Mistake.** The queen's third move, **almost back where it started.** Still no castling, one minor piece out, a pawn down.":
+      '**Erro.** O terceiro lance da dama, **quase de volta ao ponto de partida.** Ainda sem roque, uma peça menor fora, um peão a menos.',
+    '9...Bc5': '9...Bc5',
+    '**Good.** The last bishop comes out **and backs up the knight on d4.** More pressure while White is still untangling.':
+      '**Bom.** O último bispo sai **e apoia o cavalo em d4.** Mais pressão enquanto as brancas ainda tentam se desenrolar.',
+    '10.Nc3': '10.Nc3',
+    'A second piece out, **on move 10.** No castling, a pawn down, and the knight on d4 still untouched.':
+      'Uma segunda peça fora, **no lance 10.** Sem roque, um peão a menos, e o cavalo em d4 continua intocado.',
+    '10...Bd7': '10...Bd7',
+    '**Good.** Development done. **Black can castle on either side** whenever it wants. Not one wasted move.':
+      '**Bom.** Desenvolvimento concluído. **As pretas podem rocar para qualquer lado** quando quiserem. Nenhum lance desperdiçado.',
+    '**Same story, colors flipped.** Black played every move with a purpose: **hit the center** (c5), **develop with threats** (Qb6 on two pawns), **never move a piece twice for nothing.** White wasted a move on f3 and three on the queen (Qa4, Qc2, Qc1). **Result: a pawn down, king still in the center, and a black knight on d4 that nothing attacks.**':
+      '**A mesma história, cores invertidas.** As pretas jogaram cada lance com propósito: **atacar o centro** (c5), **desenvolver com ameaças** (Qb6 em dois peões), **nunca mover uma peça duas vezes à toa.** As brancas desperdiçaram um lance com f3 e três com a dama (Qa4, Qc2, Qc1). **Resultado: um peão a menos, rei ainda no centro e um cavalo preto em d4 que nada ataca.**',
+    Finish: 'Concluir',
+    '3 QUEEN MOVES': '3 LANCES DE DAMA',
+  },
+  'l3-d19-intermezzo': {
+    Intermezzo: 'Lance intermediário',
+    'Lesson complete.': 'Lição concluída.',
+    "Before the obvious move, a recapture, a trade, a hanging piece, **ask if there's a forcing move first.** They have to answer it. **By the time they do, there's more on the board for you.**":
+      'Antes do lance óbvio, seja uma recaptura, uma troca ou uma peça pendurada, **pergunte se existe um lance forçante antes.** Eles precisam responder a ele. **Quando responderem, haverá mais no tabuleiro para você.**',
+    'The in-between move': 'O lance intermediário',
+    "There's always a move that looks obvious: a recapture, a trade, a hanging piece. **Before you play it, ask if there's a stronger move right now**, one your opponent has to answer first. That's the **intermezzo**, the in-between move. Check is the most common one. **Any big enough threat works.** Play that first. Collect the rest after.":
+      'Sempre existe um lance que parece óbvio: uma recaptura, uma troca, uma peça pendurada. **Antes de jogá-lo, pergunte se existe um lance mais forte agora**, um que o adversário precise responder primeiro. Esse é o **lance intermediário**. O xeque é o mais comum. **Qualquer ameaça grande o bastante serve.** Jogue isso primeiro. Colha o resto depois.',
+    "There's always an **obvious move**. A recapture. A trade. A hanging piece.":
+      'Sempre existe um **lance óbvio**. Uma recaptura. Uma troca. Uma peça pendurada.',
+    '**Before you play it, look for a stronger move.** One they have to answer first.':
+      '**Antes de jogá-lo, procure um lance mais forte.** Um que eles precisem responder primeiro.',
+    "That's the **intermezzo**. Usually a check. **Play it first. Collect the rest after.**":
+      'Esse é o **lance intermediário**. Geralmente um xeque. **Jogue-o primeiro. Colha o resto depois.**',
+    'Go!': 'Vamos!',
+    'Worked example': 'Exemplo comentado',
+    'Watch this one first. **The rooks on d8 and f8 face each other.** Rxd8 is right there. **Before you take it, look for a check:** Nxf3+ takes a rook with check. Follow the arrow.':
+      'Veja este primeiro. **As torres em d8 e f8 estão frente a frente.** Rxd8 está ali. **Antes de capturar, procure um xeque:** Nxf3+ captura uma torre com xeque. Siga a seta.',
+    PRIZE: 'PRÊMIO',
+    LATER: 'DEPOIS',
+    'Follow the arrow: **Nxf3+.**': 'Siga a seta: **Nxf3+.**',
+    "Not yet. **The rook trade isn't going anywhere.** Check first: **Nxf3+.**":
+      'Ainda não. **A troca de torres não vai sair daí.** Xeque primeiro: **Nxf3+.**',
+    '**White has to answer the check.** Nothing else matters to them right now.':
+      '**As brancas precisam responder ao xeque.** Nada mais importa para elas agora.',
+    '**Now take the rook on d8.**': '**Agora capture a torre em d8.**',
+    '**Rxd8.** The second rook is still there.':
+      '**Rxd8.** A segunda torre continua ali.',
+    'That wins one rook. **Check first and you get both.** Follow the arrow: **Nxf3+.**':
+      'Isso ganha uma torre. **Xeque primeiro e você leva as duas.** Siga a seta: **Nxf3+.**',
+    CHECK: 'XEQUE',
+    'PRIZE!': 'PRÊMIO!',
+    '**Nxf3+!** A whole rook, **with check.**':
+      '**Nxf3+!** Uma torre inteira, **com xeque.**',
+    '**Rxd8.** Two rooks instead of one. **Rxd8 right away wins one rook. Check first got you both.** Your turn from here.':
+      '**Rxd8.** Duas torres em vez de uma. **Rxd8 direto ganha uma torre. O xeque primeiro rendeu as duas.** Daqui em diante é com você.',
+    'The queen can wait': 'A dama pode esperar',
+    "**Black to move.** White's queen on d7 is hanging. **Tempting. Don't grab it yet.** There's something better first.":
+      '**Pretas jogam.** A dama branca em d7 está pendurada. **Tentador. Não a capture ainda.** Tem algo melhor antes.',
+    '**A check hides here. The queen can wait.**':
+      '**Há um xeque escondido aqui. A dama pode esperar.**',
+    '**Look for a check first.** It wins material on its own.':
+      '**Procure um xeque primeiro.** Ele ganha material por conta própria.',
+    '**White has to answer the check.** No time to save the queen.':
+      '**As brancas precisam responder ao xeque.** Não há tempo para salvar a dama.',
+    '**Now the queen.**': '**Agora a dama.**',
+    '**Take the queen now.**': '**Capture a dama agora.**',
+    'That wins the queen. **Check first: White never gets a move to save her**, and you take a rook on the way.':
+      'Isso ganha a dama. **Xeque primeiro: as brancas nunca têm um lance para salvá-la**, e você leva uma torre no caminho.',
+    '**Nxf3+!** A free rook, **with check.**':
+      '**Nxf3+!** Uma torre de graça, **com xeque.**',
+    '**Nxd7.** A rook and a queen. **Grab the queen first and you only get the queen.**':
+      '**Nxd7.** Uma torre e uma dama. **Pegue a dama primeiro e você leva só a dama.**',
+    'Bigger than a capture': 'Maior que uma captura',
+    "**Black to move.** dxe5 takes White's queen right now. **Make sure it's the best move.** Is there something that wins more?":
+      '**Pretas jogam.** dxe5 captura a dama branca agora mesmo. **Garanta que é o melhor lance.** Existe algo que ganhe mais?',
+    '**Not a capture. A mate threat.** Look at g2.':
+      '**Não é uma captura. É uma ameaça de mate.** Olhe para g2.',
+    'MATE?': 'MATE?',
+    'Not that. **Find a move that threatens mate.**':
+      'Não é isso. **Encontre um lance que ameace mate.**',
+    "**Qxf4.** White's best try: grab the knight before **Qxg2#** lands.":
+      '**Qxf4.** A melhor tentativa das brancas: pegar o cavalo antes que **Qxg2#** aconteça.',
+    "**White's queen just walked into your queen's path.**":
+      '**A dama branca acabou de entrar no caminho da sua dama.**',
+    '**Take the queen.**': '**Capture a dama.**',
+    'Careful. **dxe5 opens the d-file onto your own queen**, and Rxd7 takes her right back. **Find a mate threat first.**':
+      'Cuidado. **dxe5 abre a coluna d em cima da sua própria dama**, e Rxd7 a captura de volta. **Encontre uma ameaça de mate primeiro.**',
+    '**Qg4!** Threatens **Qxg2#.**': '**Qg4!** Ameaça **Qxg2#.**',
+    '**Qxf4.** A queen for a knight. **dxe5 looked like it won a queen. It only traded one.**':
+      '**Qxf4.** Uma dama por um cavalo. **dxe5 parecia ganhar uma dama. Só trocava uma.**',
+    'Remove the defender': 'Elimine o defensor',
+    "**White to move.** Your rook on c3 and Black's rook on c4 attack each other. **Something quietly defends Black's rook.** Deal with that first.":
+      '**Brancas jogam.** Sua torre em c3 e a torre preta em c4 atacam uma à outra. **Algo defende a torre preta em silêncio.** Cuide disso primeiro.',
+    '**This knight is the only thing defending c4.**':
+      '**Este cavalo é a única coisa que defende c4.**',
+    DEFENDER: 'DEFENSOR',
+    '**Attack the defender, not the rook.**':
+      '**Ataque o defensor, não a torre.**',
+    "Rxc3. **Black takes your rook.** Don't recapture on autopilot.":
+      'Rxc3. **As pretas capturam sua torre.** Não recapture no piloto automático.',
+    '**Your rook on d6 hangs to the c7 pawn.** Get it out, with check.':
+      '**Sua torre em d6 está pendurada para o peão de c7.** Tire-a dali, com xeque.',
+    HANGING: 'PENDENTES',
+    '**Save the d6 rook first, with check.**':
+      '**Salve a torre de d6 primeiro, com xeque.**',
+    'Kg7, forced.': 'Kg7, forçado.',
+    '**Now take the rook back.**': '**Agora recapture a torre.**',
+    '**Recapture on c3.**': '**Recapture em c3.**',
+    "That's an even trade. **Nxc4 takes back and nothing's gained.** Hit the defender, not the rook.":
+      'Isso é uma troca igual. **Nxc4 recaptura e nada é ganho.** Ataque o defensor, não a torre.',
+    '**Then cxd6 takes your other rook.** Another in-between move first: **save the d6 rook with check.**':
+      '**Aí cxd6 captura sua outra torre.** Outro lance intermediário antes: **salve a torre de d6 com xeque.**',
+    '**Rxd6!** The defender goes first.': '**Rxd6!** O defensor sai primeiro.',
+    '**Rd8+!** A second intermezzo. **The rook escapes with check.**':
+      '**Rd8+!** Um segundo lance intermediário. **A torre escapa com xeque.**',
+    '**bxc3.** A knight up. **Two in-between moves in one combination.** Trading on c4 right away wins nothing.':
+      '**bxc3.** Um cavalo a mais. **Dois lances intermediários em uma combinação.** Trocar em c4 direto não ganha nada.',
+    'Check your own pieces': 'Confira suas próprias peças',
+    "**White to move.** Black's knight on a5 hangs to your bishop. **Before you take it, check what happens to your own queen.**":
+      '**Brancas jogam.** O cavalo preto em a5 está pendurado para o seu bispo. **Antes de capturá-lo, confira o que acontece com a sua própria dama.**',
+    '**Your bishop on c3 is shielding your queen.** Move it and Bxa1 follows.':
+      '**Seu bispo em c3 está protegendo a sua dama.** Mova-o e vem Bxa1.',
+    'IN DANGER': 'EM PERIGO',
+    '**Get your queen off that diagonal, with check.**':
+      '**Tire sua dama dessa diagonal, com xeque.**',
+    'Qf7. **Black blocks and offers a trade.**':
+      'Qf7. **As pretas bloqueiam e oferecem uma troca.**',
+    '**Trade queens.**': '**Troque as damas.**',
+    '**Take the queen on f7.**': '**Capture a dama em f7.**',
+    'Kxf7.': 'Kxf7.',
+    '**Now the knight is free.**': '**Agora o cavalo está de graça.**',
+    '**Take the knight now.**': '**Capture o cavalo agora.**',
+    'Careful. **Bxa5 opens the long diagonal and Bxa1 takes your queen.** Get the queen out first, with check.':
+      'Cuidado. **Bxa5 abre a grande diagonal e Bxa1 captura sua dama.** Tire a dama primeiro, com xeque.',
+    '**Qf1+!** The queen leaves the diagonal, **with check.**':
+      '**Qf1+!** A dama sai da diagonal, **com xeque.**',
+    "**Bxa5.** Now it's free. **The knight hung all along. Your queen hung the moment you took it.** Check your own pieces before you cash in.":
+      '**Bxa5.** Agora ele está de graça. **O cavalo esteve pendurado o tempo todo. Sua dama ficaria pendurada no momento em que você o capturasse.** Confira suas próprias peças antes de colher.',
+  },
+  'l3-d20-epaulette-mate': {
+    'Epaulette Mate': 'Mate das dragonas',
+    'Lesson complete.': 'Lição concluída.',
+    "Epaulette mate: **the king's own pieces sit on both sides of it on the back rank**, and they block its way out. **Check from the front, cover what's left, it's over.**":
+      'Mate das dragonas: **as próprias peças do rei ficam dos dois lados dele na última fileira**, e bloqueiam a saída. **Xeque pela frente, cubra o que sobra, e acabou.**',
+    'Epaulette mate': 'Mate das dragonas',
+    "You know a king trapped by its own pawns. **Now meet one trapped by its own rooks.** A king on the back rank with a rook on each side is wearing **epaulettes**, and it can't step sideways onto either one.":
+      'Você já conhece um rei preso pelos próprios peões. **Agora conheça um preso pelas próprias torres.** Um rei na última fileira com uma torre de cada lado está usando **dragonas**, e não pode andar para o lado em cima de nenhuma delas.',
+    Start: 'Começar',
+    'What it looks like': 'Como ele é',
+    "**Look at the king's own rooks first.** f8 and h8 aren't protecting it. **They box it in, like epaulettes on its shoulders.** The rook on e7 covers f7, g7 and h7. So the check from g6 leaves nowhere to go. **That's an Epaulette mate.**":
+      '**Olhe primeiro para as próprias torres do rei.** f8 e h8 não o protegem. **Elas o encurralam, como dragonas nos ombros.** A torre em e7 cobre f7, g7 e h7. Então o xeque de g6 não deixa para onde ir. **Isso é um mate das dragonas.**',
+    KING: 'REI',
+    EPAULETTE: 'DRAGONA',
+    COVERED: 'COBERTA',
+    'Mate in 2': 'Mate em 2',
+    '**White to move. Mate in 2.** The king is already boxed in by its own rooks on f8 and h8. **Find the queen move that forces its hand.**':
+      '**Brancas jogam. Mate em 2.** O rei já está encurralado pelas próprias torres em f8 e h8. **Encontre o lance de dama que o obriga a ceder.**',
+    'Now you find it': 'Agora encontre você',
+    'Five real Epaulette mates, all mate in 2. **Each one ends only when the mate lands.** Hints are there if you need them.':
+      'Cinco mates das dragonas reais, todos mate em 2. **Cada um só termina quando o mate acontece.** As dicas estão aí se você precisar.',
+    "Let's go": 'Vamos lá',
+    '**No sideways escape.** Look for a capture with check on the g-file.':
+      '**Nenhuma fuga para o lado.** Procure uma captura com xeque na coluna g.',
+    'OWN ROOK': 'TORRE DELE',
+    'Not forcing enough. **Look for a queen capture with check on the g-file.**':
+      'Não é forçante o bastante. **Procure uma captura de dama com xeque na coluna g.**',
+    'hxg6, the only legal move.': 'hxg6, o único lance legal.',
+    '**Something else is lined up on the g-file.**':
+      '**Tem mais alguma coisa alinhada na coluna g.**',
+    '**One more capture on g6 finishes it.**':
+      '**Mais uma captura em g6 termina tudo.**',
+    '**Qxg6+!** A queen sacrifice. **Black has exactly one legal reply.**':
+      '**Qxg6+!** Um sacrifício de dama. **As pretas têm exatamente uma resposta legal.**',
+    "**Rxg6#.** Check up the g-file, and the king's own rooks seal both sides. **Classic Epaulette mate.**":
+      '**Rxg6#.** Xeque pela coluna g, e as próprias torres do rei fecham os dois lados. **Mate das dragonas clássico.**',
+    '**White to move. Mate in 2.** The king on c8 has its own rooks on b8 and d8. **Find the queen move that forces the only recapture.**':
+      '**Brancas jogam. Mate em 2.** O rei em c8 tem as próprias torres em b8 e d8. **Encontre o lance de dama que força a única recaptura.**',
+    '**Same shape, other side of the board.** A queen capture with check on the c-file.':
+      '**A mesma forma, do outro lado do tabuleiro.** Uma captura de dama com xeque na coluna c.',
+    "Not quite. **A queen capture with check on the king's file.**":
+      'Quase. **Uma captura de dama com xeque na coluna do rei.**',
+    'Bxc6, the only legal move.': 'Bxc6, o único lance legal.',
+    '**The rook on c1 reaches the same square.**':
+      '**A torre em c1 alcança a mesma casa.**',
+    '**Recapture on c6 with the rook.**': '**Recapture em c6 com a torre.**',
+    '**Qxc6+!** Only the bishop can take back.':
+      '**Qxc6+!** Só o bispo pode recapturar.',
+    '**Rxc6#.** Up the c-file, and the rooks on b8 and d8 seal both sides. **Same pattern, mirrored.**':
+      '**Rxc6#.** Pela coluna c, e as torres em b8 e d8 fecham os dois lados. **O mesmo padrão, espelhado.**',
+    '**White to move. Mate in 2.** This time the king is boxed in by **its own queen on f8 and rook on h8.** Find the bishop check, then finish it however Black answers.':
+      '**Brancas jogam. Mate em 2.** Desta vez o rei está encurralado pela **própria dama em f8 e pela torre em h8.** Encontre o xeque de bispo e depois finalize, seja qual for a resposta das pretas.',
+    '**Check with the bishop.** It takes a pawn on the way.':
+      '**Dê xeque com o bispo.** Ele captura um peão no caminho.',
+    'OWN QUEEN': 'DAMA DELE',
+    '**Look for a bishop check.** It takes a pawn on the way.':
+      '**Procure um xeque de bispo.** Ele captura um peão no caminho.',
+    '**Black has two answers. Both lose.**':
+      '**As pretas têm duas respostas. As duas perdem.**',
+    '**Mate in one.** Blocked with the rook? Take it. Lost the bishop? **The queen on a6 finishes.**':
+      '**Mate em um.** Bloquearam com a torre? Capture-a. Perdeu o bispo? **A dama em a6 finaliza.**',
+    '**Mate in one.** Look at your bishop and the queen on a6.':
+      '**Mate em um.** Olhe para o seu bispo e para a dama em a6.',
+    "**Bxd5+!** Check, and the king can't move.":
+      '**Bxd5+!** Xeque, e o rei não pode se mexer.',
+    "**Mate.** The king's own queen and rook boxed it in. **Any two of its own pieces make the epaulettes.**":
+      '**Mate.** A própria dama e a torre do rei o encurralaram. **Quaisquer duas peças dele servem de dragonas.**',
+    "**Black to move. Mate in 2.** You're on the other side now. **White's king on g1 has its own rooks on f1 and h1.**":
+      '**Pretas jogam. Mate em 2.** Agora você está do outro lado. **O rei branco em g1 tem as próprias torres em f1 e h1.**',
+    '**A rook capture with check on the g-file.**':
+      '**Uma captura de torre com xeque na coluna g.**',
+    'Look for a **rook capture with check on the g-file.**':
+      'Procure uma **captura de torre com xeque na coluna g.**',
+    "hxg3. **f2 can't take: your bishop on c5 pins it.**":
+      'hxg3. **f2 não pode capturar: seu bispo em c5 o crava.**',
+    '**Your queen reaches the same square.**':
+      '**Sua dama alcança a mesma casa.**',
+    '**Recapture on g3 with the queen.**': '**Recapture em g3 com a dama.**',
+    '**Rxg3+!** Only the h-pawn can take back.':
+      '**Rxg3+!** Só o peão de h pode recapturar.',
+    "**Qxg3#.** Up the g-file, and the king's own rooks on f1 and h1 seal both exits. **Same shape, other side of the board.**":
+      '**Qxg3#.** Pela coluna g, e as próprias torres do rei em f1 e h1 fecham as duas saídas. **A mesma forma, do outro lado do tabuleiro.**',
+    "**Black to move. Mate in 2.** White's king on e1 has a rook on f1 and a knight on d1. **Find the check that puts a second rook next to the king.**":
+      '**Pretas jogam. Mate em 2.** O rei branco em e1 tem uma torre em f1 e um cavalo em d1. **Encontre o xeque que coloca uma segunda torre ao lado do rei.**',
+    '**A rook capture with check, right next to the king.**':
+      '**Uma captura de torre com xeque, bem ao lado do rei.**',
+    'Look for a **rook capture with check next to the king.**':
+      'Procure uma **captura de torre com xeque ao lado do rei.**',
+    'Rxd1, the only legal move. **Now the king has a rook on each side.**':
+      'Rxd1, o único lance legal. **Agora o rei tem uma torre de cada lado.**',
+    '**Your queen has been watching e3 from the start.**':
+      '**Sua dama está de olho em e3 desde o começo.**',
+    '**Look down the e-file at e3.**': '**Olhe pela coluna e até e3.**',
+    '**Rxd1+!** White has to take back with the rook.':
+      '**Rxd1+!** As brancas precisam recapturar com a torre.',
+    "**Qxe3#.** Up the e-file, rooks on d1 and f1, and **f2 can't take: your bishop on h4 pins it.** The hardest one, same idea underneath.":
+      '**Qxe3#.** Pela coluna e, torres em d1 e f1, e **f2 não pode capturar: seu bispo em h4 o crava.** O mais difícil, com a mesma ideia por baixo.',
+  },
+  'l3-d21-wrong-bishop': {
+    'Wrong Bishop, Right Bishop': 'Bispo errado, bispo certo',
+    'Lesson complete.': 'Lição concluída.',
+    "Same king, bishop and pawn, opposite result. **Does the bishop's color match the queening square?** Wrong bishop: the defender builds a fortress in the corner. **Right bishop: there's no fortress at all.**":
+      'Mesmo rei, bispo e peão, resultado oposto. **A cor do bispo combina com a casa de promoção?** Bispo errado: o defensor monta uma fortaleza no canto. **Bispo certo: não existe fortaleza nenhuma.**',
+    'Wrong bishop, right bishop': 'Bispo errado, bispo certo',
+    '**King, bishop and pawn against a lone king** in both positions coming up. Draw or win depends on one thing: **does the bishop control the square the pawn promotes on.**':
+      '**Rei, bispo e peão contra rei sozinho** nas duas posições a seguir. Empate ou vitória depende de uma coisa: **se o bispo controla a casa onde o peão promove.**',
+    Start: 'Começar',
+    'How are you doing?': 'Como você está?',
+    "**You're Black.** Down a bishop and a pawn, no pieces at all. **How are you doing here?**":
+      '**Você joga com as pretas.** Um bispo e um peão a menos, nenhuma peça. **Como você está aqui?**',
+    "You're losing. White's a bishop and a pawn up.":
+      'Você está perdendo. As brancas têm um bispo e um peão a mais.',
+    "It's a draw, whatever White tries.":
+      'É empate, tente o que as brancas tentarem.',
+    "You're winning somehow.": 'Você está ganhando, de algum jeito.',
+    'DARK SQUARE': 'CASA ESCURA',
+    'LIGHT BISHOP': 'BISPO DE CASAS CLARAS',
+    '**Dead draw.** The bishop on g6 runs on light squares. The pawn promotes on **h8, a dark square.** The bishop can never check you there or take it away, so **your king sits in the corner forever.**':
+      '**Empate total.** O bispo em g6 anda nas casas claras. O peão promove em **h8, uma casa escura.** O bispo nunca pode dar xeque em você ali nem tirar essa casa, então **seu rei fica no canto para sempre.**',
+    "**It's a draw.** The pawn promotes on **h8, a dark square**, and White's bishop only covers light ones. It can never drive your king out of that corner. **Wrong-colored bishop, no win.**":
+      '**É empate.** O peão promove em **h8, uma casa escura**, e o bispo branco só cobre casas claras. Ele nunca consegue tirar seu rei daquele canto. **Bispo da cor errada, sem vitória.**',
+    'Hold the draw': 'Segure o empate',
+    '**Now prove it.** Hold the draw for **10 moves** against the engine. **Keep your king in the corner.**':
+      '**Agora prove.** Segure o empate por **10 lances** contra o computador. **Mantenha seu rei no canto.**',
+    'That walks out of the corner. **Once the king leaves, the fortress is gone.** Stay on g8, h8, g7 or h7.':
+      'Isso sai do canto. **Quando o rei sai, a fortaleza acaba.** Fique em g8, h8, g7 ou h7.',
+    '**Still a fortress.** Nothing White does changes it while you stay put.':
+      '**Ainda é fortaleza.** Nada que as brancas façam muda isso enquanto você ficar no lugar.',
+    "**Corner held.** The bishop can't touch h8.":
+      '**Canto garantido.** O bispo não alcança h8.',
+    "**Keep shuffling.** That's all a fortress needs.":
+      '**Continue indo e voltando.** É tudo de que uma fortaleza precisa.',
+    "**Draw held.** A bishop and a pawn up, and White still can't win. **That's the wrong bishop.**":
+      '**Empate garantido.** Um bispo e um peão a mais, e as brancas mesmo assim não ganham. **Isso é o bispo errado.**',
+    'And this one?': 'E esta?',
+    'Part 2: The right bishop': 'Parte 2: o bispo certo',
+    'Same shape, other side. **This time you have the bishop and the pawn.** Win it.':
+      'A mesma forma, do outro lado. **Desta vez o bispo e o peão são seus.** Ganhe.',
+    "Let's go": 'Vamos lá',
+    '**New position, same shape.** King, bishop and pawn against a lone king. **Look at the bishop. How are you doing as White?**':
+      '**Posição nova, mesma forma.** Rei, bispo e peão contra rei sozinho. **Olhe para o bispo. Como você está jogando com as brancas?**',
+    'Losing.': 'Perdendo.',
+    'Drawn, same as the last one.': 'Empatado, igual à anterior.',
+    'Winning, completely.': 'Ganhando, totalmente.',
+    'LIGHT SQUARE': 'CASA CLARA',
+    '**Winning.** The pawn promotes on **a8, a light square**, and the bishop on d3 is light-squared too. **It controls the corner**, so Black has no fortress to hide in.':
+      '**Ganhando.** O peão promove em **a8, uma casa clara**, e o bispo em d3 também é de casas claras. **Ele controla o canto**, então as pretas não têm fortaleza onde se esconder.',
+    "**This one's a win.** The pawn promotes on **a8, a light square**, same color as your bishop. **Right bishop: the corner is yours.** That's the only difference from Part 1.":
+      '**Esta é vitória.** O peão promove em **a8, uma casa clara**, da mesma cor do seu bispo. **Bispo certo: o canto é seu.** Essa é a única diferença da Parte 1.',
+    'a4!': 'a4!',
+    "**a4!** First job: put the pawn where the bishop can protect it, **before your king is anywhere near.** Kb6: Black's king heads for the pawn.":
+      '**a4!** Primeira tarefa: coloque o peão onde o bispo pode protegê-lo, **antes de o seu rei chegar perto.** Kb6: o rei preto vai atrás do peão.',
+    "**Bb5.** The bishop guards the pawn, and the pawn guards the bishop. **Black's king can't take either one.** Kc5.":
+      '**Bb5.** O bispo protege o peão, e o peão protege o bispo. **O rei preto não pode capturar nenhum dos dois.** Kc5.',
+    'Bring it home': 'Leve para casa',
+    '**Your turn.** Walk your king over to the queenside, then push the pawn home with king and bishop behind it. **Promote, or mate the king if it blocks the corner.**':
+      '**Sua vez.** Leve seu rei para a ala da dama e depois empurre o peão até o fim, com rei e bispo atrás dele. **Promova, ou dê mate no rei se ele bloquear o canto.**',
+    "Careful. **That lets Black's king back into the game.** Keep the pawn protected and walk your king over.":
+      'Cuidado. **Isso deixa o rei preto voltar para o jogo.** Mantenha o peão protegido e leve seu rei até lá.',
+    '**Every step closer helps.** Keep the king walking.':
+      '**Cada passo mais perto ajuda.** Continue andando com o rei.',
+    '**Still winning cleanly.** Same plan.':
+      '**Ainda ganhando com tranquilidade.** O mesmo plano.',
+    '**King and bishop escort, the pawn walks.** That is the method.':
+      '**Rei e bispo escoltam, o peão anda.** Esse é o método.',
+    "That threw the win away. **Let's reset and try again.**":
+      'Isso jogou a vitória fora. **Vamos recomeçar e tentar de novo.**',
+    '**Done.** Right bishop, no fortress. **The corner was yours the whole time.**':
+      '**Pronto.** Bispo certo, sem fortaleza. **O canto foi seu o tempo todo.**',
+  },
+  'l3-d22-mate-in-three': {
+    'Mate in Three': 'Mate em três',
+    'Lesson complete.': 'Lição concluída.',
+    "Mate in 3 is mate in 2, one layer deeper. **Find the forcing move, check every reply, keep going until it's mate.** The defender's best try only changes the path.":
+      'Mate em 3 é mate em 2 com uma camada a mais. **Encontre o lance forçante, confira cada resposta, continue até dar mate.** A melhor tentativa da defesa só muda o caminho.',
+    'Three moves deep': 'Três lances de profundidade',
+    'Mate in 2 was two moves deep. **Now go one further.**':
+      'O mate em 2 tinha dois lances de profundidade. **Agora vá um além.**',
+    "Find the forcing move. **Check every reply.** Don't stop until it's mate.":
+      'Encontre o lance forçante. **Confira cada resposta.** Não pare até dar mate.',
+    'Go!': 'Vamos!',
+    'Worked example': 'Exemplo comentado',
+    'Watch this one first. **Every move is a check, and Black never gets a choice.** Follow the arrows.':
+      'Veja este primeiro. **Todo lance é xeque, e as pretas nunca têm escolha.** Siga as setas.',
+    KING: 'REI',
+    PRIZE: 'PRÊMIO',
+    NEXT: 'PRÓXIMA',
+    'Follow the arrow: **Qxb8+.**': 'Siga a seta: **Qxb8+.**',
+    'Not forcing. **Follow the arrow: Qxb8+.**':
+      'Não é forçante. **Siga a seta: Qxb8+.**',
+    'Kxb8, the only legal move.': 'Kxb8, o único lance legal.',
+    'Follow the arrow: **Rd8+.**': 'Siga a seta: **Rd8+.**',
+    '**Rd8+.** Check from the back rank.':
+      '**Rd8+.** Xeque pela última fileira.',
+    'Kb7, the only square left.': 'Kb7, a única casa que sobra.',
+    'Follow the arrow: **Rb8#.**': 'Siga a seta: **Rb8#.**',
+    '**Rb8#.** The rook is already on the back rank.':
+      '**Rb8#.** A torre já está na última fileira.',
+    '**Qxb8+!** A queen sacrifice. **Black has one legal reply.**':
+      '**Qxb8+!** Um sacrifício de dama. **As pretas têm uma resposta legal.**',
+    '**Rd8+.** Check again, and again only one square.':
+      '**Rd8+.** Xeque de novo, e de novo só uma casa.',
+    '**Rb8#.** Your bishop on g3 guards the rook, the b5 pawn takes a6 and c6. **Three forcing moves, zero choices for Black.** Your turn from here.':
+      '**Rb8#.** Seu bispo em g3 protege a torre, o peão de b5 cobre a6 e c6. **Três lances forçantes, zero escolhas para as pretas.** Daqui em diante é com você.',
+    'Mate in 3': 'Mate em 3',
+    '**Black to move. Mate in 3.** It starts with a sacrifice.':
+      '**Pretas jogam. Mate em 3.** Começa com um sacrifício.',
+    '**A knight check that forces the bishop to take.**':
+      '**Um xeque de cavalo que obriga o bispo a capturar.**',
+    'Not forcing. **A knight check comes first.**':
+      'Não é forçante. **Um xeque de cavalo vem primeiro.**',
+    'Bxf2, the only legal move.': 'Bxf2, o único lance legal.',
+    '**Check the king with your queen.** Only the bishop can block.':
+      '**Dê xeque no rei com a sua dama.** Só o bispo pode bloquear.',
+    '**Queen check, now.**': '**Xeque de dama, agora.**',
+    'Bg1, the only block.': 'Bg1, o único bloqueio.',
+    '**One more queen move, on the long diagonal.**':
+      '**Mais um lance de dama, na grande diagonal.**',
+    '**Finish it on the long diagonal.**': '**Finalize na grande diagonal.**',
+    '**Nf2+!** A knight sacrifice. **The bishop has to take.**':
+      '**Nf2+!** Um sacrifício de cavalo. **O bispo precisa capturar.**',
+    '**Qf1+.** Check, and the bishop goes back to block.':
+      '**Qf1+.** Xeque, e o bispo volta para bloquear.',
+    "**Qf3#.** The king's own bishop and pawn box it in, and your queen covers g2. **The sacrifice pulled the bishop away and back.**":
+      '**Qf3#.** O próprio bispo e o peão do rei o encurralam, e sua dama cobre g2. **O sacrifício tirou o bispo do lugar e o trouxe de volta.**',
+    '**White to move. Mate in 3.** It starts with a queen offer.':
+      '**Brancas jogam. Mate em 3.** Começa com uma oferta de dama.',
+    '**A queen check next to the king.** It also hits g8.':
+      '**Um xeque de dama ao lado do rei.** Ele também ataca g8.',
+    'Not forcing. **Check with the queen first.**':
+      'Não é forçante. **Dê xeque com a dama primeiro.**',
+    'Rxg6. **Black takes the queen.**': 'Rxg6. **As pretas capturam a dama.**',
+    '**Take back on g6, with check.**': '**Recapture em g6, com xeque.**',
+    '**Recapture on g6 with the pawn.**': '**Recapture em g6 com o peão.**',
+    'Kh8, the only square.': 'Kh8, a única casa.',
+    '**Your knight on e5 is one jump from mate.**':
+      '**Seu cavalo em e5 está a um salto do mate.**',
+    '**The knight jump from e5.**': '**O salto do cavalo de e5.**',
+    '**Qg6+!** A queen offer, with check.':
+      '**Qg6+!** Uma oferta de dama, com xeque.',
+    '**hxg6+.** The pawn takes back with check.':
+      '**hxg6+.** O peão recaptura com xeque.',
+    "**Nf7#.** The king's own rook on g8 and pawn on g7 box it in, and the g6 pawn covers h7. **The queen was a gift that paid off.**":
+      '**Nf7#.** A própria torre do rei em g8 e o peão em g7 o encurralam, e o peão de g6 cobre h7. **A dama foi um presente que valeu a pena.**',
+    '**White to move. Mate in 3.** Two different defenses, **two different finishes.**':
+      '**Brancas jogam. Mate em 3.** Duas defesas diferentes, **dois finais diferentes.**',
+    '**A rook check right next to the king.**':
+      '**Um xeque de torre bem ao lado do rei.**',
+    'Not forcing. **A rook check next to the king.**':
+      'Não é forçante. **Um xeque de torre ao lado do rei.**',
+    '**Black has two answers.** Both lose.':
+      '**As pretas têm duas respostas.** As duas perdem.',
+    '**Rg8+!** A rook sacrifice, with check.':
+      '**Rg8+!** Um sacrifício de torre, com xeque.',
+    '**Your other rook swings to the g-file, with check.**':
+      '**Sua outra torre vira para a coluna g, com xeque.**',
+    '**Check with the rook on d1.**': '**Dê xeque com a torre de d1.**',
+    '**The bishop has the long diagonal.**':
+      '**O bispo tem a grande diagonal.**',
+    '**Bishop check on the long diagonal.**':
+      '**Xeque de bispo na grande diagonal.**',
+    "**Bf6#.** The rook on g1 covers g8 and g7, and h7 is the king's own pawn.":
+      '**Bf6#.** A torre em g1 cobre g8 e g7, e h7 é um peão do próprio rei.',
+    '**Bishop check. Only the rook can block.**':
+      '**Xeque de bispo. Só a torre pode bloquear.**',
+    '**Check with the bishop.**': '**Dê xeque com o bispo.**',
+    'Rg7, the only block.': 'Rg7, o único bloqueio.',
+    '**The back rank is empty now.**': '**Agora a última fileira está vazia.**',
+    '**Your d1 rook to the back rank.**':
+      '**Sua torre de d1 para a última fileira.**',
+    '**Rd8#.** The rook on g7 blocks its own king, h7 is a pawn. **Back rank, no way out.**':
+      '**Rd8#.** A torre em g7 bloqueia o próprio rei, h7 é um peão. **Última fileira, sem saída.**',
+    '**Mate.**': '**Mate.**',
+    "**White to move. Mate in 3.** The hardest one. **It starts with a move that doesn't capture anything.**":
+      '**Brancas jogam. Mate em 3.** O mais difícil. **Começa com um lance que não captura nada.**',
+    '**A quiet knight check.** Watch what it takes away.':
+      '**Um xeque de cavalo silencioso.** Veja o que ele tira do rei.',
+    'Not that. **Your knight on b8 has a check.**':
+      'Não é isso. **Seu cavalo em b8 tem um xeque.**',
+    '**Black has three answers.** All of them lose.':
+      '**As pretas têm três respostas.** Todas perdem.',
+    '**Na6+!** A quiet knight check.':
+      '**Na6+!** Um xeque de cavalo silencioso.',
+    '**Queen check. Only one piece can take it.**':
+      '**Xeque de dama. Só uma peça pode capturá-la.**',
+    '**Queen check on b8.**': '**Xeque de dama em b8.**',
+    'Rxb8, forced.': 'Rxb8, forçado.',
+    '**The knight finishes it.**': '**O cavalo finaliza.**',
+    '**A knight jump from a6.**': '**Um salto do cavalo de a6.**',
+    "**Nc7#.** The king's own rook, pawn and bishop box it in. **The longest line, and it still ends in mate.**":
+      '**Nc7#.** A própria torre, o peão e o bispo do rei o encurralam. **A linha mais longa, e ainda assim termina em mate.**',
+    "**Your queen has a check the bishop can't stop.**":
+      '**Sua dama tem um xeque que o bispo não consegue impedir.**',
+    '**Queen to b8.**': '**Dama para b8.**',
+    '**Qb8#.** The knight on a6 guards the queen. **The bishop blocked the wrong square.**':
+      '**Qb8#.** O cavalo em a6 protege a dama. **O bispo bloqueou a casa errada.**',
+    "**Your queen has a check the knight can't stop.**":
+      '**Sua dama tem um xeque que o cavalo não consegue impedir.**',
+    '**Qb8#.** Same finish. **The knight blocked the wrong square too.**':
+      '**Qb8#.** O mesmo final. **O cavalo também bloqueou a casa errada.**',
+  },
+  'l3-d23-minority-attack': {
+    'Minority Attack': 'Ataque de minoria',
+    'Lesson complete.': 'Lição concluída.',
+    'A minority attack trades fewer pawns for more on purpose. **Not to win material: to leave a pawn no other pawn can ever defend.** Then the plan is simple. Never stop attacking it.':
+      'Um ataque de minoria troca menos peões por mais de propósito. **Não para ganhar material: para deixar um peão que nenhum outro peão consegue defender.** Depois o plano é simples. Nunca pare de atacá-lo.',
+    '2 against 3': '2 contra 3',
+    "Fewer pawns attacking more pawns. That's called a **minority attack**.":
+      'Menos peões atacando mais peões. Isso se chama **ataque de minoria**.',
+    'MINORITY (2)': 'MINORIA (2)',
+    'MAJORITY (3)': 'MAIORIA (3)',
+    "It's one of the most reliable plans in chess. **Watch 2 pawns go after 3.**":
+      'É um dos planos mais confiáveis do xadrez. **Veja 2 peões indo atrás de 3.**',
+    'Go!': 'Vamos!',
+    'Fewer pawns': 'Menos peões',
+    "**White has 2 pawns on the queenside, Black has 3.** Fewer pawns attacking more: that's the **minority attack.** Sounds like a disadvantage. It isn't.":
+      '**As brancas têm 2 peões na ala da dama, as pretas têm 3.** Menos peões atacando mais: isso é o **ataque de minoria.** Parece uma desvantagem. Não é.',
+    'b4!': 'b4!',
+    '**b4!** First step. The pawn heads for b5, **where it hits c6.**':
+      '**b4!** Primeiro passo. O peão vai para b5, **onde ataca c6.**',
+    "**Ng6.** Black regroups. **It doesn't stop what's coming.**":
+      '**Ng6.** As pretas se reagrupam. **Isso não impede o que está vindo.**',
+    'b5!': 'b5!',
+    '**b5!** The strike. c6 is attacked, and **every way Black handles it leaves a weak pawn behind.**':
+      '**b5!** O golpe. c6 está atacado, e **qualquer forma de as pretas lidarem com isso deixa um peão fraco para trás.**',
+    TARGET: 'ALVO',
+    "**Rb8.** Black lines up on the b-file. **It doesn't change the outcome.**":
+      '**Rb8.** As pretas se alinham na coluna b. **Isso não muda o resultado.**',
+    'bxc6 bxc6': 'bxc6 bxc6',
+    "**bxc6, bxc6.** The trade happens. **The b-pawn that guarded c6 is gone**, and d5 can't defend backward. c6 is weak for good.":
+      '**bxc6, bxc6.** A troca acontece. **O peão de b que protegia c6 se foi**, e d5 não pode defender para trás. c6 fica fraco de vez.',
+    WEAK: 'FRACO',
+    'The plan': 'O plano',
+    "**Now there's one plan: attack c6.** A rook on the open c-file. A knight on **c5**, where no black pawn can ever kick it. Pile up until c6 falls, or until defending it breaks something else. **Create the weakness first, then never let go.**":
+      '**Agora há um único plano: atacar c6.** Uma torre na coluna c aberta. Um cavalo em **c5**, de onde nenhum peão preto pode expulsá-lo. Acumule até c6 cair, ou até que defendê-lo quebre outra coisa. **Crie a fraqueza primeiro, depois nunca a solte.**',
+    OUTPOST: 'POSTO AVANÇADO',
+    'Now you play it': 'Agora você joga',
+    'Same structure, new board. **You play every White move.** Follow the arrows.':
+      'Mesma estrutura, tabuleiro novo. **Você joga todos os lances das brancas.** Siga as setas.',
+    "Let's go": 'Vamos lá',
+    '**White to move.** Same plan as the demo. **Start the minority attack.**':
+      '**Brancas jogam.** O mesmo plano da demonstração. **Comece o ataque de minoria.**',
+    'Follow the arrow: **b4.**': 'Siga a seta: **b4.**',
+    'a6. Black tries to keep the structure solid.':
+      'a6. As pretas tentam manter a estrutura sólida.',
+    'Follow the arrow: **a4.**': 'Siga a seta: **a4.**',
+    "Nd7. Black regroups. **It doesn't change what's coming.**":
+      'Nd7. As pretas se reagrupam. **Isso não muda o que está vindo.**',
+    'Follow the arrow: **b5.**': 'Siga a seta: **b5.**',
+    'axb5. Black releases the tension.': 'axb5. As pretas soltam a tensão.',
+    'Follow the arrow: **axb5.**': 'Siga a seta: **axb5.**',
+    'Qc8. The queen regroups. **The queenside problem is still there.**':
+      'Qc8. A dama se reagrupa. **O problema na ala da dama continua lá.**',
+    'Follow the arrow: **bxc6.**': 'Siga a seta: **bxc6.**',
+    '**b4!** Same idea you just watched.':
+      '**b4!** A mesma ideia que você acabou de ver.',
+    "**a4!** Support the push. **The b-pawn doesn't go alone.**":
+      '**a4!** Apoie o avanço. **O peão de b não vai sozinho.**',
+    '**b5!** The minority strike.': '**b5!** O golpe da minoria.',
+    "**axb5.** Material is even. **Watch Black's structure.**":
+      '**axb5.** O material está igual. **Observe a estrutura das pretas.**',
+    '**bxc6!** The trade that creates the weakness.':
+      '**bxc6!** A troca que cria a fraqueza.',
+    '**bxc6.** Black takes back.': '**bxc6.** As pretas recapturam.',
+    'Follow the arrow.': 'Siga a seta.',
+    'We learned this': 'Já aprendemos isso',
+    '**We learned this.** What do you call the pawn on c6?':
+      '**Já aprendemos isso.** Como se chama o peão em c6?',
+    'Isolated pawn': 'Peão isolado',
+    'Backward pawn': 'Peão atrasado',
+    'Doubled pawns': 'Peões dobrados',
+    "Right. **A backward pawn.** The b-pawn is gone and d5 can't come back to defend it.":
+      'Certo. **Um peão atrasado.** O peão de b se foi e d5 não pode voltar para defendê-lo.',
+    "It's a **backward pawn.** It still has a neighbor on d5, but that pawn is ahead of it and **can never come back to defend c6.**":
+      'É um **peão atrasado.** Ele ainda tem um vizinho em d5, mas esse peão está à frente dele e **nunca pode voltar para defender c6.**',
+    'Activate the rook': 'Ative a torre',
+    "**The weakness is on c6 now.** Time to activate a rook. **What's the right move?**":
+      '**Agora a fraqueza está em c6.** Hora de ativar uma torre. **Qual é o lance certo?**',
+    ROOK: 'TORRE',
+    'Rbc1 works too. **Use the f1 rook** and keep the b1 rook on the open b-file.':
+      'Rbc1 também funciona. **Use a torre de f1** e mantenha a torre de b1 na coluna b aberta.',
+    '**Which file has the weak pawn on it?** Put a rook there.':
+      '**Em qual coluna está o peão fraco?** Coloque uma torre ali.',
+    '**Look at the c-file.** Bring a rook to it.':
+      '**Olhe para a coluna c.** Traga uma torre para ela.',
+    '**Rfc1!** The rook lines up on the c-file, **straight at the weak pawn on c6.**':
+      '**Rfc1!** A torre se alinha na coluna c, **direto contra o peão fraco em c6.**',
+    'The result': 'O resultado',
+    '**Look what you did.** Same structure as the demo: **c6 can never be defended by a pawn again.** Now the plan is simple: attack it until it falls.':
+      '**Veja o que você fez.** A mesma estrutura da demonstração: **c6 nunca mais pode ser defendido por um peão.** Agora o plano é simples: atacá-lo até ele cair.',
+    Finish: 'Concluir',
+  },
+  'l3-d24-game-vs-zakinho': {
+    'Game vs Zakinho': 'Partida contra Zakinho',
+    'Game over vs. Zakinho ({rating})':
+      'Fim de partida contra Zakinho ({rating})',
+    'Zakinho ({rating})': 'Zakinho ({rating})',
+    'Rated 1450–1650': 'Rating 1450–1650',
+    'Meet Zakinho': 'Conheça o Zakinho',
+    "**The last game before graduation.** Zakinho is patient, solid and stronger than anyone you've played here. Today's rating: **{rating}**. Full game, no hints.":
+      '**A última partida antes da prova final.** Zakinho é paciente, sólido e mais forte do que qualquer um que você enfrentou aqui. Rating de hoje: **{rating}**. Partida completa, sem dicas.',
+    Ready: 'Vamos jogar',
+    'Final boss': 'Chefão final',
+    "Make your first move **whenever you're ready**.":
+      'Faça seu primeiro lance **quando quiser**.',
+    'Last game of the course, done. **Everything you learned, one board.**':
+      'Última partida do curso, concluída. **Tudo o que você aprendeu, em um tabuleiro.**',
+    'Last game before graduation. Make it count.':
+      'Última partida antes da prova final. Faça valer.',
+    'Ben and Lara warned you about me, right?':
+      'Ben e Lara avisaram você sobre mim, né?',
+    "Slow cooking. I'm in no hurry.": 'Em fogo baixo. Não estou com pressa.',
+    'Every piece has a job. Some of yours look unemployed.':
+      'Cada peça tem um trabalho. Algumas das suas parecem desempregadas.',
+    'Good move. I saw it too.': 'Bom lance. Eu também vi.',
+    'One loose pawn is all I need.': 'Um peão solto é tudo de que eu preciso.',
+    "You're still here. Respect.": 'Você ainda está aqui. Respeito.',
+    "I've tasted that plan before.": 'Já provei esse plano antes.',
+    "Patience. That's the whole recipe.":
+      'Paciência. Essa é a receita inteira.',
+    'Show me what this course taught you.':
+      'Mostre o que este curso ensinou a você.',
+  },
+  'l3-d25-backward-pawn': {
+    'The Backward Pawn': 'O peão atrasado',
+    'Lesson complete.': 'Lição concluída.',
+    "A backward pawn can only be defended by pieces, and pieces get traded or outnumbered. **Attack it, or sit on the square in front of it.** And if it's yours, get rid of it before it's permanent.":
+      'Um peão atrasado só pode ser defendido por peças, e peças são trocadas ou superadas em número. **Ataque-o ou ocupe a casa à frente dele.** E se ele for seu, livre-se dele antes que se torne permanente.',
+    'The weakest pawn': 'O peão mais fraco',
+    'The backward pawn is the weakest pawn in any structure. **It fell behind its neighbors, and no pawn can ever defend it again.** You created one in the last lesson. Your pieces now have two jobs:':
+      'O peão atrasado é o peão mais fraco de qualquer estrutura. **Ele ficou para trás dos vizinhos, e nenhum peão pode defendê-lo de novo.** Você criou um na última lição. Agora suas peças têm duas tarefas:',
+    'The backward pawn **fell behind its neighbors.** No pawn can ever come back to defend it.':
+      'O peão atrasado **ficou para trás dos vizinhos.** Nenhum peão pode voltar para defendê-lo.',
+    'Your pieces get two jobs: **sit on the square in front of it**, or **attack the pawn itself.**':
+      'Suas peças ganham duas tarefas: **ocupar a casa à frente dele** ou **atacar o próprio peão.**',
+    'Got one yourself? **Get rid of it before it sticks.**':
+      'Você tem um? **Livre-se dele antes que ele se fixe.**',
+    'Go!': 'Vamos!',
+    'Remember me?': 'Lembra de mim?',
+    "**This is where the minority attack left off.** The pawn on c6 can never be defended by another pawn again. **That's a backward pawn.** Now put it to work.":
+      '**Foi aqui que o ataque de minoria parou.** O peão em c6 nunca mais pode ser defendido por outro peão. **Isso é um peão atrasado.** Agora faça-o trabalhar para você.',
+    'BACKWARD PAWN': 'PEÃO ATRASADO',
+    'Aim at it': 'Mire nele',
+    '**Point your pieces at the weakness.** Find the move.':
+      '**Aponte suas peças para a fraqueza.** Encontre o lance.',
+    '**Which file has the weak pawn on it?** Put a rook there.':
+      '**Em qual coluna está o peão fraco?** Coloque uma torre ali.',
+    '**Look at the c-file.** Which piece belongs there, aimed at the weak pawn?':
+      '**Olhe para a coluna c.** Qual peça pertence ali, mirando o peão fraco?',
+    '**Rc1.** The rook joins the c-file and c6 is under pressure. **Job one against a backward pawn: attack it directly.** Either rook works.':
+      '**Rc1.** A torre entra na coluna c e c6 fica sob pressão. **Primeira tarefa contra um peão atrasado: atacá-lo diretamente.** Qualquer uma das torres serve.',
+    'Find it': 'Encontre-o',
+    "**Tap Black's backward pawn.** The one no other pawn can ever defend.":
+      '**Toque no peão atrasado das pretas.** Aquele que nenhum outro peão pode defender.',
+    'Not that one. **Which black pawn has no pawn beside it that could come back to defend it?**':
+      'Não é esse. **Qual peão preto não tem nenhum peão ao lado que possa voltar para defendê-lo?**',
+    "It's **d6**.": 'É **d6**.',
+    "**d6.** There's no c-pawn, and the e-pawn already went past it to e5. **Backward pawn.**":
+      '**d6.** Não há peão de c, e o peão de e já passou dele, para e5. **Peão atrasado.**',
+    'Hit it': 'Ataque-o',
+    "**Only pieces can guard d6 now.** Black's bishop on e7 does the job. **Find the move that hits d6.**":
+      '**Agora só peças podem proteger d6.** O bispo preto em e7 faz esse trabalho. **Encontre o lance que ataca d6.**',
+    DEFENDER: 'DEFENSOR',
+    '**Your dark-squared bishop on c1.** Which diagonal runs through d6 and e7?':
+      '**Seu bispo de casas escuras em c1.** Qual diagonal passa por d6 e e7?',
+    '**Think diagonals.** Which piece can line up on d6 and the bishop behind it?':
+      '**Pense em diagonais.** Qual peça pode se alinhar com d6 e o bispo atrás dele?',
+    '**Ba3!** Now d6 is attacked, and **only the bishop on e7 holds it.** Trade that bishop off and the pawn falls.':
+      '**Ba3!** Agora d6 está atacado, e **só o bispo em e7 o segura.** Troque esse bispo e o peão cai.',
+    'Create one': 'Crie um',
+    '**Capture on c5, and leave Black with a backward pawn.**':
+      '**Capture em c5 e deixe as pretas com um peão atrasado.**',
+    BACKWARD: 'ATRASADO',
+    "dxc5? **That lets Black off the hook.** Black doesn't have to take back, and your d4 pawn is gone. **Take with the rook.**":
+      'dxc5? **Isso livra as pretas.** As pretas não precisam recapturar, e seu peão de d4 se foi. **Capture com a torre.**',
+    '**Capture on c5 with the rook.**': '**Capture em c5 com a torre.**',
+    '**Capture on c5.** Which piece should take?':
+      '**Capture em c5.** Qual peça deve capturar?',
+    "**Rxc5!** A pawn up. Black answers Qc7, since Qxc5 dxc5 would cost the queen. **And c6 is backward:** no b-pawn, and the d5 pawn can't come back to defend it.":
+      '**Rxc5!** Um peão a mais. As pretas respondem Qc7, já que Qxc5 dxc5 custaria a dama. **E c6 está atrasado:** não há peão de b, e o peão de d5 não pode voltar para defendê-lo.',
+    "**Now you're Black.** Tap your own pawn that's about to become a problem.":
+      '**Agora você joga com as pretas.** Toque no seu próprio peão que está prestes a virar um problema.',
+    '**Look at your own pawns.** Which one has no pawn beside it that could ever defend it?':
+      '**Olhe para os seus próprios peões.** Qual deles não tem nenhum peão ao lado que possa defendê-lo?',
+    'YOUR BACKWARD PAWN': 'SEU PEÃO ATRASADO',
+    "**d6.** No c-pawn, your knight is on c6, and e5 already went past it. **Unless you act now, it's weak for good.**":
+      '**d6.** Não há peão de c, seu cavalo está em c6, e e5 já passou dele. **Se você não agir agora, ele fica fraco de vez.**',
+    'Fix it': 'Conserte',
+    "**You move first.** A backward pawn you still control doesn't have to stay backward. **Get rid of the weakness.**":
+      '**Você joga primeiro.** Um peão atrasado que você ainda controla não precisa continuar atrasado. **Livre-se da fraqueza.**',
+    '**The pawn on d6 can still move.** Can it just go forward?':
+      '**O peão em d6 ainda pode se mexer.** Ele pode simplesmente avançar?',
+    '**The pawn itself can still move.** Push it.':
+      '**O próprio peão ainda pode se mexer.** Avance-o.',
+    "**d5!** It isn't backward anymore. **It traded its weakness for activity**, while it still had the chance. One more move and White could have clamped down on d6.":
+      '**d5!** Ele não está mais atrasado. **Trocou a fraqueza por atividade**, enquanto ainda tinha a chance. Mais um lance e as brancas poderiam ter travado d6.',
+    Capture: 'Capture',
+    "**Black's knight sits deep in your position on d4.** Take it.":
+      '**O cavalo preto está fincado na sua posição, em d4.** Capture-o.',
+    '**A pawn can take on d4.**': '**Um peão pode capturar em d4.**',
+    '**Something of Black’s sits on d4. What can take it?**':
+      '**Há uma peça das pretas em d4. O que pode capturá-la?**',
+    "h6. A waiting move. **It doesn't change what just happened on the queenside.**":
+      'h6. Um lance de espera. **Isso não muda o que acabou de acontecer na ala da dama.**',
+    '**cxd4.** And the c-file just opened for your rook.':
+      '**cxd4.** E a coluna c acabou de se abrir para a sua torre.',
+    "**Which of Black's pawns is backward now?** Tap it.":
+      '**Qual peão das pretas está atrasado agora?** Toque nele.',
+    '**Check the b-file and the d-file.** Which black pawn has both neighbors ahead of it?':
+      '**Confira a coluna b e a coluna d.** Qual peão preto tem os dois vizinhos à frente dele?',
+    "It's **c7**.": 'É **c7**.',
+    '**c7.** The b-pawn is already on b5 and the d-pawn on d5, both ahead of it. **No pawn can ever defend c7.**':
+      '**c7.** O peão de b já está em b5 e o peão de d em d5, ambos à frente dele. **Nenhum peão pode defender c7.**',
+    'Double up': 'Dobre',
+    '**You already have a rook on the open c-file.** Now double up.':
+      '**Você já tem uma torre na coluna c aberta.** Agora dobre.',
+    "That's the rook already on the file. **Bring the e3 rook over and double up.**":
+      'Essa é a torre que já está na coluna. **Traga a torre de e3 e dobre.**',
+    '**Your e3 rook can reach the c-file too.**':
+      '**Sua torre de e3 também pode chegar à coluna c.**',
+    '**A second rook on the c-file.** Which rook gets there, and where?':
+      '**Uma segunda torre na coluna c.** Qual torre chega lá, e onde?',
+    '**Rec3!** Two rooks on the open file, both aimed at c7. **Job two: pile on until it falls.**':
+      '**Rec3!** Duas torres na coluna aberta, ambas mirando c7. **Segunda tarefa: acumule até ele cair.**',
+  },
+  'l3-d26-interference': {
+    Interference: 'Interferência',
+    'Lesson complete.': 'Lição concluída.',
+    'A defender only works while its line is open. **Drop anything onto that line, even a piece you expect to lose, and the defense is gone.** Sometimes it wins material. Sometimes the game.':
+      'Um defensor só funciona enquanto a linha dele está aberta. **Coloque qualquer coisa nessa linha, mesmo uma peça que você espera perder, e a defesa acaba.** Às vezes isso ganha material. Às vezes, a partida.',
+    'Block the line': 'Bloqueie a linha',
+    'A defender only works while **its line stays open**.':
+      'Um defensor só funciona enquanto **a linha dele continua aberta**.',
+    'A defender only works while **its line stays open**. A file, a rank, a diagonal.':
+      'Um defensor só funciona enquanto **a linha dele continua aberta**. Uma coluna, uma fileira, uma diagonal.',
+    "**Drop any piece onto that line**, even one you'll lose, and the defense is gone.":
+      '**Coloque qualquer peça nessa linha**, mesmo uma que você vai perder, e a defesa acaba.',
+    'Go!': 'Vamos!',
+    'Jakovenko vs Nepomniachtchi, 2011': 'Jakovenko vs Nepomniachtchi, 2011',
+    "**White's queen eyes g8.** It only needs support there to mate. And look at Black's bishop on e7: **only the queen on e5 defends it, along the e-file.**":
+      '**A dama branca está de olho em g8.** Só precisa de apoio ali para dar mate. E veja o bispo preto em e7: **só a dama em e5 o defende, pela coluna e.**',
+    'MATE SQUARE': 'CASA DO MATE',
+    PRIZE: 'PRÊMIO',
+    'Be6!!': 'Be6!!',
+    '**Be6!!** Two jobs at once. **It supports Qg8#**, and it lands on the e-file, **cutting the queen off from the bishop on e7.**':
+      '**Be6!!** Duas tarefas ao mesmo tempo. **Apoia Qg8#**, e cai na coluna e, **cortando a dama do bispo em e7.**',
+    'BLOCKS THE E-FILE': 'BLOQUEIA A COLUNA E',
+    'If the bishop runs': 'Se o bispo fugir',
+    'Move the e7 bishop to any square, **and Qg8# lands anyway.** Black needs something that stops the mate itself.':
+      'Mova o bispo de e7 para qualquer casa, **e Qg8# acontece mesmo assim.** As pretas precisam de algo que pare o próprio mate.',
+    MATE: 'MATE',
+    'Qxe6 Qxe6': 'Qxe6 Qxe6',
+    "**Qxe6, Qxe6.** Taking the bishop doesn't help: White's queen was watching e6 too, and **the bishop on e7 still hangs.** Black's best try, Qg7, loses as well.":
+      '**Qxe6, Qxe6.** Capturar o bispo não ajuda: a dama branca também vigiava e6, e **o bispo em e7 continua pendurado.** A melhor tentativa das pretas, Qg7, também perde.',
+    'Fink vs Alekhine, 1932': 'Fink vs Alekhine, 1932',
+    'Now you find it': 'Agora encontre você',
+    'Real games. **Find the move that blocks the line.** Hints are there if you need them.':
+      'Partidas reais. **Encontre o lance que bloqueia a linha.** As dicas estão aí se você precisar.',
+    "Let's go": 'Vamos lá',
+    "**Black to move.** White's queen on a6 defends something far away. **Cut that line.**":
+      '**Pretas jogam.** A dama branca em a6 defende algo lá longe. **Corte essa linha.**',
+    '**The queen on a6 guards e2 along one diagonal.** Put a piece in the middle of it.':
+      '**A dama em a6 protege e2 por uma diagonal.** Coloque uma peça no meio dela.',
+    '**Look at the a6-e2 diagonal.** What can you drop right in the middle of it?':
+      '**Olhe para a diagonal a6-e2.** O que você pode colocar bem no meio dela?',
+    'Qxb5. White takes the bishop.': 'Qxb5. As brancas capturam o bispo.',
+    '**Take back on b5 with the rook.**': '**Recapture em b5 com a torre.**',
+    '**Recapture on b5.**': '**Recapture em b5.**',
+    'axb5. White takes back too.': 'axb5. As brancas também recapturam.',
+    '**e2 has no defender now.**': '**Agora e2 está sem defensor.**',
+    '**Your queen sees e2.**': '**Sua dama enxerga e2.**',
+    "**Bb5!!** Right onto the a6-e2 diagonal. **The queen can't see e2 anymore.**":
+      '**Bb5!!** Bem na diagonal a6-e2. **A dama não enxerga mais e2.**',
+    '**Rxb5.** One piece for another so far.':
+      '**Rxb5.** Uma peça por outra, até agora.',
+    "**Qxe2#.** And Qa5 instead of Qxb5 gets mated the same way. **White's only way out was giving up the queen**, so White resigned.":
+      '**Qxe2#.** E Qa5 em vez de Qxb5 leva mate do mesmo jeito. **A única saída das brancas era entregar a dama**, então as brancas abandonaram.',
+    'Maroczy vs Vidmar, 1922': 'Maroczy vs Vidmar, 1922',
+    '**White to move.** Three black pieces guard e7. **Find the move that blocks their defense of f7.**':
+      '**Brancas jogam.** Três peças pretas protegem e7. **Encontre o lance que bloqueia a defesa de f7.**',
+    '**Put a rook on e7 anyway.** Whatever takes it blocks the defense of f7.':
+      '**Coloque uma torre em e7 mesmo assim.** Qualquer peça que a capture bloqueia a defesa de f7.',
+    'TRIPLE DEFENDED': 'DEFENDIDA TRÊS VEZES',
+    '**Look at e7.** Three pieces guard it. What happens if one of them has to take there?':
+      '**Olhe para e7.** Três peças a protegem. O que acontece se uma delas tiver que capturar ali?',
+    'Qxe7. **The queen takes, and now she blocks her own defense of f7.**':
+      'Qxe7. **A dama captura, e agora bloqueia a própria defesa de f7.**',
+    '**Queen check on the diagonal to the king.**':
+      '**Xeque de dama na diagonal até o rei.**',
+    '**Check the king with your queen.**':
+      '**Dê xeque no rei com a sua dama.**',
+    'Qf7, the only block.': 'Qf7, o único bloqueio.',
+    '**Take on f7.**': '**Capture em f7.**',
+    '**One more capture finishes it.**': '**Mais uma captura termina tudo.**',
+    '**Re7!!** Right into three defenders.':
+      '**Re7!!** Bem no meio de três defensores.',
+    '**Qd5+.** Check, and the queen has to come back to block.':
+      '**Qd5+.** Xeque, e a dama precisa voltar para bloquear.',
+    "**Qxf7#.** Whatever takes on e7 blocks Black's own defense: **Bxe7 or Nxe7 allow Qf7# at once.** Only Ne5 avoided mate, and Rxd7 still won the queen.":
+      '**Qxf7#.** Qualquer peça que capture em e7 bloqueia a própria defesa das pretas: **Bxe7 ou Nxe7 permitem Qf7# na hora.** Só Ne5 evitava o mate, e Rxd7 ainda ganhava a dama.',
+    'The hardest one': 'A mais difícil',
+    "**White to move.** Black's queen on c5 looks safe: **the rook on c7 guards it down the c-file.** Fix that.":
+      '**Brancas jogam.** A dama preta em c5 parece segura: **a torre em c7 a protege pela coluna c.** Resolva isso.',
+    '**A check that lands on the c-file.** Between the rook and the queen.':
+      '**Um xeque que cai na coluna c.** Entre a torre e a dama.',
+    '**The queen is guarded only along the c-file.** What can land on c6, with check?':
+      '**A dama só está protegida pela coluna c.** O que pode cair em c6, com xeque?',
+    "bxc6. **Black's own pawn now blocks the rook's view of c5.**":
+      'bxc6. **O próprio peão das pretas agora tapa a visão da torre até c5.**',
+    'BLOCKS THE C-FILE': 'BLOQUEIA A COLUNA C',
+    '**The queen on c5 has no defender now.**':
+      '**Agora a dama em c5 está sem defensor.**',
+    '**Take the queen.**': '**Capture a dama.**',
+    '**Nc6+!** Check, and the knight sits right on the c-file.':
+      '**Nc6+!** Xeque, e o cavalo fica bem na coluna c.',
+    "**Qxc5.** A knight for a queen. **Black's own recapture blocked its own defense.** A king move instead loses the queen the same way.":
+      '**Qxc5.** Um cavalo por uma dama. **A própria recaptura das pretas bloqueou a defesa delas.** Um lance de rei em vez disso perde a dama do mesmo jeito.',
+    'Two more': 'Mais dois',
+    '**Two more positions.** Same idea: find the square that cuts the line.':
+      '**Mais duas posições.** A mesma ideia: encontre a casa que corta a linha.',
+    "**White to move.** Black's rook on a8 guards the queen on d8 along the back rank. **Cut that line.**":
+      '**Brancas jogam.** A torre preta em a8 protege a dama em d8 pela última fileira. **Corte essa linha.**',
+    '**Drop a piece between a8 and d8.** Your bishop can get there.':
+      '**Coloque uma peça entre a8 e d8.** Seu bispo consegue chegar lá.',
+    '**Look at the back rank.** What guards the queen on d8, and how can you block it?':
+      '**Olhe para a última fileira.** O que protege a dama em d8, e como você pode bloquear isso?',
+    'Rxb8. The rook takes the bishop.': 'Rxb8. A torre captura o bispo.',
+    '**Take back on b8 with the queen.**': '**Recapture em b8 com a dama.**',
+    '**Recapture on b8.**': '**Recapture em b8.**',
+    '**Bb8!** Right between the rook and the queen.':
+      '**Bb8!** Bem entre a torre e a dama.',
+    '**Qxb8.** A bishop for a rook, and **your queen now hits d8.** Black loses more material.':
+      '**Qxb8.** Um bispo por uma torre, e **sua dama agora ataca d8.** As pretas perdem mais material.',
+    'The last one': 'O último',
+    "**Black to move.** White's queen on h5 guards the rook on d1 along one diagonal. **Cut it, with check.**":
+      '**Pretas jogam.** A dama branca em h5 protege a torre em d1 por uma diagonal. **Corte-a, com xeque.**',
+    '**A knight check that lands on the h5-d1 diagonal.**':
+      '**Um xeque de cavalo que cai na diagonal h5-d1.**',
+    '**Look at the h5-d1 diagonal.** What can you drop on it, with check?':
+      '**Olhe para a diagonal h5-d1.** O que você pode colocar nela, com xeque?',
+    'Qxf3. White takes with the queen. **gxf3 runs into Qxd1+.**':
+      'Qxf3. As brancas capturam com a dama. **gxf3 esbarra em Qxd1+.**',
+    '**Your rook sees f3.**': '**Sua torre enxerga f3.**',
+    '**Nf3+!** Check, and the knight sits right on the diagonal.':
+      '**Nf3+!** Xeque, e o cavalo fica bem na diagonal.',
+    '**Rxf3.** A knight for a queen. And if White had taken with the pawn, **Qxd1+ and the d-pawn queens.**':
+      '**Rxf3.** Um cavalo por uma dama. E se as brancas tivessem capturado com o peão, **Qxd1+ e o peão de d promove.**',
+  },
+  'l3-d27-greco-mate': {
+    "Greco's Mate": 'Mate de Greco',
+    'Lesson complete.': 'Lição concluída.',
+    "Greco's mate: **a king behind its own pawns is only as safe as the squares they leave open.** Own the diagonal, open the file, and the king's own pawns do the rest.":
+      'Mate de Greco: **um rei atrás dos próprios peões só está tão seguro quanto as casas que eles deixam abertas.** Domine a diagonal, abra a coluna, e os próprios peões do rei fazem o resto.',
+    'The pawn shelter trap': 'A armadilha do abrigo de peões',
+    'Castled kings feel safe behind their pawns. **Until the pawns become the trap.**':
+      'Reis rocados se sentem seguros atrás dos peões. **Até os peões virarem a armadilha.**',
+    'The bishop already owns the diagonal to g8. **The rook swings to the open h-file: Rh3+.**':
+      'O bispo já domina a diagonal até g8. **A torre vira para a coluna h aberta: Rh3+.**',
+    "**Qh4** is the only block. **Rxh4#.** The king's own g7 pawn leaves it nowhere to go.":
+      '**Qh4** é o único bloqueio. **Rxh4#.** O próprio peão de g7 do rei não lhe deixa para onde ir.',
+    Start: 'Começar',
+    MATE: 'MATE',
+    'The pattern': 'O padrão',
+    "**The bishop covers g8. The h-file is open.** One move ends it: **Rxh5#.** g8 is covered, g7 is the king's own pawn, and the rook covers h7.":
+      '**O bispo cobre g8. A coluna h está aberta.** Um lance termina tudo: **Rxh5#.** g8 está coberta, g7 é um peão do próprio rei, e a torre cobre h7.',
+    COVERED: 'COBERTA',
+    'OWN PAWN': 'PEÃO DELE',
+    'Mate in 2': 'Mate em 2',
+    'Now you find it': 'Agora encontre você',
+    '**Each one ends only when the mate lands.** Hints are there if you need them.':
+      '**Cada um só termina quando o mate acontece.** As dicas estão aí se você precisar.',
+    "Let's go": 'Vamos lá',
+    "**White to move. Mate in 2.** The king's own pawns are the trap. **Drag the king out first.**":
+      '**Brancas jogam. Mate em 2.** Os próprios peões do rei são a armadilha. **Arraste o rei para fora primeiro.**',
+    '**A queen check right next to the king.** The king has to take.':
+      '**Um xeque de dama bem ao lado do rei.** O rei precisa capturar.',
+    'Not forcing. **Find a queen check next to the king.**':
+      'Não é forçante. **Encontre um xeque de dama ao lado do rei.**',
+    'Kxh7, the only legal move.': 'Kxh7, o único lance legal.',
+    '**Move the bishop off h5 and the rook on h1 gives check.** Where does the bishop go?':
+      '**Tire o bispo de h5 e a torre em h1 dá xeque.** Para onde vai o bispo?',
+    '**Move the bishop. Open the h-file for the rook.**':
+      '**Mova o bispo. Abra a coluna h para a torre.**',
+    '**Qh7+!** A queen sacrifice. **The king has to take.**':
+      '**Qh7+!** Um sacrifício de dama. **O rei precisa capturar.**',
+    '**Bxf7#.** The bishop steps off the h-file, **the rook on h1 gives check**, and the bishop on f7 covers g6 and g8.':
+      '**Bxf7#.** O bispo sai da coluna h, **a torre em h1 dá xeque**, e o bispo em f7 cobre g6 e g8.',
+    'Mate in 3': 'Mate em 3',
+    '**Black to move.** Your queen does more given away than kept. **Take on g3.**':
+      '**Pretas jogam.** Sua dama faz mais entregue do que guardada. **Capture em g3.**',
+    "**Take the rook on g3.** It's defended. Take it anyway.":
+      '**Capture a torre em g3.** Ela está defendida. Capture mesmo assim.',
+    '**Look at what your queen can take on the g-file.**':
+      '**Veja o que sua dama pode capturar na coluna g.**',
+    'fxg3. White takes the queen.': 'fxg3. As brancas capturam a dama.',
+    '**Your bishop on h6 has a check.**': '**Seu bispo em h6 tem um xeque.**',
+    '**Check the king with your bishop.**':
+      '**Dê xeque no rei com o seu bispo.**',
+    '**The king has two squares.** Both lose.':
+      '**O rei tem duas casas.** As duas perdem.',
+    '**The rook on d6 swings to the h-file.**':
+      '**A torre em d6 vira para a coluna h.**',
+    '**Bring the d6 rook to the h-file.**':
+      '**Leve a torre de d6 para a coluna h.**',
+    '**Qxg3!** The queen for a rook. **There is more coming.**':
+      '**Qxg3!** A dama por uma torre. **Ainda tem mais por vir.**',
+    '**Be3+!** Check, and the bishop covers g1.':
+      '**Be3+!** Xeque, e o bispo cobre g1.',
+    "**Rh6#.** The rook comes down the h-file, your bishop covers the escape square, **and White's own g-pawns block the rest.**":
+      '**Rh6#.** A torre desce pela coluna h, seu bispo cobre a casa de fuga, **e os próprios peões de g das brancas bloqueiam o resto.**',
+    'The quiet move': 'O lance silencioso',
+    '**Black to move.** Not a one-shot mate. **A knight check, then a quiet move that makes the mate unstoppable.**':
+      '**Pretas jogam.** Não é um mate de um lance só. **Um xeque de cavalo e depois um lance silencioso que torna o mate inevitável.**',
+    '**A knight check first.** White has only one answer.':
+      '**Primeiro um xeque de cavalo.** As brancas têm só uma resposta.',
+    KING: 'REI',
+    '**Look for a knight check first.**':
+      '**Procure primeiro um xeque de cavalo.**',
+    'axb3, the only legal move.': 'axb3, o único lance legal.',
+    '**No check, no capture.** A quiet pawn move that clears the 6th rank for your rook.':
+      '**Sem xeque, sem captura.** Um lance silencioso de peão que libera a 6ª fileira para a sua torre.',
+    "**This one isn't a check.** Clear the 6th rank for your rook.":
+      '**Este não é xeque.** Libere a 6ª fileira para a sua torre.',
+    '**White can play anything.** Ra6 is coming no matter what.':
+      '**As brancas podem jogar qualquer coisa.** Ra6 vem de qualquer jeito.',
+    '**The rook all the way across the 6th rank.**':
+      '**A torre atravessa a 6ª fileira inteira.**',
+    '**Bring the rook to the a-file.**': '**Leve a torre para a coluna a.**',
+    '**Nb3+!** Check, and the a-pawn has to take.':
+      '**Nb3+!** Xeque, e o peão de a precisa capturar.',
+    '**b5!** Quiet. **No check, no capture**, and nothing White does stops Ra6.':
+      '**b5!** Silencioso. **Sem xeque, sem captura**, e nada que as brancas façam impede Ra6.',
+    "**Ra6#.** The same shape on the other side: **White's own pawn on b2 boxes the king in**, and your bishop on f5 covers b1.":
+      '**Ra6#.** A mesma forma do outro lado: **o próprio peão branco em b2 encurrala o rei**, e seu bispo em f5 cobre b1.',
+    'Mate in 4': 'Mate em 4',
+    '**White to move. Mate in 4.** The pieces are almost there. **The queen has to go first.**':
+      '**Brancas jogam. Mate em 4.** As peças estão quase lá. **A dama precisa ir primeiro.**',
+    "**A queen sacrifice with check, on the king's back rank.**":
+      '**Um sacrifício de dama com xeque, na última fileira do rei.**',
+    '**Look for a queen sacrifice with check.**':
+      '**Procure um sacrifício de dama com xeque.**',
+    'Kxg8, the only legal move.': 'Kxg8, o único lance legal.',
+    '**Your bishop checks on the diagonal the queen just opened.**':
+      '**Seu bispo dá xeque na diagonal que a dama acabou de abrir.**',
+    '**Bishop check on the long diagonal.**':
+      '**Xeque de bispo na grande diagonal.**',
+    '**Swing the rook to the open h-file.**':
+      '**Vire a torre para a coluna h aberta.**',
+    '**Rook to the h-file, with check.**':
+      '**Torre para a coluna h, com xeque.**',
+    'Qh4, the only block.': 'Qh4, o único bloqueio.',
+    '**Take the blocker.**': '**Capture a peça que bloqueia.**',
+    '**One more capture on h4.**': '**Mais uma captura em h4.**',
+    '**Qg8+!!** The whole queen. **The king has to take.**':
+      '**Qg8+!!** A dama inteira. **O rei precisa capturar.**',
+    '**Bd5+!** Now the bishop owns the diagonal to g8.':
+      '**Bd5+!** Agora o bispo domina a diagonal até g8.',
+    '**Rh3+!** Down the h-file.': '**Rh3+!** Pela coluna h.',
+    '**Rxh4#.** The bishop on d5 still covers g8. **The same mate as the intro**, two moves later.':
+      '**Rxh4#.** O bispo em d5 continua cobrindo g8. **O mesmo mate da introdução**, dois lances depois.',
+  },
+  'l3-d28-isolated-queen-pawn': {
+    'Isolated Queen Pawn': 'Peão isolado da dama',
+    'Lesson complete.': 'Lição concluída.',
+    "The isolated pawn does two different jobs. **Fuel for an attack while the board is full, a target once it's empty.** Know which game you're in, and play it that way.":
+      'O peão isolado faz dois trabalhos diferentes. **Combustível para um ataque enquanto o tabuleiro está cheio, um alvo quando ele esvazia.** Saiba em qual partida você está e jogue de acordo.',
+    'Weapon or weakness': 'Arma ou fraqueza',
+    'An isolated pawn has **no pawn beside it.**':
+      'Um peão isolado não tem **nenhum peão ao lado.**',
+    'An isolated pawn has **no pawn beside it.** No pawn can ever come to defend it.':
+      'Um peão isolado não tem **nenhum peão ao lado.** Nenhum peão pode vir defendê-lo.',
+    'Weapon or weakness? **It depends on what else is still on the board.**':
+      'Arma ou fraqueza? **Depende do que mais ainda está no tabuleiro.**',
+    'Go!': 'Vamos!',
+    'Spot it': 'Encontre-o',
+    "**Look at White's pawns.** Nothing on the c-file, nothing on the e-file. **d4 stands alone**, and no pawn can ever come to defend it. **That's an isolated pawn.**":
+      '**Olhe para os peões brancos.** Nada na coluna c, nada na coluna e. **d4 está sozinho**, e nenhum peão pode vir defendê-lo. **Isso é um peão isolado.**',
+    'ISOLATED PAWN': 'PEÃO ISOLADO',
+    'Two faces': 'Duas faces',
+    "**Remember this: it cuts both ways.** Sometimes it's an advantage, sometimes a weakness. **The rest of this lesson is telling the two apart.**":
+      '**Lembre-se disto: ele corta para os dois lados.** Às vezes é uma vantagem, às vezes uma fraqueza. **O resto desta lição é sobre distinguir as duas coisas.**',
+    'The advantage case': 'O caso da vantagem',
+    '**The board is still full of pieces**, and the space behind d4 fuels a real attack. Black plays a6, a quiet move. **Find the winning strike.**':
+      '**O tabuleiro ainda está cheio de peças**, e o espaço atrás de d4 alimenta um ataque de verdade. As pretas jogam a6, um lance tranquilo. **Encontre o golpe vencedor.**',
+    '**One black piece guards h7 alone.** Remove it.':
+      '**Uma única peça preta protege h7.** Elimine-a.',
+    DEFENDER: 'DEFENSOR',
+    "**What's guarding h7?** Remove it.": '**O que protege h7?** Elimine.',
+    'gxf6. Taking back opens the king even more.':
+      'gxf6. Recapturar abre o rei ainda mais.',
+    '**Your queen has a clear diagonal to h7.**':
+      '**Sua dama tem uma diagonal livre até h7.**',
+    '**h7 just lost its guard.**': '**h7 acabou de perder o protetor.**',
+    '**Bxf6!** The knight was the only guard on h7.':
+      '**Bxf6!** O cavalo era o único protetor de h7.',
+    "**Qxh7#.** Lots of pieces and a target: **the isolated pawn gave you the space to set this up.** Black's best try was g6, and it still loses.":
+      '**Qxh7#.** Muitas peças e um alvo: **o peão isolado deu a você o espaço para montar isso.** A melhor tentativa das pretas era g6, e mesmo assim perde.',
+    'Quick check': 'Teste rápido',
+    '**With this many pieces on the board**, what should the side with the isolated pawn do?':
+      '**Com tantas peças no tabuleiro**, o que o lado com o peão isolado deve fazer?',
+    'Keep the pieces on and attack': 'Manter as peças e atacar',
+    'Trade pieces as fast as possible': 'Trocar peças o mais rápido possível',
+    "**Don't trade, attack.** More pieces, more ways to use the space the pawn gives you.":
+      '**Não troque, ataque.** Mais peças, mais formas de usar o espaço que o peão dá a você.',
+    '**Other way around.** With this many pieces on, trading just hands the advantage away. **Keep them and come forward.**':
+      '**É o contrário.** Com tantas peças em jogo, trocar só entrega a vantagem. **Mantenha-as e avance.**',
+    'The weakness case': 'O caso da fraqueza',
+    '**Now the other face.** Most pieces are gone. **No attack left**, and d4 is just a target the opponent can lean on, with no counterplay to worry about.':
+      '**Agora a outra face.** A maioria das peças já saiu. **Não sobrou ataque**, e d4 é só um alvo em que o adversário pode se apoiar, sem contrajogo para se preocupar.',
+    "ALL THAT'S LEFT": 'É TUDO O QUE SOBROU',
+    TARGET: 'ALVO',
+    '**Nd5.** The knight parks right in front of the isolated pawn, **on a square no white pawn can ever attack.** From here Black leans on d4 and waits.':
+      '**Nd5.** O cavalo estaciona bem na frente do peão isolado, **numa casa que nenhum peão branco pode atacar.** Daqui as pretas pressionam d4 e esperam.',
+    BLOCKADE: 'BLOQUEIO',
+    '**So when does the isolated pawn become a real weakness?**':
+      '**Então quando o peão isolado vira uma fraqueza de verdade?**',
+    'In a simple position, most pieces traded':
+      'Numa posição simples, com a maioria das peças trocada',
+    'In a complex position, full of pieces':
+      'Numa posição complexa, cheia de peças',
+    "**Right: simple positions.** No attack to make up for the weakness. **Lots of pieces: keep them and attack. Pieces gone: it's a target.**":
+      '**Certo: posições simples.** Não há ataque para compensar a fraqueza. **Muitas peças: mantenha-as e ataque. Sem peças: é um alvo.**',
+    "**The other way around.** Full of pieces, the isolated pawn's side is the dangerous one. **Simplified, it's just a target.**":
+      '**É o contrário.** Com o tabuleiro cheio, o lado do peão isolado é o perigoso. **Simplificado, ele é só um alvo.**',
+    'Your turn': 'Sua vez',
+    'One more test': 'Mais um teste',
+    "**You've seen this attacking idea once already.** Now find it yourself.":
+      '**Você já viu essa ideia de ataque uma vez.** Agora encontre-a sozinho.',
+    "Let's go": 'Vamos lá',
+    '**White to move.** Find the move that sets up the attack on h7.':
+      '**Brancas jogam.** Encontre o lance que prepara o ataque em h7.',
+    '**Pin the knight on f6.** It is the only guard of h7.':
+      '**Crave o cavalo em f6.** Ele é o único protetor de h7.',
+    '**Not that one.** Which bishop move puts pressure on the f6 knight, the guard of h7?':
+      '**Não é esse.** Qual lance de bispo pressiona o cavalo de f6, o protetor de h7?',
+    'h6. Black asks the bishop what it wants.':
+      'h6. As pretas perguntam ao bispo o que ele quer.',
+    '**Remove the defender of h7.**': '**Elimine o defensor de h7.**',
+    '**Take the piece that guards h7.**': '**Capture a peça que protege h7.**',
+    'Bxf6. Black takes back.': 'Bxf6. As pretas recapturam.',
+    '**h7 has no guard left.**': '**h7 ficou sem protetor.**',
+    '**Bg5!** Same idea as before: pin the knight and aim at h7.':
+      '**Bg5!** A mesma ideia de antes: crave o cavalo e mire em h7.',
+    '**Bxf6!** The guard of h7 is gone.': '**Bxf6!** O protetor de h7 se foi.',
+    '**Qh7#. Well found.** Same pattern as the lesson: **remove the guard of h7, then mate.**':
+      '**Qh7#. Bem encontrado.** O mesmo padrão da lição: **elimine o protetor de h7 e dê mate.**',
+  },
+  'l3-d29-two-bishops-mate': {
+    'Two Bishops Mate': 'Mate com dois bispos',
+    'Lesson complete.': 'Lição concluída.',
+    'Two bishops mate every time, **but only with your king doing real work**, and only in a corner, never just the edge. **Build the fence, bring the king up, finish it there.**':
+      'Dois bispos dão mate sempre, **mas só com o seu rei fazendo um trabalho de verdade**, e só num canto, nunca em qualquer borda. **Monte a cerca, traga o rei, finalize ali.**',
+    'Into the corner': 'Para o canto',
+    'Two bishops vs. a lone king': 'Dois bispos contra um rei sozinho',
+    "Two bishops always mate a lone king. **They can't do it alone.** Watch for three pictures:":
+      'Dois bispos sempre dão mate em um rei sozinho. **Mas não conseguem fazer isso sozinhos.** Preste atenção a três imagens:',
+    '**Your king joins the fight.**': '**Seu rei entra na luta.**',
+    "**The bishops build a fence** the king can't cross.":
+      '**Os bispos montam uma cerca** que o rei não consegue atravessar.',
+    '**Only a corner finishes it.** Not just any edge.':
+      '**Só um canto termina o trabalho.** Não qualquer borda.',
+    'Start!': 'Começar!',
+    'Play each move as it shows up. **Drag it, or tap it below.**':
+      'Jogue cada lance quando ele aparecer. **Arraste ou toque nele abaixo.**',
+    "We're learning this exact mate right now. **Follow along**, and once you've got the pattern, add your own flair.":
+      'Vamos aprender exatamente este mate agora. **Acompanhe**, e quando tiver pegado o padrão, coloque o seu próprio estilo.',
+    'Two bishops': 'Dois bispos',
+    '**Bf2.** A small repositioning move. This bishop is getting ready to join the fence.':
+      '**Bf2.** Um pequeno lance de reposicionamento. Este bispo está se preparando para entrar na cerca.',
+    'Kd7. The lone king has one job: **stay central and free as long as it can.**':
+      'Kd7. O rei sozinho tem uma tarefa: **ficar no centro e livre o máximo que puder.**',
+    '**Bring your king forward.**': '**Traga seu rei para a frente.**',
+    'The king joins the fight': 'O rei entra na luta',
+    'Two bishops alone **can never** force mate. **Your own king has to walk forward** and do real work: cover squares, cut off escapes, stand next to the enemy king at the finish.':
+      'Dois bispos sozinhos **nunca** conseguem forçar o mate. **Seu próprio rei precisa avançar** e fazer um trabalho de verdade: cobrir casas, cortar fugas, ficar ao lado do rei inimigo no final.',
+    'Got it!': 'Entendi!',
+    '**Kd5.** The king comes forward. **From here on it works as hard as the bishops.**':
+      '**Kd5.** O rei avança. **Daqui em diante ele trabalha tanto quanto os bispos.**',
+    '**Kd6.** Keep marching.': '**Kd6.** Continue marchando.',
+    'Kd8. Still looking for room.': 'Kd8. Ainda procurando espaço.',
+    "Ke8. **It's running out of central squares.**":
+      'Ke8. **Estão acabando as casas centrais para ele.**',
+    '**Build the fence**, then walk the king up behind it.':
+      '**Monte a cerca**, depois leve o rei para trás dela.',
+    'The bishop fence': 'A cerca de bispos',
+    "One bishop on light squares, one on dark, side by side: **together they build a wall the king can't step through.** Push that wall forward one step at a time and the king's space keeps shrinking.":
+      'Um bispo nas casas claras, outro nas escuras, lado a lado: **juntos eles formam um muro que o rei não consegue atravessar.** Empurre esse muro um passo de cada vez e o espaço do rei só diminui.',
+    FENCE: 'CERCA',
+    '**Bh4.** Both bishops now cut off the kingside. **That is where this king gets trapped.**':
+      '**Bh4.** Agora os dois bispos isolam a ala do rei. **É ali que este rei vai ficar preso.**',
+    '**Ke5.** The king closes the distance.':
+      '**Ke5.** O rei diminui a distância.',
+    '**Kf6.** Right behind the fence.': '**Kf6.** Logo atrás da cerca.',
+    '**Kg6.** Close enough to help finish it.':
+      '**Kg6.** Perto o bastante para ajudar a finalizar.',
+    'Kf7. Trying for the center. **The fence already closes it off.**':
+      'Kf7. Tentando ir para o centro. **A cerca já fecha esse caminho.**',
+    'Kg8. Pushed toward the corner.': 'Kg8. Empurrado para o canto.',
+    'Kf8. Shuffling along the back rank.':
+      'Kf8. Indo e voltando pela última fileira.',
+    'Kg8. **Stuck on the back rank, one corner away.**':
+      'Kg8. **Preso na última fileira, a um passo do canto.**',
+    '**Steer the king into h8**, then finish it.':
+      '**Conduza o rei até h8**, depois finalize.',
+    'Only a corner finishes it': 'Só um canto termina o trabalho',
+    'With a rook you can mate on any edge square. **With two bishops, only in a corner.** It takes a light and a dark diagonal covering the escape squares at once, and **only a corner gives that geometry.**':
+      'Com uma torre você pode dar mate em qualquer casa da borda. **Com dois bispos, só num canto.** É preciso uma diagonal clara e uma escura cobrindo as casas de fuga ao mesmo tempo, e **só um canto oferece essa geometria.**',
+    CORNER: 'CANTO',
+    '**Be7.** f8 is cut off. **Only the h8 corner is left.**':
+      '**Be7.** f8 está cortada. **Só sobra o canto h8.**',
+    '**Bg4.** The second bishop heads for the mating diagonal.':
+      '**Bg4.** O segundo bispo vai para a diagonal do mate.',
+    '**Be6+!** Check, and one square left.':
+      '**Be6+!** Xeque, e sobra uma casa.',
+    'Kh8. **Exactly where this has been heading.**':
+      'Kh8. **Exatamente para onde tudo isso estava indo.**',
+    'Kg8, the only legal square.': 'Kg8, a única casa legal.',
+    'Kh8. Forced. **The net is set.**': 'Kh8. Forçado. **A rede está armada.**',
+    '**Bf6#.** Your king covers g7 and h7, the f6 bishop gives check, **the e6 bishop covers g8.** King in, fence built, corner reached.':
+      '**Bf6#.** Seu rei cobre g7 e h7, o bispo de f6 dá xeque, **o bispo de e6 cobre g8.** Rei dentro, cerca montada, canto alcançado.',
+  },
+  'l3-d30-graduation-test-1': {
+    'Graduation 3.0: Test 1': 'Prova final 3.0: teste 1',
+    'Graduation 3.0 · Test 1': 'Prova final 3.0 · Teste 1',
+    'Graduation Test 1 of 2': 'Prova final: teste 1 de 2',
+    'Everything from Course 3 so far, in one test. **Fifteen questions**, mixed board play and quiz. Get **60%** to move on to the final test.':
+      'Tudo do Curso 3 até aqui, em um teste. **Quinze perguntas**, misturando jogo no tabuleiro e quiz. Faça **60%** para seguir para o teste final.',
+    'Start test': 'Começar o teste',
+    'Removing the defender': 'Eliminação do defensor',
+    "**Black to move.** White's king is the only defender of the rook on e1. **Win material.**":
+      '**Pretas jogam.** O rei branco é o único defensor da torre em e1. **Ganhe material.**',
+    'Not the strongest shot. **Look at what defends the e1 rook**, then at what you can throw at it.':
+      'Não é o golpe mais forte. **Veja o que defende a torre de e1**, e depois o que você pode jogar contra ela.',
+    '**Rxe1.** Bxg2+ dragged the king away from e1. **The rook was left with no defender.**':
+      '**Rxe1.** Bxg2+ arrastou o rei para longe de e1. **A torre ficou sem defensor.**',
+    "Boden's mate": 'Mate de Boden',
+    "**Black to move.** Two bishops already aim at the squares around White's king. **Mate in 1.**":
+      '**Pretas jogam.** Dois bispos já miram as casas em volta do rei branco. **Mate em 1.**',
+    'Not mate. **Count every square around the king.** One bishop already covers b1.':
+      'Não é mate. **Conte cada casa em volta do rei.** Um bispo já cobre b1.',
+    "**Ba3#.** The d3 bishop covers b1, Ba3 checks from the other side. **That's Boden's mate.**":
+      '**Ba3#.** O bispo de d3 cobre b1, Ba3 dá xeque do outro lado. **Isso é o mate de Boden.**',
+    'The Lucena bridge': 'A ponte de Lucena',
+    "**White to move. You're in check.** Escape it and win.":
+      '**Brancas jogam. Você está em xeque.** Escape e ganhe.',
+    'That gets you out of check. **Look at what happens to the pawn** once the king steps away.':
+      'Isso tira você do xeque. **Veja o que acontece com o peão** quando o rei se afasta.',
+    '**Rb4!** Blocks the check and builds the bridge. **Nothing stops b8=Q now.**':
+      '**Rb4!** Bloqueia o xeque e constrói a ponte. **Agora nada impede b8=Q.**',
+    'Good vs bad bishop': 'Bispo bom vs. bispo ruim',
+    "Two bishops. **Which one is earning its keep:** White's on d3 or Black's on c8?":
+      'Dois bispos. **Qual deles está fazendo por merecer:** o branco em d3 ou o preto em c8?',
+    "White's bishop": 'O bispo branco',
+    "Black's bishop": 'O bispo preto',
+    "Right. **White's bishop has an open road to h7.** Black's is boxed in on c8 behind its own pawns.":
+      'Certo. **O bispo branco tem caminho livre até h7.** O preto está preso em c8, atrás dos próprios peões.',
+    "It's **White's bishop.** Its diagonal runs all the way to h7. **Black's barely has a square to go to.**":
+      'É o **bispo branco.** A diagonal dele vai até h7. **O preto mal tem uma casa para onde ir.**',
+    BISHOP: 'BISPO',
+    'Trapped piece': 'Peça presa',
+    "**White to move.** Black's rook on h4 is boxed in by pawns. **Bring the king.**":
+      '**Brancas jogam.** A torre preta em h4 está encurralada por peões. **Traga o rei.**',
+    '**The rook can still hold on.** Your king has to close in.':
+      '**A torre ainda pode resistir.** Seu rei precisa se aproximar.',
+    '**Kxh4.** The rook had no safe square anywhere. **It was lost the moment your king came.**':
+      '**Kxh4.** A torre não tinha casa segura em lugar nenhum. **Estava perdida desde que o seu rei chegou.**',
+    'The Philidor position': 'A posição de Philidor',
+    "**White to move.** Put your rook on the rank between Black's king and pawn.":
+      '**Brancas jogam.** Coloque sua torre na fileira entre o rei e o peão pretos.',
+    "That doesn't block anything yet. **Which rank is between the king and the pawn?**":
+      'Isso ainda não bloqueia nada. **Qual fileira fica entre o rei e o peão?**',
+    "**Ra3!** The king can't cross that rank. **One move sets up the whole Philidor defense.**":
+      '**Ra3!** O rei não pode atravessar essa fileira. **Um lance monta toda a defesa de Philidor.**',
+    Outposts: 'Postos avançados',
+    'A square is a real **outpost** for your knight when...':
+      'Uma casa é um **posto avançado** de verdade para o seu cavalo quando...',
+    'Enemy pawns can never attack it, and your own pawn guards it':
+      'Os peões inimigos nunca podem atacá-la, e um peão seu a protege',
+    "It's on the opponent's half of the board":
+      'Ela fica na metade do tabuleiro do adversário',
+    "It's defended by two of your pieces":
+      'Ela é defendida por duas peças suas',
+    'Right. **Both have to be true:** no enemy pawn can reach it, and one of yours guards it.':
+      'Certo. **As duas coisas precisam ser verdade:** nenhum peão inimigo a alcança, e um dos seus a protege.',
+    'An outpost needs **both**: enemy pawns can never attack it, **and one of your own pawns guards it.** Being far up the board is not enough.':
+      'Um posto avançado precisa das **duas coisas**: os peões inimigos nunca podem atacá-lo, **e um peão seu o protege.** Estar bem avançado no tabuleiro não basta.',
+    OUTPOST: 'POSTO AVANÇADO',
+    'Hook mate': 'Mate do gancho',
+    "**Black to move. Mate in 2.** White's king is boxed in by its own pawns. **Find the check that leaves it one square.**":
+      '**Pretas jogam. Mate em 2.** O rei branco está encurralado pelos próprios peões. **Encontre o xeque que deixa só uma casa para ele.**',
+    "Not quite. **Look for a knight check the king can't walk away from.**":
+      'Quase. **Procure um xeque de cavalo do qual o rei não consegue se afastar.**',
+    '**Rxg3#.** Nf5+ left the king one square, and **the rook took the last pawn guarding it.**':
+      '**Rxg3#.** Nf5+ deixou o rei com uma casa, e **a torre capturou o último peão que o protegia.**',
+    'Pawn structures': 'Estruturas de peões',
+    'What **pawn structure** is this?': 'Que **estrutura de peões** é esta?',
+    'Doubled pawns': 'Peões dobrados',
+    'Tripled pawns': 'Peões triplicados',
+    'Double-isolated pawns': 'Peões dobrados e isolados',
+    'Hanging pawns': 'Peões pendentes',
+    'Right. **Tripled pawns.** Three pawns stuck on the d-file.':
+      'Certo. **Peões triplicados.** Três peões presos na coluna d.',
+    "It's **tripled pawns.** Count the pawns on the d-file: **three, not two.**":
+      'São **peões triplicados.** Conte os peões na coluna d: **três, não dois.**',
+    'Opening principles': 'Princípios de abertura',
+    "White's queen moved **three times** before White developed. The queen was never lost. **What was the real problem?**":
+      'A dama branca se moveu **três vezes** antes de as brancas se desenvolverem. A dama nunca foi perdida. **Qual era o problema de verdade?**',
+    'Every queen move was a tempo that should have gone to development and king safety':
+      'Cada lance de dama foi um tempo que deveria ter ido para o desenvolvimento e a segurança do rei',
+    "You can't move the queen more than once before move 10":
+      'Não se pode mover a dama mais de uma vez antes do lance 10',
+    'A queen that moves twice always gets trapped':
+      'Uma dama que se move duas vezes sempre fica presa',
+    "Right. **The problem was time.** Every extra queen move is a move another piece didn't get.":
+      'Certo. **O problema era o tempo.** Cada lance extra de dama é um lance que outra peça não ganhou.',
+    'The cost was **tempo, not safety.** Three queen moves meant three moves that did nothing for development or the king.':
+      'O custo foi **tempo, não segurança.** Três lances de dama foram três lances que não fizeram nada pelo desenvolvimento nem pelo rei.',
+    QUEEN: 'DAMA',
+    HOME: 'CASA',
+    Intermezzo: 'Lance intermediário',
+    '**Black to move.** The rooks on d8 and f8 face each other. **Before you trade, look for a check.**':
+      '**Pretas jogam.** As torres em d8 e f8 estão frente a frente. **Antes de trocar, procure um xeque.**',
+    "Not yet. **The rook trade isn't going anywhere.** Check first, it wins something extra.":
+      'Ainda não. **A troca de torres não vai sair daí.** Xeque primeiro, ele ganha algo a mais.',
+    '**Rxd8.** Nxf3+ took a rook with check. **Two rooks instead of one.**':
+      '**Rxd8.** Nxf3+ capturou uma torre com xeque. **Duas torres em vez de uma.**',
+    'Epaulette mate': 'Mate das dragonas',
+    "**White to move. Mate in 2.** Black's own rooks box the king in. **Find the queen move that forces its hand.**":
+      '**Brancas jogam. Mate em 2.** As próprias torres pretas encurralam o rei. **Encontre o lance de dama que o obriga a ceder.**',
+    'Not forcing enough. **A queen capture with check the king cannot ignore.**':
+      'Não é forçante o bastante. **Uma captura de dama com xeque que o rei não pode ignorar.**',
+    "**Rxg6#.** Qxg6+ forced hxg6, then the rook mated. **The king's own rooks sealed both sides.**":
+      '**Rxg6#.** Qxg6+ forçou hxg6, depois a torre deu mate. **As próprias torres do rei fecharam os dois lados.**',
+    'The wrong bishop': 'O bispo errado',
+    'Black has only a king, down a bishop and a pawn. **How is Black doing?**':
+      'As pretas só têm o rei, com um bispo e um peão a menos. **Como estão as pretas?**',
+    Losing: 'Perdendo',
+    'Draw, whatever White tries': 'Empate, tente o que as brancas tentarem',
+    Winning: 'Ganhando',
+    'Right. **Dead draw.** The light-squared bishop can never control h8, a dark square.':
+      'Certo. **Empate total.** O bispo de casas claras nunca consegue controlar h8, uma casa escura.',
+    "It's a **draw.** The pawn queens on h8, a dark square, and **the bishop only covers light ones.**":
+      'É **empate.** O peão promove em h8, uma casa escura, e **o bispo só cobre as claras.**',
+    DARK: 'ESCURA',
+    'Minority attack': 'Ataque de minoria',
+    'In a minority attack you trade off your own queenside pawns on purpose. **What is the goal?**':
+      'Num ataque de minoria você troca seus próprios peões da ala da dama de propósito. **Qual é o objetivo?**',
+    'Win material from the pawn trade': 'Ganhar material com a troca de peões',
+    'Leave a pawn that no other pawn can ever defend':
+      'Deixar um peão que nenhum outro peão consegue defender',
+    'Open your own king for an attack':
+      'Abrir o seu próprio rei para um ataque',
+    'Right. **The trade is even.** The prize is the pawn it leaves behind, weak for good.':
+      'Certo. **A troca é igual.** O prêmio é o peão que ela deixa para trás, fraco de vez.',
+    "It's about **a permanent weakness**, not material. The prize is the pawn left behind that **no other pawn can ever defend.**":
+      'O objetivo é **uma fraqueza permanente**, não material. O prêmio é o peão deixado para trás que **nenhum outro peão consegue defender.**',
+    WEAK: 'FRACO',
+    Interference: 'Interferência',
+    "**Black to move.** White's queen on a6 guards something far away, along one diagonal. **Cut that line.**":
+      '**Pretas jogam.** A dama branca em a6 protege algo lá longe, por uma diagonal. **Corte essa linha.**',
+    '**Look at the a6-e2 diagonal.** What can you drop right in the middle of it?':
+      '**Olhe para a diagonal a6-e2.** O que você pode colocar bem no meio dela?',
+    "**Bb5!** Right onto the a6-e2 diagonal. **The queen can't guard e2 anymore**, and White has to give her up to avoid mate there.":
+      '**Bb5!** Bem na diagonal a6-e2. **A dama não protege mais e2**, e as brancas precisam entregá-la para evitar o mate ali.',
+    'Test 1 passed': 'Teste 1 aprovado',
+    'On to the final one.': 'Agora, o último.',
+    'Start Test 2': 'Começar o teste 2',
+    'Not quite': 'Ainda não',
+    'You need **60%** to move on. **Give it another run.**':
+      'Você precisa de **60%** para seguir. **Tente mais uma vez.**',
+  },
+  'l3-d31-graduation-test-2': {
+    'Graduation 3.0: Test 2 (Final)': 'Prova final 3.0: teste 2 (último)',
+    'Graduation 3.0 · Final': 'Prova final 3.0 · Último teste',
+    'Graduation Test 2 of 2: Final': 'Prova final: teste 2 de 2, o último',
+    '**Last one.** Fifteen more questions, mixed board play and quiz. Pass this at **60%** and you graduate Course 3.':
+      '**O último.** Mais quinze perguntas, misturando jogo no tabuleiro e quiz. Passe com **60%** e você conclui o Curso 3.',
+    'Start test': 'Começar o teste',
+    "Greco's mate": 'Mate de Greco',
+    '**White to move.** The bishop covers g8, the h-file is open. **One move ends it.**':
+      '**Brancas jogam.** O bispo cobre g8, a coluna h está aberta. **Um lance termina tudo.**',
+    'Not mate yet. **Look at what the c4 bishop covers**, and at what stands on the h-file.':
+      'Ainda não é mate. **Veja o que o bispo de c4 cobre**, e o que está na coluna h.',
+    "**Rxh5#.** g8 is covered, g7 is the king's own pawn, the rook covers h7. **Greco's mate.**":
+      '**Rxh5#.** g8 está coberta, g7 é um peão do próprio rei, a torre cobre h7. **Mate de Greco.**',
+    'The quiet move': 'O lance silencioso',
+    "**Black to move. Mate in 2.** No check, no capture. **Find the quiet move that sets up Greco's mate.**":
+      '**Pretas jogam. Mate em 2.** Sem xeque, sem captura. **Encontre o lance silencioso que prepara o mate de Greco.**',
+    '**Your own b6 pawn blocks the 6th rank.** Clear it for the rook.':
+      '**Seu próprio peão de b6 bloqueia a 6ª fileira.** Libere-a para a torre.',
+    "**Ra6#.** b5 cleared the 6th rank. **The b2 pawn boxes the king in, your f5 bishop covers b1.** Greco's mate.":
+      '**Ra6#.** b5 liberou a 6ª fileira. **O peão de b2 encurrala o rei, seu bispo de f5 cobre b1.** Mate de Greco.',
+    'Mate in three': 'Mate em três',
+    '**Black to move. Mate in 3.** It starts with a sacrifice.':
+      '**Pretas jogam. Mate em 3.** Começa com um sacrifício.',
+    'Not forcing. **A knight check that forces the bishop to take.**':
+      'Não é forçante. **Um xeque de cavalo que obriga o bispo a capturar.**',
+    '**Qf3#.** The knight sacrifice pulled the bishop away, and the queen check sent it back. **Three forcing moves.**':
+      '**Qf3#.** O sacrifício de cavalo tirou o bispo do lugar, e o xeque de dama o mandou de volta. **Três lances forçantes.**',
+    'The backward pawn': 'O peão atrasado',
+    "**You're Black.** Your d6 pawn is about to become backward for good. **Get rid of the weakness.**":
+      '**Você joga com as pretas.** Seu peão de d6 está prestes a ficar atrasado de vez. **Livre-se da fraqueza.**',
+    '**The d6 pawn can still move.** What if it just goes forward?':
+      '**O peão de d6 ainda pode se mexer.** E se ele simplesmente avançar?',
+    "**d5!** It isn't backward anymore. **Fix your own weakness while you still can.**":
+      '**d5!** Ele não está mais atrasado. **Conserte sua própria fraqueza enquanto ainda dá.**',
+    'Isolated pawn': 'Peão isolado',
+    "Look at White's pawn on d4. **What makes it isolated?**":
+      'Olhe para o peão branco em d4. **O que o torna isolado?**',
+    'No white pawn on the c-file or the e-file':
+      'Nenhum peão branco na coluna c nem na coluna e',
+    "It's on the 4th rank": 'Ele está na 4ª fileira',
+    "It's the only central pawn on the board":
+      'É o único peão central no tabuleiro',
+    'Right. **Nothing on c or e**, so no pawn can ever defend it.':
+      'Certo. **Nada em c ou e**, então nenhum peão pode defendê-lo.',
+    "It's isolated because **there's no white pawn on the c-file or the e-file.** The neighboring files decide it, not the rank.":
+      'Ele é isolado porque **não há peão branco na coluna c nem na coluna e.** As colunas vizinhas é que decidem, não a fileira.',
+    'THIS PAWN': 'ESTE PEÃO',
+    'Isolated pawn: attack': 'Peão isolado: ataque',
+    '**White to move.** Your pieces are aimed at the king. **Find the winning strike.**':
+      '**Brancas jogam.** Suas peças miram o rei. **Encontre o golpe vencedor.**',
+    "**What's guarding h7?** Remove it.": '**O que protege h7?** Elimine.',
+    '**Qxh7#.** Bxf6 removed the only guard of h7. **The isolated pawn gave you the space for this.**':
+      '**Qxh7#.** Bxf6 eliminou o único protetor de h7. **O peão isolado deu a você o espaço para isso.**',
+    'The Dragon': 'O Dragão',
+    "**You're Black.** 1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3. **Play the move that names the Dragon.**":
+      '**Você joga com as pretas.** 1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3. **Jogue o lance que dá nome ao Dragão.**',
+    '**The bishop wants the long diagonal.** Make room for it on g7.':
+      '**O bispo quer a grande diagonal.** Abra espaço para ele em g7.',
+    "**g6!** The bishop goes to g7 next. **That's the Dragon.**":
+      '**g6!** O bispo vai para g7 em seguida. **Isso é o Dragão.**',
+    "Queen's Gambit": 'Gambito da Dama',
+    "**White to move.** Queen's Gambit Declined, move 4. **Pin the f6 knight to the queen.**":
+      '**Brancas jogam.** Gambito da Dama Recusado, lance 4. **Crave o cavalo de f6 na dama.**',
+    "**The f6 knight stands in front of Black's queen.** Which bishop move pins it?":
+      '**O cavalo de f6 está na frente da dama preta.** Qual lance de bispo o crava?',
+    "**Bg5!** The knight can't move without losing the queen. **The main line of the Queen's Gambit.**":
+      '**Bg5!** O cavalo não pode se mexer sem perder a dama. **A linha principal do Gambito da Dama.**',
+    'The opposition': 'A oposição',
+    "**Black to move.** Only one move holds the draw. **Don't let the white king get ahead of its pawn.**":
+      '**Pretas jogam.** Só um lance segura o empate. **Não deixe o rei branco passar à frente do peão.**',
+    '**That one loses.** Face the white king on the same file, two squares apart.':
+      '**Esse perde.** Fique de frente para o rei branco na mesma coluna, a duas casas.',
+    '**Ke6. Opposition.** Every other move lets the king through and loses.':
+      '**Ke6. Oposição.** Qualquer outro lance deixa o rei passar e perde.',
+    Zugzwang: 'Zugzwang',
+    "**White to move.** Black's king can't move. **Find the rook move that leaves Black no safe move anywhere.**":
+      '**Brancas jogam.** O rei preto não pode se mexer. **Encontre o lance de torre que deixa as pretas sem nenhum lance seguro.**',
+    "Not forcing enough. **Take away the bishop's and the pawn's safe moves too.**":
+      'Não é forçante o bastante. **Tire também os lances seguros do bispo e do peão.**',
+    '**Mate.** After Ra6 every Black move lost. **That is zugzwang.**':
+      '**Mate.** Depois de Ra6, todo lance das pretas perdia. **Isso é zugzwang.**',
+    Interference: 'Interferência',
+    "**White to move.** Black's queen on d8 guards the a8 rook. **Cut the line.**":
+      '**Brancas jogam.** A dama preta em d8 protege a torre de a8. **Corte a linha.**',
+    '**Drop a piece between the d8 queen and the a8 rook.**':
+      '**Coloque uma peça entre a dama de d8 e a torre de a8.**',
+    "**Qxb8.** Bb8 cut the queen off from a8. **The rook couldn't be guarded anymore.**":
+      '**Qxb8.** Bb8 cortou a dama de a8. **A torre não podia mais ser protegida.**',
+    Overloading: 'Sobrecarga',
+    '**White to move.** One black pawn guards two pieces. **Find it, then take the first piece.**':
+      '**Brancas jogam.** Um peão preto protege duas peças. **Encontre-o e depois capture a primeira peça.**',
+    '**Which black pawn is doing two jobs?** Make it choose.':
+      '**Qual peão preto está fazendo duas tarefas?** Obrigue-o a escolher.',
+    '**Qxd5+.** The c6 pawn could only guard one piece. **Overloaded.**':
+      '**Qxd5+.** O peão de c6 só conseguia proteger uma peça. **Sobrecarregado.**',
+    'What rooks love': 'O que as torres adoram',
+    'Where does a rook do its best work?': 'Onde uma torre trabalha melhor?',
+    'On open files and the 7th rank': 'Em colunas abertas e na 7ª fileira',
+    'Behind its own pawns, guarding them':
+      'Atrás dos próprios peões, protegendo-os',
+    'In the corner, next to the king': 'No canto, ao lado do rei',
+    "Right. **Open files and the 7th rank.** That's where a rook has room to attack.":
+      'Certo. **Colunas abertas e a 7ª fileira.** É ali que uma torre tem espaço para atacar.',
+    'Rooks love **open files and the 7th rank.** Behind pawns or in the corner, they do nothing.':
+      'Torres adoram **colunas abertas e a 7ª fileira.** Atrás dos peões ou no canto, elas não fazem nada.',
+    ROOK: 'TORRE',
+    'Finish it': 'Finalize',
+    '**White to move.** The net is set. **Finish it.**':
+      '**Brancas jogam.** A rede está armada. **Finalize.**',
+    '**Your king already covers g7 and h7.** Which bishop can check along the long diagonal?':
+      '**Seu rei já cobre g7 e h7.** Qual bispo pode dar xeque pela grande diagonal?',
+    '**Bf6#.** King covers g7 and h7, the f6 bishop checks, the e6 bishop covers g8. **The whole technique.**':
+      '**Bf6#.** O rei cobre g7 e h7, o bispo de f6 dá xeque, o bispo de e6 cobre g8. **A técnica inteira.**',
+    'Minority attack': 'Ataque de minoria',
+    '**White to move.** b4 and a4 are in. **Play the move that strikes the minority attack.**':
+      '**Brancas jogam.** b4 e a4 já foram jogados. **Jogue o lance que desfere o ataque de minoria.**',
+    '**Your b-pawn has one more step.** Aim it at c6.':
+      '**Seu peão de b tem mais um passo.** Mire em c6.',
+    '**b5!** It hits c6. **Every way Black answers leaves a weak pawn behind.**':
+      '**b5!** Ataca c6. **Qualquer resposta das pretas deixa um peão fraco para trás.**',
+    'MINORITY (2)': 'MINORIA (2)',
+    TARGET: 'ALVO',
+    'Test 2 passed': 'Teste 2 aprovado',
+    '**Go finish Test 1** to graduate.':
+      '**Termine o teste 1** para concluir o curso.',
+    'Not quite': 'Ainda não',
+    'You need **60%** to pass. **Run it back.**':
+      'Você precisa de **60%** para passar. **Tente de novo.**',
+    'Level 3 Graduate': 'Nível 3 concluído',
+    '**Course 3 complete.** Tactics, mate patterns, endgames, strategy. All of it, on the board.':
+      '**Curso 3 concluído.** Táticas, padrões de mate, finais, estratégia. Tudo isso, no tabuleiro.',
+  },
 };
 
 // [naziv, zenski rod] - za "Esse/Essa", "cravado/cravada".
