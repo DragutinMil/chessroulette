@@ -11,8 +11,8 @@ const { MemoryMovexStore } = require(
 const definition = require('./.movex/dist');
 
 const HOUR = 60 * 60 * 1000;
-const ROOM_TTL = 2 * HOUR; // lekcije, puzzle, AI learn, mecevi...24h
-const REVIEW_TTL = 4 * HOUR; // review: korisnik se vraca na analizu meca 72h
+const ROOM_TTL = 24 * HOUR; // lekcije, puzzle, AI learn, mecevi...24h
+const REVIEW_TTL = 72 * HOUR; // review: korisnik se vraca na analizu meca 72h
 const CLEANUP_EVERY = 15 * 60 * 1000;
 
 const store = new MemoryMovexStore();
