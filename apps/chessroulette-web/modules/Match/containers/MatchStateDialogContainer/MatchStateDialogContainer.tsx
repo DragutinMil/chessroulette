@@ -36,6 +36,7 @@ import { ActiveBot } from '@app/modules/Match/movex/types';
 import { newRematchRequestInitiate } from '../../utilsOutpost';
 import { GoogleAd } from '@app/components/GoogleAd/GoogleAd';
 import { EndGameQuickChat } from '../../widgets/QuickChat';
+import { lessonGateCohort } from '@app/modules/Room/activities/Puzzle/util';
 
 let sessionMatchStreakChecked = false;
 let sessionLossStreakChecked = false;
@@ -172,6 +173,9 @@ export const MatchStateDialogContainer: React.FC<Props> = ({
 
   // const [matchId, setMatchId] = useState('');
   const [room, setRoom] = useState('');
+  // dosao sa lekcija (uslov partija + review): podsetnik iznad AI Coach Review; citanje kolacica tek na klijentu
+  const [fromLessonGate, setFromLessonGate] = useState(false);
+  useEffect(() => setFromLessonGate(lessonGateCohort() !== null), []);
 
   //const [userId, setUserId] = useState('');
   const dispatch = useMatchActionsDispatch();
@@ -580,6 +584,11 @@ export const MatchStateDialogContainer: React.FC<Props> = ({
                       </Button>
                     )}
 
+                    {fromLessonGate && (
+                      <span className="text-cyan-400 font-bold text-sm text-center w-[85%]">
+                        🔓 Run an AI Coach Review to unlock your next lesson
+                      </span>
+                    )}
                     <Link
                       className="w-[85%]"
                       href={`https://chess.outpostchess.com/room/new/r${room}?activity=review&userId=${userId}&theme=op&pgn=${roomId}`}

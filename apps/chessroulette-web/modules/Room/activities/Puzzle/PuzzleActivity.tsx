@@ -13,6 +13,7 @@ import { TabsRef } from '@app/components/Tabs';
 import { ResizableDesktopLayout } from '@app/templates/ResizableDesktopLayout';
 import { usePuzzleActivitySettings } from './hooks/usePuzzleActivitySettings';
 import { getSubscribeInfo } from './util';
+import { getProductLabel, isProSubscription } from '@app/modules/User';
 import { PuzzleDialogContainer } from './DialogContainer/PuzzleDialogContainer';
 import { enqueueMovexUpdate } from './util';
 import PuzzleScore from './components/WidgetPanel/PuzzleScore';
@@ -190,6 +191,7 @@ export const PuzzleActivity = ({
               newPuzzleRequest={handlePuzzleRequest}
               canFreePlay={canFreePlay}
               currentChapter={currentChapter}
+              isPro={isProSubscription(getProductLabel(userData))}
             />
             <div className="scroll-overflow">
               {currentChapter.chessAiMode.mode !== 'review' && (

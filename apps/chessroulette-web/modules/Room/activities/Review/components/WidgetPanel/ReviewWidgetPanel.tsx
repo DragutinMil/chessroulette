@@ -28,6 +28,13 @@ import { CircleDrawTuple, ArrowsMap } from '@app/components/Chessboard/types';
 import { PgnInputBoxProps } from '@app/components/PgnInputBox/PgnInputBox';
 import { ImportDialogContainer } from '../../DialogContainer/ImportDialogContainer';
 import { Paywall } from '@app/components/Paywall/Paywall';
+import { Dialog } from '@app/components/Dialog';
+import {
+  clearLessonGate,
+  getLessonUnlock,
+  lessonGateCohort,
+  lessonsUrl,
+} from '@app/modules/Room/activities/Puzzle/util';
 import ConversationReview from './GameReview/ConversationReview';
 
 import { Square, Chess } from 'chess.js';
@@ -159,6 +166,12 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
       subtitle:
         "That's your free Game Review for today! Want more? Unlock unlimited Analysis mode",
     });
+    // kohorta cija je sledeca lekcija otkljucana ovim review-om (dijalog "Back to Lessons")
+    const [lessonUnlockedCohort, setLessonUnlockedCohort] = useState<
+      number | null
+    >(null);
+    const lessonPopupTimerRef = useRef<ReturnType<typeof setTimeout>>();
+    useEffect(() => () => clearTimeout(lessonPopupTimerRef.current), []);
     const [isOutpostWebViewAndroid, setIsOutpostWebViewAndroid] =
       useState(false);
     const [isOutpostWebViewIos, setIsOutpostWebViewIos] = useState(false);
@@ -764,6 +777,23 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
       await analizeMatch(pgn);
     };
 
+    // dosao sa lekcija (kolacic lessonGate): posle review-a proveri uslov partija + review, kao /lessons
+    const checkLessonGate = async () => {
+      const cohort = lessonGateCohort();
+      if (cohort === null) return;
+      const u = await getLessonUnlock();
+      if (!u) return;
+      // uslov vazi samo kad su danas zavrsene tacno 2 lekcije (bez probne)
+      if (Number(u.today_count) !== 2 || u.hook_today) return clearLessonGate();
+      if (!(Number(u.games) > 0 && Number(u.reviews) > 0)) return;
+      clearLessonGate();
+      // 30s da korisnik prvo pogleda review
+      lessonPopupTimerRef.current = setTimeout(
+        () => setLessonUnlockedCohort(cohort),
+        30_000
+      );
+    };
+
     const analizeMatch = async (pgnOverride?: string) => {
       const hasSubscription =
         !!userData.product_name && userData.ends_at !== null;
@@ -844,7 +874,8 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
               ].idResponse,
           },
         });
-        reviewMetrics();
+        // lekcije broje review tek kad review_metrics zavrsi
+        reviewMetrics().then(checkLessonGate);
       }
     };
     // When the room is opened with ?pgn=... and lands directly in 'review'
@@ -877,6 +908,33 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
           title={gameReviewPaywallConfig.title}
           subtitle={gameReviewPaywallConfig.subtitle}
         />
+        {lessonUnlockedCohort !== null && (
+          <Dialog
+            title="🔓 Next lesson unlocked!"
+            hasCloseButton
+            onClose={() => setLessonUnlockedCohort(null)}
+            content={
+              <div className="flex flex-col gap-4 items-center w-full">
+                <ButtonGreen
+                  size="lg"
+                  className="w-full text-[16px] h-[44px] rounded-[22px]"
+                  onClick={() => {
+                    window.location.href = lessonsUrl(lessonUnlockedCohort);
+                  }}
+                >
+                  📚 Back to Lessons
+                </ButtonGreen>
+                <ButtonGreen
+                  size="lg"
+                  className="w-full text-[16px] h-[44px] rounded-[22px]"
+                  onClick={() => setLessonUnlockedCohort(null)}
+                >
+                  Keep reviewing
+                </ButtonGreen>
+              </div>
+            }
+          />
+        )}
         {stockfish && (
           <StockFishEngineAI
             ratingEngine={ratingEngine}
