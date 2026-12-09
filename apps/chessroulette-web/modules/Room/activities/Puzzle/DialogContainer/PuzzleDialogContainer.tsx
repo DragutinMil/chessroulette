@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 // import { BetweenGamesAborter } from './components/BetweenGamesAborter'
 import { Button } from '../../../../../components/Button/Button';
@@ -9,6 +9,8 @@ import {
   getUserStreakPuzzle,
   getUserStreakPlay,
   patchUserStreakPlay,
+  lessonsReturnUrl,
+  getLessonPuzzles,
 } from '../util';
 import { ChessFENBoard } from '@xmatter/util-kit';
 import { chessAiMode, MovePiece, Message } from '../movex';
@@ -16,6 +18,8 @@ import { PgnInputBoxProps } from '@app/components/PgnInputBox/PgnInputBox';
 import { ButtonGreen } from '@app/components/Button/ButtonGreen';
 
 let sessionStreakChecked = false;
+// dnevni uslov lekcija: toliko puzzli otkljucava sledecu lekciju
+const LESSON_PUZZLES = 5;
 
 type PuzzleDialogContainerProps = {
   currentChapter: any; // možeš zameniti `any` konkretnijim tipom kasnije
@@ -24,6 +28,7 @@ type PuzzleDialogContainerProps = {
   canFreePlay: boolean;
   newPuzzleRequest: () => void;
   onMessage: (message: Message) => void;
+  isPro?: boolean;
   //onQuickImport: PgnInputBoxProps['onChange'];
 };
 
@@ -35,6 +40,7 @@ export const PuzzleDialogContainer: React.FC<PuzzleDialogContainerProps> = ({
   onMessage,
   canFreePlay,
   onPuzzleMove,
+  isPro = false,
 }) => {
   const [removePopup, setRemovePopup] = useState(false);
   const [checkmate, setCheckmate] = useState(false);
@@ -43,6 +49,21 @@ export const PuzzleDialogContainer: React.FC<PuzzleDialogContainerProps> = ({
   const [badgeNum, setBadgeNum] = useState(0);
   const [badgePulse, setBadgePulse] = useState(false);
   const [dialogReady, setDialogReady] = useState(false);
+  const [lessonPuzzles, setLessonPuzzles] = useState<number | null>(null);
+  const lessonGateMetRef = useRef(false);
+
+  // PRO dosao sa lekcija (?lessons=N): napredak ka sledecoj lekciji u dijalogu
+  const fromLessons = isPro && lessonsReturnUrl() !== null;
+  const lessonGateMet =
+    fromLessons && lessonPuzzles !== null && lessonPuzzles >= LESSON_PUZZLES;
+
+  // posle puzzle_result (inace broj kasni za 1); kad stigne do 5 vise se ne pita
+  const loadLessonPuzzles = async () => {
+    if (!fromLessons || lessonGateMetRef.current) return;
+    const n = await getLessonPuzzles();
+    setLessonPuzzles(n);
+    if (n !== null && n >= LESSON_PUZZLES) lessonGateMetRef.current = true;
+  };
 
   const play = async () => {
     addChessAi({
@@ -141,6 +162,7 @@ export const PuzzleDialogContainer: React.FC<PuzzleDialogContainerProps> = ({
             prevUserPuzzleRating,
             puzzleId
           );
+          await loadLessonPuzzles();
           const consecutiveDays = parseInt(
             streakResult?.consecutive_days ?? '0',
             10
@@ -160,8 +182,15 @@ export const PuzzleDialogContainer: React.FC<PuzzleDialogContainerProps> = ({
       };
       checkStreak();
     } else {
-      sendPuzzleUserRating(userPuzzleRating, prevUserPuzzleRating, puzzleId);
-      setDialogReady(true);
+      const sent = sendPuzzleUserRating(
+        userPuzzleRating,
+        prevUserPuzzleRating,
+        puzzleId
+      );
+      // sa lekcija dijalog ceka broj, da dugme ne uskoci iznad Next Puzzle
+      if (fromLessons && !lessonGateMetRef.current)
+        sent.then(loadLessonPuzzles).finally(() => setDialogReady(true));
+      else setDialogReady(true);
     }
   }, [currentChapter.chessAiMode.mode, removePopup]);
 
@@ -243,6 +272,25 @@ export const PuzzleDialogContainer: React.FC<PuzzleDialogContainerProps> = ({
                 </div>
               </div>
             )}
+            {fromLessons && lessonPuzzles !== null && (
+              <span className="text-cyan-400 font-bold text-sm mb-4">
+                {lessonGateMet
+                  ? '🔓 Next lesson unlocked!'
+                  : `${lessonPuzzles} / ${LESSON_PUZZLES} puzzles for next lesson`}
+              </span>
+            )}
+            {lessonGateMet && (
+              <ButtonGreen
+                size="lg"
+                className=" w-full text-[16px] h-[44px] rounded-[22px] "
+                style={{ marginBottom: 20 }}
+                onClick={() => {
+                  window.location.href = lessonsReturnUrl() as string;
+                }}
+              >
+                 Back to Lessons
+              </ButtonGreen>
+            )}
             <ButtonGreen
               size="lg"
               className=" w-full text-[16px] h-[44px] rounded-[22px] "
@@ -266,17 +314,22 @@ export const PuzzleDialogContainer: React.FC<PuzzleDialogContainerProps> = ({
               ♟️ Free Play {canFreePlay}
             </ButtonGreen>
 
-            <ButtonGreen
-              // icon="ArrowLeftIcon"
-              size="lg"
-              className=" w-full text-[16px] h-[44px] rounded-[22px]"
-              style={{ marginTop: 20 }}
-              onClick={() => {
-                window.location.href = 'https://app.outpostchess.com/puzzleAi';
-              }}
-            >
-              🏠 Home
-            </ButtonGreen>
+            {/* posle 5/5 Back to Lessons vodi na isto mesto */}
+            {!lessonGateMet && (
+              <ButtonGreen
+                // icon="ArrowLeftIcon"
+                size="lg"
+                className=" w-full text-[16px] h-[44px] rounded-[22px]"
+                style={{ marginTop: 20 }}
+                onClick={() => {
+                  window.location.href =
+                    lessonsReturnUrl() ??
+                    'https://app.outpostchess.com/puzzleAi';
+                }}
+              >
+                🏠 Home
+              </ButtonGreen>
+            )}
           </div>
         }
       />

@@ -8,6 +8,7 @@ import GithubLogo from './assets/github-mark-white.svg';
 import DiscordLogo from './assets/discord-icon-svgrepo-com.svg';
 import { useRouter } from 'next/navigation';
 import { HeaderUserActions } from './HeaderUserActions';
+import { lessonsReturnUrl } from '@app/modules/Room/activities/Puzzle/util';
 // import { useEffect } from 'react';
 // import Cookies from 'js-cookie';
 type Props = {
@@ -33,7 +34,9 @@ export default (props: Props) => {
       <div
         className="flex justify-center items-center"
         onClick={() => {
-          router.push('https://app.outpostchess.com/online-list');
+          router.push(
+            lessonsReturnUrl() ?? 'https://app.outpostchess.com/online-list'
+          );
         }}
       >
         <svg
