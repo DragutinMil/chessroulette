@@ -59,6 +59,8 @@ type Props = {
   onCanPlayChange: (canPlay: boolean) => void;
   userData: UserData;
   puzzleCounter: number;
+  // Next Puzzle zahtev zavrsen (uspeh ili greska) - otkljucava dugme u dijalogu
+  onPuzzleLoaded?: () => void;
 
   // Engine
   showEngine?: boolean;
@@ -87,6 +89,7 @@ export const PuzzleWidgetPanel = React.forwardRef<TabsRef, Props>(
       onCircleDraw,
       onArrowsChange,
       puzzleCounter,
+      onPuzzleLoaded,
       onPuzzleMove,
       onMove,
       addChessAi,
@@ -346,7 +349,7 @@ Unlock Unlimited Puzzles, Unlimited Game Reviews, and Unlimited AI Chat for just
 
     useEffect(() => {
       if (puzzleCounter !== 0) {
-        puzzles();
+        puzzles().finally(() => onPuzzleLoaded?.());
       }
     }, [puzzleCounter]);
 

@@ -62,6 +62,9 @@ export const PuzzleActivity = ({
   const [playerNames, setPlayerNames] = useState(Array<string>);
   const [canFreePlay, setCanFreePlay] = useState(false);
   const [puzzleCounter, setPuzzleCounter] = useState(0);
+  // Next Puzzle: ref je trenutna brava za dvoklik, state za dugme/loader u dijalogu
+  const [puzzleLoading, setPuzzleLoading] = useState(false);
+  const puzzleLoadingRef = useRef(false);
   const [wrongSquare, setWrongSquare] = useState<string | null>(null);
   const { isMobile, isTablet } = useIsTablet();
   const wrongMoveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
@@ -124,7 +127,14 @@ export const PuzzleActivity = ({
     setCanFreePlay(canPlay);
   };
   const handlePuzzleRequest = () => {
-    setPuzzleCounter(puzzleCounter + 1);
+    if (puzzleLoadingRef.current) return;
+    puzzleLoadingRef.current = true;
+    setPuzzleLoading(true);
+    setPuzzleCounter((c) => c + 1);
+  };
+  const handlePuzzleLoaded = () => {
+    puzzleLoadingRef.current = false;
+    setPuzzleLoading(false);
   };
 
   const clearIllegalMoveHint = () => {
@@ -189,6 +199,7 @@ export const PuzzleActivity = ({
                 )
               }
               newPuzzleRequest={handlePuzzleRequest}
+              puzzleLoading={puzzleLoading}
               canFreePlay={canFreePlay}
               currentChapter={currentChapter}
               isPro={isProSubscription(getProductLabel(userData))}
@@ -459,6 +470,7 @@ export const PuzzleActivity = ({
               )
             }
             puzzleCounter={puzzleCounter}
+            onPuzzleLoaded={handlePuzzleLoaded}
             onCanPlayChange={(payload) => onCanPlayChange(payload)}
             historyBackToStart={historyBackToStart}
             userData={userData}
