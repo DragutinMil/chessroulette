@@ -1,6 +1,7 @@
 import { ai_prompt } from '../../util';
 import type { ChapterState } from '../../movex/types';
 import type { BoxMethodPhase } from '../../checkmateTechnique';
+import { coachLanguageLine } from '../../lessonI18n';
 
 /**
  * LessonStep.liveHint (Day 20 "Deliver Mate" Phase 2) - za razliku od
@@ -26,7 +27,7 @@ to deliver the final "kiss of death" mate. Explain in ONE short sentence
 (max 25-30 words) why the suggested move fits that plan right now. Reference
 the move itself. Outpost brand voice: no exclamation marks, no emoji, use
 contractions, one idea per sentence, never cheerleading or padded with
-"but"/"unfortunately"/"that said". Always answer in English.
+"but"/"unfortunately"/"that said".
 `.trim();
 
 // Lessons 2 Day 8 - kralj i pesak protiv kralja, objasnjenje kroz opoziciju.
@@ -40,6 +41,16 @@ can hand the move back to the opponent. Explain in ONE short sentence (max
 opposition or the king's position in front of the pawn. Reference the move
 itself. Outpost brand voice: no exclamation marks, no emoji, no em dashes, use
 contractions, one idea per sentence, never cheerleading or padded with
+"but"/"unfortunately"/"that said".
+`.trim();
+
+// Opste objasnjenje Stockfish predloga, bez fiksne tehnike.
+const ENGINE_STYLE = `
+You are a chess coach. The app picked this move with an engine. Explain in ONE
+short sentence (max 25-30 words) why it's the right move here, in terms of the
+lesson's idea. Reference the move itself. Never quote engine numbers. Outpost
+brand voice: no exclamation marks, no emoji, no em dashes, use contractions,
+one idea per sentence, never cheerleading or padded with
 "but"/"unfortunately"/"that said". Always answer in English.
 `.trim();
 
@@ -48,7 +59,8 @@ export async function SendHintExplanation(
   suggestedSan: string,
   phase: BoxMethodPhase,
   currentChapterState: ChapterState,
-  technique?: 'kpkOpposition'
+  technique?: 'kpkOpposition' | 'engine',
+  lessonTitle?: string
 ) {
   const model = 'gpt-5.1';
   const previousMessageId =
@@ -62,9 +74,13 @@ export async function SendHintExplanation(
     'SUGGESTED MOVE:\n' +
     suggestedSan +
     '\n\n' +
-    (technique === 'kpkOpposition'
+    (technique === 'engine'
+      ? (lessonTitle ? 'LESSON: ' + lessonTitle + '\n\n' : '') + ENGINE_STYLE
+      : technique === 'kpkOpposition'
       ? KPK_STYLE
-      : PHASE_FRAMING[phase] + '\n\n' + HINT_STYLE);
+      : PHASE_FRAMING[phase] + '\n\n' + HINT_STYLE) +
+    ' ' +
+    coachLanguageLine();
 
   const data = await ai_prompt(question, previousMessageId, model);
   return data;

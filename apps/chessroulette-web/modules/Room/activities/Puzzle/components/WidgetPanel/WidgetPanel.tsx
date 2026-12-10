@@ -24,6 +24,7 @@ type Props = {
   currentChapterState: ChapterState;
   historyBackToStart: () => void;
   puzzleCounter: number;
+  onPuzzleLoaded?: () => void;
   // Board
 
   onImport: PgnInputBoxProps['onChange'];
@@ -65,6 +66,7 @@ export const WidgetPanel = React.forwardRef<TabsRef, Props>(
       onCircleDraw,
       onPuzzleMove,
       puzzleCounter,
+      onPuzzleLoaded,
       onArrowsChange,
       onTakeBack,
       addChessAi,
@@ -97,6 +99,7 @@ export const WidgetPanel = React.forwardRef<TabsRef, Props>(
         chaptersMapIndex={chaptersMapIndex}
         showEngine={showEngine}
         puzzleCounter={puzzleCounter}
+        onPuzzleLoaded={onPuzzleLoaded}
         ref={tabsRef}
         {...chaptersTabProps}
       />

@@ -22,6 +22,8 @@ type Props = {
   /** Lesson.pawnyRating - rejting ove partije; kad je zadat, menja randomMoveChance po potezu. */
   rating?: number;
   ratingConfig?: Lesson['pawnyRating'];
+  /** Lesson.pawnyGuardQueen - potez koji ostavlja damu da visi se menja sigurnim. */
+  guardQueen?: boolean;
 };
 
 /**
@@ -51,6 +53,64 @@ function legalMovesUci(fen: string): string[] {
   } catch {
     return [];
   }
+}
+
+const PIECE_VALUE: Record<string, number> = {
+  p: 1,
+  n: 3,
+  b: 3,
+  r: 5,
+  q: 9,
+  k: 0,
+};
+
+// Dama posle poteza nije napadnuta slabijom figurom i nije napadnuta a nebranjena.
+function queenStaysSafe(fen: string, uci: string): boolean {
+  try {
+    const c = new Chess(fen);
+    const me = c.turn();
+    const them = me === 'w' ? 'b' : 'w';
+    const m = c.move({
+      from: uci.slice(0, 2),
+      to: uci.slice(2, 4),
+      promotion: uci[4] || 'q',
+    });
+    if (m.captured === 'q') return true; // razmena dama je u redu
+    for (const pc of c.board().flat()) {
+      if (!pc || pc.color !== me || pc.type !== 'q') continue;
+      const attackers = c.attackers(pc.square, them);
+      if (!attackers.length) continue;
+      const cheaper = attackers.some((sq) => {
+        const a = c.get(sq);
+        return !!a && a.type !== 'k' && PIECE_VALUE[a.type] < 9;
+      });
+      if (cheaper || c.attackers(pc.square, me).length === 0) return false;
+    }
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+// Ako izabrani potez ostavlja damu, uzmi siguran potez (prednost: najvece uzimanje).
+function guardQueenMove(fen: string, uci: string | null, legal: string[]) {
+  if (!uci || queenStaysSafe(fen, uci)) return uci;
+  const safe = legal.filter((u) => queenStaysSafe(fen, u));
+  if (!safe.length) return uci;
+  const gain = (u: string) => {
+    try {
+      const m = new Chess(fen).move({
+        from: u.slice(0, 2),
+        to: u.slice(2, 4),
+        promotion: u[4] || 'q',
+      });
+      return m.captured ? PIECE_VALUE[m.captured] : 0;
+    } catch {
+      return 0;
+    }
+  };
+  const best = Math.max(...safe.map(gain));
+  return randomOf(safe.filter((u) => gain(u) === best));
 }
 
 function randomOf(moves: string[]): string | null {
@@ -105,6 +165,7 @@ export const PawnyEngine = ({
   randomMoveChance = RANDOM_MOVE_CHANCE,
   rating,
   ratingConfig,
+  guardQueen = false,
 }: Props) => {
   const lastRepliedFenRef = useRef<string | null>(null);
   const onMoveRef = useRef(onMove);
@@ -140,7 +201,8 @@ export const PawnyEngine = ({
     // lastRepliedFenRef se postavlja tek kad potez STVARNO ode - ako cleanup
     // otkaze zakazan potez (rerender tokom "razmisljanja"), sledeci prolaz
     // efekta ga ponovo racuna umesto da tiho preskoci poziciju.
-    const playAfterThinking = (uci: string | null) => {
+    const playAfterThinking = (picked: string | null) => {
+      const uci = guardQueen ? guardQueenMove(fen, picked, legal) : picked;
       if (cancelled || !uci) return;
       thinkTimeoutRef.current = setTimeout(() => {
         lastRepliedFenRef.current = fen;
@@ -197,7 +259,7 @@ export const PawnyEngine = ({
         thinkTimeoutRef.current = null;
       }
     };
-  }, [fen, active, randomMoveChance, rating, ratingConfig]);
+  }, [fen, active, randomMoveChance, rating, ratingConfig, guardQueen]);
 
   return null;
 };

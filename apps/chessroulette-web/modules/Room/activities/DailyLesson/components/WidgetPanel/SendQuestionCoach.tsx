@@ -4,6 +4,8 @@ import { ai_prompt } from '../../util';
 import { analyzePosition, EngineLine } from '../../lessonEngine';
 
 import type { ChapterState } from '../../movex/types';
+import type { Lesson, LessonStep } from '../../lessonDatabase';
+import { coachLanguageLine } from '../../lessonI18n';
 
 const UI_CONTROLS = `
 UI CONTROLS AVAILABLE TO THE USER:
@@ -13,11 +15,11 @@ UI CONTROLS AVAILABLE TO THE USER:
 `.trim();
 
 const COACH_STYLE = `
-You are a chess coach teaching a complete beginner (rating 100-500).
+Pitch the answer at the cohort and rating given in LESSON.
 Lead with the point. One or two short sentences. Go longer only when the question truly needs a step-by-step explanation, and even then stay under four sentences.
 No filler, no restating the question, no "great question", no em dashes.
 Always bold the key point with **double asterisks**: one or two short phrases per answer, such as a move (**Nf3**), a piece (**Queen**), a square (**e4**) or the core idea (**protect your King**). Never bold a whole sentence. Never start the answer with bold text.
-Never use jargon without explaining it. Always answer in English.
+Never use jargon without explaining it.
 `.trim();
 
 // pitanje ne ceka engine duze od ovoga, bez ENGINE bloka ide kao ranije
@@ -32,8 +34,9 @@ const PIECE_LABELS: Record<string, string> = {
   q: 'Queen',
 };
 
+// drugi deo su portugalski, spanski, francuski i nemacki nazivi (bez tour/fou, to su i obicne reci); granica reci se proverava u emphasizeKeyPoints
 const KEY_POINT_REGEX =
-  /\b(?:O-O(?:-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?|Kings?|Queens?|Rooks?|Bishops?|Knights?|Pawns?|checkmate|stalemate)\b/g;
+  /\b(?:O-O(?:-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?|Kings?|Queens?|Rooks?|Bishops?|Knights?|Pawns?|checkmate|stalemate)\b|(?:[Rr]eis?|[Rr]ey(?:es)?|[Rr]ois?|König(?:e)?|[Dd]amas?|[Dd]ames?|Damen|[Tt]orres?|Turm|Türme|[Bb]ispos?|[Aa]lfil(?:es)?|Läufer|[Cc]avalos?|[Cc]aballos?|[Cc]avaliers?|Springer|[Pp]eão|[Pp]eões|[Pp]eón|[Pp]eones|[Pp]ions?|Bauern?|xeque-mate|jaque mate|échec et mat|Schachmatt|afogamento|ahogado|pat|Patt)/g;
 const MAX_KEY_POINTS = 2;
 
 // AI cesto vrati odgovor bez **, pa sami podebljamo do dve poente (potez/polje, figura)
@@ -43,6 +46,9 @@ export function emphasizeKeyPoints(text: string): string {
   let count = 0;
   return text.replace(KEY_POINT_REGEX, (match, offset: number) => {
     if (count >= MAX_KEY_POINTS || offset === 0) return match;
+    // deo duze reci (npr. "dama" u "madama") se ne podebljava
+    const around = text[offset - 1] + (text[offset + match.length] ?? '');
+    if (/\p{L}/u.test(around)) return match;
     // potezi sa brojem (1. e4 e5) su klikabilna dugmad u chatu, ne smeju dobiti **
     if (/\d+\.(?:\.\.)?\s*(?:\S+\s+)?$/.test(text.slice(0, offset)))
       return match;
@@ -95,18 +101,110 @@ export async function SendQuestionCoach(
     prompt +
     '\n\n' +
     'CONTEXT:\n' +
-    'FEN: ' +
-    currentChapterState.displayFen +
-    (lessonContext ? '\n' + lessonContext : '') +
+    buildPositionContext(currentChapterState) +
+    (lessonContext ? '\n\n' + lessonContext : '') +
     (engineContext ? '\n\n' + engineContext : '') +
     '\n\n' +
     COACH_STYLE +
+    '\n' +
+    coachLanguageLine() +
     '\n\n' +
     UI_CONTROLS;
 
   const data = await ai_prompt(question, previusMessageId, model);
 
   return data;
+}
+
+// Pozicija iz movex-a: pocetni i trenutni FEN, PGN, potezi (SAN) i strana korisnika.
+function buildPositionContext(state: ChapterState): string {
+  const moves = mainLineMoves(state);
+  let pgn = '';
+  try {
+    const chess = new Chess(state.notation.startingFen);
+    moves.forEach((m) =>
+      chess.move({ from: m.from, to: m.to, promotion: m.promoteTo })
+    );
+    // samo potezi; startingFen ide posebno
+    pgn = chess
+      .pgn()
+      .replace(/^\[.*\]\s*$/gm, '')
+      .trim();
+  } catch {
+    pgn = '';
+  }
+  const userColor = String(state.orientation).startsWith('b') ? 'b' : 'w';
+  let turn: 'w' | 'b' = 'w';
+  try {
+    turn = new Chess(state.displayFen).turn();
+  } catch {
+    turn = 'w';
+  }
+  return [
+    `startingFen: ${state.notation.startingFen}`,
+    `displayFen: ${state.displayFen}`,
+    `pgn: ${pgn || '(no moves yet)'}`,
+    `history.san: ${JSON.stringify(moves.map((m) => m.san))}`,
+    `orientation: ${colorName(userColor)} (the user plays ${colorName(
+      userColor
+    )})`,
+    `sideToMove: ${colorName(turn)}`,
+  ].join('\n');
+}
+
+const COHORT_RATING: Record<number, string> = {
+  1: '0-600',
+  2: '600-1200',
+  3: '1200-1600',
+};
+
+const plain = (text?: string) => (text ?? '').replace(/\*\*/g, '').trim();
+
+// Lekcija i korak: sta korisnik trenutno resava, bez otkrivanja resenja u tekstu.
+export function buildLessonContext(
+  lesson: Lesson | null,
+  step: LessonStep | null,
+  progress: number,
+  isStepComplete: boolean,
+  displayFen: string
+): string {
+  if (!lesson || !step) return '';
+  const lines = [
+    'LESSON:',
+    `Cohort: level ${lesson.level} (rating ${
+      COHORT_RATING[lesson.level] ?? 'unknown'
+    })`,
+    `Day ${lesson.day}: ${lesson.title}`,
+    `Step type: ${step.kind}`,
+    `Step title: ${plain(step.prompt)}`,
+    `Task shown to the user: ${plain(step.introText)}`,
+    `Step status: ${isStepComplete ? 'solved' : 'in progress'}`,
+  ];
+  if (step.kind === 'quiz' && step.quizOptions?.length) {
+    lines.push(`Answer options: ${JSON.stringify(step.quizOptions)}`);
+    if (!isStepComplete && step.quizCorrectIndex != null) {
+      lines.push(
+        `Correct option (never reveal it before the user answers): ${
+          step.quizOptions[step.quizCorrectIndex]
+        }`
+      );
+    }
+  }
+  const uci = step.solution?.[progress];
+  if (
+    !isStepComplete &&
+    step.kind === 'puzzle' &&
+    uci &&
+    /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)
+  ) {
+    const san = uciToSan(displayFen, uci);
+    if (san !== uci) {
+      lines.push(
+        `Expected next move (never give it away, point to the idea; the Hint button shows it): ${san}`
+      );
+    }
+  }
+  return lines.join('\n');
 }
 
 async function buildEngineContext(state: ChapterState): Promise<string> {

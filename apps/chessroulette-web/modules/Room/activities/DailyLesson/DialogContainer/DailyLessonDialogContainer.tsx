@@ -1,11 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
+import type { GameOutcome } from '../util';
 import Image from 'next/image';
 import { Dialog } from '@app/components/Dialog';
 import { ButtonGreen } from '@app/components/Button/ButtonGreen';
 import { Icon } from '@app/components/Icon/Icon';
 import { dailyLesson } from '../movex';
-import { Lesson, LessonStep, getLessonsPagePath } from '../lessonDatabase';
+import {
+  DiagramMarks,
+  Lesson,
+  LessonStep,
+  getLessonsPagePath,
+} from '../lessonDatabase';
+import { tr } from '../lessonI18n';
 
 // Popup-ovi (ovaj fajl) naglasavaju **bold** ZELENOM bojom umesto obicnog
 // bold-a - za razliku od Conversation.tsx (AI chat) gde ostaje cist bold.
@@ -316,6 +323,75 @@ const MascotIntroBanner = ({
   </div>
 );
 
+// Lessons 2 protivnik (Mia/Alex/Leo): kartica igraca sa portretom, imenom i rejtingom.
+const OpponentIntroCard = ({
+  src,
+  name,
+  tagline,
+  bannerText,
+  subBannerText,
+}: {
+  src: string;
+  name: string;
+  tagline?: string;
+  bannerText: string;
+  subBannerText?: string;
+}) => {
+  const rating = bannerText.match(/\(([\d,]+)\)/)?.[1];
+  return (
+    <div className="relative mx-auto my-3 w-full max-w-[250px]">
+      <div className="op-opp-glow absolute -inset-1 rounded-[22px] bg-[linear-gradient(135deg,#11C6D1,#3FE0E8_45%,#07DA63)] opacity-60 blur-md" />
+      <div className="relative rounded-[20px] p-[2px] bg-[linear-gradient(135deg,#11C6D1,#3FE0E8_45%,#07DA63)]">
+        <div className="relative overflow-hidden rounded-[18px] bg-[#0B1A12]">
+          <div className="relative h-[220px] w-full">
+            <Image
+              src={src}
+              alt={name}
+              fill
+              className="object-cover object-[50%_25%]"
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(11,26,18,0.95))]" />
+            <div className="op-opp-shine pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_30%,rgba(255,255,255,0.18)_45%,transparent_60%)]" />
+            <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#3FE0E8] backdrop-blur">
+              {tr('Your opponent')}
+            </span>
+            {rating && (
+              <span className="absolute right-3 top-3 rounded-full bg-[#11C6D1] px-2.5 py-1 text-[12px] font-extrabold text-[#001008] tabular-nums shadow-[0_4px_14px_rgba(17,198,209,0.45)]">
+                {rating}
+              </span>
+            )}
+          </div>
+          <div className="relative -mt-14 px-4 pb-4 text-left">
+            <div className="flex items-center gap-2">
+              <span className="text-[26px] font-extrabold leading-none text-white">
+                {name}
+              </span>
+              <span className="h-2.5 w-2.5 rounded-full bg-[#07DA63] shadow-[0_0_8px_#07DA63]" />
+            </div>
+            {tagline && (
+              <p className="mt-1 text-[12px] font-bold uppercase tracking-[0.14em] text-[#3FE0E8]">
+                {tagline}
+              </p>
+            )}
+            {subBannerText && (
+              <p className="mt-0.5 text-[11px] font-semibold text-slate-400">
+                {subBannerText}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+      <style>{`
+        @keyframes op-opp-shine { 0% { transform: translateX(-120%); } 55%, 100% { transform: translateX(120%); } }
+        .op-opp-shine { animation: op-opp-shine 3.6s ease-in-out infinite; }
+        @keyframes op-opp-glow { 0%, 100% { opacity: .45; } 50% { opacity: .75; } }
+        .op-opp-glow { animation: op-opp-glow 2.8s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .op-opp-shine, .op-opp-glow { animation: none; } }
+      `}</style>
+    </div>
+  );
+};
+
 // Puni (ne suplji) glifovi - isti kao glyph polje svih ostalih lekcija
 // (Rook ♜, Bishop ♝, King ♚, Knight ♞, Queen ♛, Pawn ♟) - suplji bi na
 // svetloj pozadini nestao.
@@ -397,6 +473,8 @@ const PieceIntroAnimation = ({
   subBannerText,
   mascotSrc,
   mascotFramed,
+  opponentName,
+  opponentTagline,
 }: {
   glyph: string;
   movement:
@@ -416,7 +494,19 @@ const PieceIntroAnimation = ({
   /** Samo za movement:'mascot' - vidi MascotIntroBanner. */
   mascotSrc?: string;
   mascotFramed?: boolean;
+  opponentName?: string;
+  opponentTagline?: string;
 }) => {
+  if (movement === 'mascot' && opponentName && mascotSrc)
+    return (
+      <OpponentIntroCard
+        src={mascotSrc}
+        name={opponentName}
+        tagline={opponentTagline}
+        bannerText={bannerText ?? opponentName}
+        subBannerText={subBannerText}
+      />
+    );
   if (movement === 'knight') return <KnightIntroAnimation glyph={glyph} />;
   if (movement === 'queen') return <QueenIntroAnimation glyph={glyph} />;
   if (movement === 'numbers') return <PieceValuesIntroAnimation />;
@@ -424,7 +514,7 @@ const PieceIntroAnimation = ({
   if (movement === 'mascot')
     return (
       <MascotIntroBanner
-        bannerText={bannerText ?? 'Meet Pawny'}
+        bannerText={bannerText ?? tr('Meet Pawny')}
         subBannerText={subBannerText}
         mascotSrc={mascotSrc}
         framed={mascotFramed}
@@ -432,7 +522,7 @@ const PieceIntroAnimation = ({
     );
   if (movement === 'static')
     return (
-      <StaticIntroBanner glyph={glyph} bannerText={bannerText ?? 'Time!'} />
+      <StaticIntroBanner glyph={glyph} bannerText={bannerText ?? tr('Time!')} />
     );
 
   return (
@@ -562,14 +652,51 @@ const FEN_GLYPHS: Record<string, string> = {
 };
 const FEN_CELL = 26;
 
+const FILES = 'abcdefgh';
+// Veca tabla kad ima oznake, da se natpisi i strelice citaju.
+const FEN_CELL_MARKED = 36;
+// Centar polja (npr. 'e4') u pikselima mini-table.
+const squareCenter = (sq: string, cell: number) => ({
+  x: (FILES.indexOf(sq[0]) + 0.5) * cell,
+  y: (8 - Number(sq[1]) + 0.5) * cell,
+});
+
 // Staticna tabla iz FEN-a za uvodni popup (introSteps.diagramFen).
 const FenDiagram = ({
   fen,
   highlightRank,
+  marks: marksProp,
+  animateMove,
 }: {
   fen: string;
   highlightRank?: number;
+  marks?: DiagramMarks;
+  animateMove?: string;
 }) => {
+  // Petlja: start -> figura klizi -> oznake -> reset.
+  const [phase, setPhase] = useState<'start' | 'moving' | 'done'>('start');
+  useEffect(() => {
+    if (!animateMove) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const run = () => {
+      setPhase('start');
+      timer = setTimeout(() => {
+        setPhase('moving');
+        timer = setTimeout(() => {
+          setPhase('done');
+          timer = setTimeout(run, 2600);
+        }, 800);
+      }, 1000);
+    };
+    run();
+    return () => clearTimeout(timer);
+  }, [animateMove]);
+  const moveFrom = animateMove?.slice(0, 2);
+  const moveTo = animateMove?.slice(2, 4);
+  const marks =
+    animateMove && phase !== 'done' && marksProp
+      ? { ...marksProp, squares: [], arrows: [] }
+      : marksProp;
   const rows = fen
     .split(' ')[0]
     .split('/')
@@ -578,23 +705,39 @@ const FenDiagram = ({
         .split('')
         .flatMap((c) => (/\d/.test(c) ? Array(Number(c)).fill('') : [c]))
     );
+  const cell = marksProp ? FEN_CELL_MARKED : FEN_CELL;
+  const size = cell * 8;
+  const movingPiece = moveFrom
+    ? rows[8 - Number(moveFrom[1])]?.[FILES.indexOf(moveFrom[0])]
+    : '';
+  const moverPos = moveFrom
+    ? squareCenter(phase === 'start' ? moveFrom : moveTo!, cell)
+    : null;
   return (
     <div
-      className="mx-auto my-3 rounded-md overflow-hidden grid grid-cols-8"
-      style={{ width: FEN_CELL * 8 }}
+      className="relative mx-auto my-3 rounded-md overflow-hidden grid grid-cols-8"
+      style={{ width: size }}
     >
       {rows.map((row, r) =>
-        row.map((piece: string, f: number) => {
+        row.map((rawPiece: string, f: number) => {
+          const sq = `${FILES[f]}${8 - r}`;
+          const piece =
+            sq === moveFrom || (sq === moveTo && phase !== 'start')
+              ? ''
+              : rawPiece;
           const dark = (r + f) % 2 === 1;
           const highlighted = highlightRank === 8 - r;
+          const mark = marks?.squares?.find(
+            (m) => m.square === `${FILES[f]}${8 - r}`
+          );
           return (
             <div
               key={`${r}-${f}`}
-              className="flex items-center justify-center leading-none"
+              className="relative flex items-center justify-center leading-none"
               style={{
-                width: FEN_CELL,
-                height: FEN_CELL,
-                fontSize: 21,
+                width: cell,
+                height: cell,
+                fontSize: marksProp ? 29 : 21,
                 background: highlighted
                   ? dark
                     ? 'rgb(96, 170, 98)'
@@ -610,11 +753,244 @@ const FenDiagram = ({
                     : 'none',
               }}
             >
-              {piece ? FEN_GLYPHS[piece.toLowerCase()] : ''}
+              {mark && (
+                <div
+                  className="absolute inset-0"
+                  style={{ background: mark.color }}
+                />
+              )}
+              <span className="relative">
+                {piece ? FEN_GLYPHS[piece.toLowerCase()] : ''}
+              </span>
             </div>
           );
         })
       )}
+      {movingPiece && moverPos && (
+        <div
+          className="absolute flex items-center justify-center leading-none pointer-events-none"
+          style={{
+            width: cell,
+            height: cell,
+            left: moverPos.x - cell / 2,
+            top: moverPos.y - cell / 2,
+            transition:
+              phase === 'start' ? 'none' : 'left 0.7s ease, top 0.7s ease',
+            fontSize: marksProp ? 29 : 21,
+            color:
+              movingPiece === movingPiece.toUpperCase() ? '#fff' : '#14181F',
+            textShadow:
+              movingPiece === movingPiece.toUpperCase()
+                ? '0 0 2px #14181F, 0 0 1px #14181F'
+                : 'none',
+          }}
+        >
+          {FEN_GLYPHS[movingPiece.toLowerCase()]}
+        </div>
+      )}
+      {!!marks?.arrows?.length && (
+        <svg
+          className="absolute inset-0 pointer-events-none"
+          width={size}
+          height={size}
+          viewBox={`0 0 ${size} ${size}`}
+        >
+          {marks.arrows.map((a, i) => {
+            const from = squareCenter(a.from, cell);
+            const to = squareCenter(a.to, cell);
+            const len = Math.hypot(to.x - from.x, to.y - from.y);
+            // Vrh strelice malo pre centra ciljnog polja.
+            const k = (len - cell * 0.3) / len;
+            const end = {
+              x: from.x + (to.x - from.x) * k,
+              y: from.y + (to.y - from.y) * k,
+            };
+            const angle = Math.atan2(to.y - from.y, to.x - from.x);
+            const head = 9;
+            const p1 = {
+              x: end.x - head * Math.cos(angle - 0.5),
+              y: end.y - head * Math.sin(angle - 0.5),
+            };
+            const p2 = {
+              x: end.x - head * Math.cos(angle + 0.5),
+              y: end.y - head * Math.sin(angle + 0.5),
+            };
+            return (
+              <g key={i}>
+                <line
+                  x1={from.x}
+                  y1={from.y}
+                  x2={end.x - 3 * Math.cos(angle)}
+                  y2={end.y - 3 * Math.sin(angle)}
+                  stroke={a.color}
+                  strokeWidth={5}
+                  strokeLinecap="round"
+                />
+                <polygon
+                  points={`${end.x},${end.y} ${p1.x},${p1.y} ${p2.x},${p2.y}`}
+                  fill={a.color}
+                />
+              </g>
+            );
+          })}
+        </svg>
+      )}
+      {marks?.squares
+        ?.filter((m) => m.label)
+        .map((m) => {
+          const c = squareCenter(m.square, cell);
+          // Gruba procena sirine natpisa, da ne ispadne preko ivice table.
+          const half = ((m.label?.length ?? 0) * 5.5 + 8) / 2;
+          const x = Math.min(Math.max(c.x, half + 1), size - half - 1);
+          return (
+            <div
+              key={`label-${m.square}`}
+              className="absolute pointer-events-none"
+              style={{
+                left: x,
+                top: c.y - cell / 2 + 1,
+                transform: 'translateX(-50%)',
+                padding: '0 4px',
+                borderRadius: 9999,
+                background: m.color.replace(/[\d.]+\)$/, '0.95)'),
+                color: '#000',
+                fontSize: 8,
+                lineHeight: '11px',
+                fontWeight: 800,
+                letterSpacing: '0.04em',
+                whiteSpace: 'nowrap',
+                boxShadow: '0 1px 4px rgba(0,0,0,0.45)',
+              }}
+            >
+              {m.label}
+            </div>
+          );
+        })}
+    </div>
+  );
+};
+
+// Graduation test rezultat: krug sa procentom, crta praga i tackica po pitanju.
+const GraduationScore = ({
+  score,
+  maxScore,
+  passThreshold,
+  passed,
+  questionCount,
+  wrongSteps,
+}: {
+  score: number;
+  maxScore: number;
+  passThreshold: number;
+  passed: boolean;
+  questionCount: number;
+  wrongSteps?: Set<number>;
+}) => {
+  const [shown, setShown] = useState(0);
+  const pct = Math.max(0, Math.min(1, score / maxScore));
+  useEffect(() => {
+    const t = setTimeout(() => setShown(pct), 80);
+    return () => clearTimeout(t);
+  }, [pct]);
+  const size = 136;
+  const stroke = 10;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const accent = passed ? '#07DA63' : '#f2358d';
+  // Crta praga (npr. 60%) na obodu kruga, krug pocinje odozgo.
+  const tickAngle = passThreshold * 2 * Math.PI - Math.PI / 2;
+  const tick = (rad: number) => ({
+    x: size / 2 + rad * Math.cos(tickAngle),
+    y: size / 2 + rad * Math.sin(tickAngle),
+  });
+  const tickIn = tick(r - stroke / 2 - 3);
+  const tickOut = tick(r + stroke / 2 + 3);
+  return (
+    <div className="mt-4 w-full flex flex-col items-center">
+      <div className="relative" style={{ width: size, height: size }}>
+        <svg width={size} height={size} className="-rotate-90">
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            fill="none"
+            stroke="rgba(255,255,255,0.08)"
+            strokeWidth={stroke}
+          />
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            fill="none"
+            stroke={accent}
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            strokeDasharray={c}
+            strokeDashoffset={c * (1 - shown)}
+            style={{
+              transition:
+                'stroke-dashoffset 1.4s cubic-bezier(0.22, 1, 0.36, 1)',
+              filter: `drop-shadow(0 0 6px ${accent}88)`,
+            }}
+          />
+        </svg>
+        <svg width={size} height={size} className="absolute inset-0">
+          <line
+            x1={tickIn.x}
+            y1={tickIn.y}
+            x2={tickOut.x}
+            y2={tickOut.y}
+            stroke="#ffffff"
+            strokeOpacity={0.7}
+            strokeWidth={2}
+            strokeLinecap="round"
+          />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span
+            className="text-[32px] font-extrabold leading-none tabular-nums"
+            style={{ color: accent }}
+          >
+            {Math.round(pct * 100)}%
+          </span>
+          <span className="mt-1 text-[11px] text-slate-400 tabular-nums">
+            {Math.round(score * 100) / 100} / {maxScore} {tr('pts')}
+          </span>
+        </div>
+      </div>
+      <p className="mt-2 text-[10px] uppercase tracking-[0.14em] text-slate-500">
+        {tr('Pass mark')} {Math.round(passThreshold * 100)}%
+      </p>
+      <div className="mt-3 flex flex-wrap justify-center gap-[5px]">
+        {Array.from({ length: questionCount }, (_, i) => {
+          const missed = wrongSteps?.has(i);
+          return (
+            <span
+              key={i}
+              title={`Q${i + 1}`}
+              className="h-[10px] w-[10px] rounded-full animate-fadeIn"
+              style={{
+                animationDelay: `${300 + i * 60}ms`,
+                animationFillMode: 'both',
+                background: missed ? '#f2358d' : '#07DA63',
+                boxShadow: missed
+                  ? '0 0 6px rgba(242,53,141,0.5)'
+                  : '0 0 6px rgba(7,218,99,0.5)',
+              }}
+            />
+          );
+        })}
+      </div>
+      <div className="mt-2 flex items-center gap-3 text-[10px] text-slate-500">
+        <span className="flex items-center gap-1">
+          <span className="h-[6px] w-[6px] rounded-full bg-[#07DA63]" />
+          {tr('First try')}
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="h-[6px] w-[6px] rounded-full bg-[#f2358d]" />
+          {tr('Missed or retried')}
+        </span>
+      </div>
     </div>
   );
 };
@@ -681,6 +1057,64 @@ const CastlingDiagram = ({
   );
 };
 
+// Zavrsni popup posle partije protiv bota: ton po rezultatu, savet iz same partije posle poraza.
+function buildGameEnd(o: GameOutcome, name: string) {
+  if (o.result === 'win')
+    return {
+      title: `You beat ${name}.`,
+      titleClass: 'text-[#07DA63]',
+      body: `**Full game, no hints, and you won it.** ${o.moves} moves.`,
+    };
+  if (o.result === 'draw')
+    return {
+      title: `Draw with ${name}.`,
+      titleClass: 'text-[#11C6D1]',
+      body: '**Nobody broke.** Next time, look for the move that tips it.',
+    };
+  // Corner rule: 3+ poraza zaredom, bez saveta i bez ostrine.
+  if (o.lossStreak >= 3)
+    return {
+      title: `${name} took this one.`,
+      titleClass: 'text-[#f2358d]',
+      body: 'Rough run. **Every strong player has been through one.** Take a breath, then one more game.',
+    };
+  const takeaway =
+    o.queenLostAt !== null
+      ? `Your queen fell on move ${o.queenLostAt}. **Before every move, check what his pieces attack.**`
+      : !o.castled && o.moves >= 10
+      ? 'You never castled. **Next game, get your king safe early.**'
+      : '**Open Game Review** and find the one move where it turned.';
+  return {
+    title: `${name} took this one.`,
+    titleClass: 'text-[#f2358d]',
+    body: `Every loss leaves a clue. ${takeaway}`,
+  };
+}
+
+const GameEndBadge = ({ outcome }: { outcome: GameOutcome }) => {
+  const r = outcome.result;
+  const score = r === 'win' ? '1-0' : r === 'loss' ? '0-1' : '½-½';
+  const color = r === 'win' ? '#07DA63' : r === 'loss' ? '#f2358d' : '#11C6D1';
+  return (
+    <div className="mb-3 flex items-center gap-3 animate-fadeIn">
+      <span
+        className={`inline-block text-5xl leading-none ${
+          r === 'loss' ? 'animate-kingFall' : ''
+        }`}
+        style={{ color }}
+      >
+        {r === 'win' ? '♛' : r === 'loss' ? '♔' : '♔♚'}
+      </span>
+      <span
+        className="rounded-full px-3 py-1 text-lg font-extrabold tabular-nums"
+        style={{ color, border: `2px solid ${color}` }}
+      >
+        {score}
+      </span>
+    </div>
+  );
+};
+
 export type DailyLessonDialogContainerProps = {
   lesson: Lesson | null;
   step: LessonStep | null;
@@ -706,6 +1140,8 @@ export type DailyLessonDialogContainerProps = {
   onDismissPreStepIntro: () => void;
   /** Indeksi kviz koraka odgovorenih netacno - koristi se za lesson.scoreSummary na kraju. */
   wrongQuizSteps?: Set<number>;
+  /** Rezultat partije protiv bota: zavrsni popup bira ton (pobeda/poraz/remi). */
+  gameOutcome?: GameOutcome | null;
 };
 
 export const DailyLessonDialogContainer = ({
@@ -724,6 +1160,7 @@ export const DailyLessonDialogContainer = ({
   preStepIntro,
   onDismissPreStepIntro,
   wrongQuizSteps,
+  gameOutcome,
 }: DailyLessonDialogContainerProps) => {
   const firedForRef = useRef<string | null>(null);
   // Visestepeni uvodni popup (lesson.introSteps) - lokalni UI-only indeks,
@@ -741,6 +1178,9 @@ export const DailyLessonDialogContainer = ({
     // nema ni popup-a, pa ni konfeta ne treba da bude.
     if (!lessonState.popup || !step || !lessonState.completed) return;
     if (firedForRef.current === step.id) return;
+    // Partija protiv bota: konfeti samo za pobedu.
+    if (step.kind === 'freePlay' && gameOutcome && gameOutcome.result !== 'win')
+      return;
     firedForRef.current = step.id;
 
     confetti({
@@ -749,7 +1189,7 @@ export const DailyLessonDialogContainer = ({
       spread: 170,
       origin: { y: 0.6 },
     });
-  }, [lessonState.popup, lessonState.completed, step]);
+  }, [lessonState.popup, lessonState.completed, step, gameOutcome]);
 
   useEffect(() => {
     if (!lessonState.popup) firedForRef.current = null;
@@ -776,6 +1216,8 @@ export const DailyLessonDialogContainer = ({
               <FenDiagram
                 fen={introStep.diagramFen}
                 highlightRank={introStep.diagramHighlightRank}
+                marks={introStep.diagramMarks}
+                animateMove={introStep.diagramMove}
               />
             ) : (
               <PieceIntroAnimation
@@ -785,13 +1227,22 @@ export const DailyLessonDialogContainer = ({
                 subBannerText={lesson.piece.subBannerText}
                 mascotSrc={lesson.pawnyAvatar}
                 mascotFramed={lesson.pawnyAvatarFramed}
+                opponentName={lesson.opponentName}
+                opponentTagline={lesson.opponentTagline}
               />
             )}
-            <p className="text-slate-300 text-sm text-center leading-relaxed">
+            <p
+              key={introStepIndex}
+              className={
+                introStep?.big
+                  ? 'animate-fadeIn text-slate-200 text-[20px] font-medium text-center leading-snug min-h-[84px]'
+                  : 'text-slate-300 text-sm font-normal text-center leading-relaxed'
+              }
+            >
               {renderMarkdownInline(introStep?.text ?? lesson.intro.text)}
             </p>
             {introStep?.bullets && introStep.bullets.length > 0 && (
-              <ul className="mt-3 w-full text-slate-300 text-sm space-y-1.5">
+              <ul className="mt-3 w-full text-slate-300 text-sm font-normal space-y-1.5">
                 {introStep.bullets.map((bullet, i) => (
                   <li key={i} className="flex items-start gap-2">
                     <span className="text-[#07DA63] mt-0.5">•</span>
@@ -814,7 +1265,7 @@ export const DailyLessonDialogContainer = ({
                 }}
               >
                 <Icon name="PlayIcon" kind="outline" className="h-6 w-6" />
-                {introStep?.buttonText ?? "Let's start"}
+                {introStep?.buttonText ?? tr("Let's start")}
                 <span className="pointer-events-none absolute bottom-0 left-1/2 h-[2px] w-2/3 -translate-x-1/2 rounded-full bg-gradient-to-r from-transparent via-[#07DA63] to-transparent opacity-80 transition-opacity group-hover:opacity-100" />
               </button>
             ) : (
@@ -832,7 +1283,7 @@ export const DailyLessonDialogContainer = ({
                   }
                 }}
               >
-                &nbsp;{introStep?.buttonText ?? "Let's start"}
+                &nbsp;{introStep?.buttonText ?? tr("Let's start")}
               </ButtonGreen>
             )}
           </div>
@@ -859,6 +1310,7 @@ export const DailyLessonDialogContainer = ({
               <FenDiagram
                 fen={preStepIntro.diagramFen}
                 highlightRank={preStepIntro.diagramHighlightRank}
+                marks={preStepIntro.diagramMarks}
               />
             )}
             <p className="text-slate-300 text-sm text-center leading-relaxed">
@@ -957,27 +1409,43 @@ export const DailyLessonDialogContainer = ({
   // Popup se prikazuje SAMO na pocetku (intro, iznad) i na samom kraju cele
   // lekcije - medjukoraci (i pojedinacni mat u primeru) vise nemaju
   // prekidajuci popup, samo konfeti (efekat ispod) + inline "Next" u chatu.
+  const gameEnd =
+    lessonState.popup &&
+    lessonState.completed &&
+    step?.kind === 'freePlay' &&
+    gameOutcome &&
+    lesson?.opponentName
+      ? buildGameEnd(gameOutcome, lesson.opponentName)
+      : null;
+
   if (lessonState.popup && step && lessonState.completed) {
     return (
       <Dialog
         title={
           <span
-            className={`font-bold animate-pulse ${
-              graduationResult && !graduationResult.passed
+            className={`font-bold ${gameEnd ? '' : 'animate-pulse'} ${
+              gameEnd
+                ? gameEnd.titleClass
+                : graduationResult && !graduationResult.passed
                 ? 'text-[#f2358d]'
                 : 'text-[#07DA63]'
             }`}
           >
-            {graduationResult
+            {gameEnd
+              ? gameEnd.title
+              : graduationResult
               ? graduationResult.title
-              : lesson?.endScreenTitle ?? 'Lesson complete! 🎉'}
+              : lesson?.endScreenTitle ?? tr('Lesson complete! 🎉')}
           </span>
         }
         content={
           <div className="flex flex-col px-4 py-2 items-center">
+            {gameEnd && <GameEndBadge outcome={gameOutcome!} />}
             <p className="text-slate-300 text-sm text-center leading-relaxed">
               {renderMarkdownInline(
-                graduationResult
+                gameEnd
+                  ? gameEnd.body
+                  : graduationResult
                   ? graduationResult.body
                   : lesson?.endScreenText ?? step.doneText
               )}
@@ -985,7 +1453,7 @@ export const DailyLessonDialogContainer = ({
             {scoreTier && (
               <div className="mt-3 w-full border border-[#07DA63]/30 bg-[#07DA63]/[0.07] rounded-xl px-3 py-2.5 text-center">
                 <p className="text-[#07DA63] text-xs font-bold tracking-wide uppercase">
-                  {scoreTier.correctCount}/{scoreTier.total} correct ·{' '}
+                  {scoreTier.correctCount}/{scoreTier.total} {tr('correct')} ·{' '}
                   {scoreTier.title}
                 </p>
                 <p className="text-slate-300 text-xs mt-1">
@@ -993,32 +1461,42 @@ export const DailyLessonDialogContainer = ({
                 </p>
               </div>
             )}
-            {graduationResult && (
-              <div className="mt-3 w-full border border-[#07DA63]/30 bg-[#07DA63]/[0.07] rounded-xl px-3 py-2.5 text-center">
-                <p className="text-[#07DA63] text-xs font-bold tracking-wide uppercase">
-                  {Math.round(lessonState.score * 100) / 100} /{' '}
-                  {lesson?.graduationTest?.maxScore} points
-                </p>
-              </div>
+            {graduationResult && lesson?.graduationTest && (
+              <GraduationScore
+                score={lessonState.score}
+                maxScore={lesson.graduationTest.maxScore}
+                passThreshold={lesson.graduationTest.passThreshold}
+                passed={graduationResult.passed}
+                questionCount={
+                  lesson.steps.filter((st) => !st.excludeFromProgress).length
+                }
+                wrongSteps={wrongQuizSteps}
+              />
             )}
-            <div className="mt-3 flex items-center gap-4 text-xs text-slate-400">
+            <div
+              className={`mt-3 items-center gap-4 text-xs text-slate-400 ${
+                gameEnd ? 'hidden' : 'flex'
+              }`}
+            >
               <span className="flex items-center gap-1">
                 <Icon name="LightBulbIcon" kind="outline" className="h-4 w-4" />
-                {lessonState.totalHints} hint
-                {lessonState.totalHints !== 1 ? 's' : ''}
+                {lessonState.totalHints}{' '}
+                {tr(lessonState.totalHints !== 1 ? 'hints' : 'hint')}
               </span>
               <span className="flex items-center gap-1">
                 <Icon name="XMarkIcon" kind="outline" className="h-4 w-4" />
-                {errorCount} error
-                {errorCount !== 1 ? 's' : ''}
+                {errorCount} {tr(errorCount !== 1 ? 'errors' : 'error')}
               </span>
             </div>
             {/* "Mastered ... today" tagline ne odgovara jednom ocenjenom
                 testu (graduationTest) - preskace se tamo. */}
-            {!graduationResult && (
+            {!graduationResult && !gameEnd && (
               <p className="text-slate-400 text-xs text-center mt-3">
-                You mastered the {lesson?.piece.name ?? 'piece'} today. Come
-                back tomorrow for the next lesson!
+                {tr(
+                  `You mastered the ${
+                    lesson?.piece.name ?? 'piece'
+                  } today. Come back tomorrow for the next lesson!`
+                )}
               </p>
             )}
             {/* Neke lekcije (npr. Day 13 Openings) zamenjuju standardni red
@@ -1031,115 +1509,119 @@ export const DailyLessonDialogContainer = ({
                 ? graduationResult.buttons
                 : lesson?.endScreenButtons
             ) ? (
-              (graduationResult
-                ? graduationResult.buttons
-                : lesson!.endScreenButtons!
-              ).map((btn, i) => (
-                <ButtonGreen
-                  key={btn.label}
-                  icon={
-                    btn.action === 'repeat'
-                      ? 'ArrowPathIcon'
-                      : btn.action === 'done'
-                      ? 'CheckIcon'
-                      : btn.action === 'review'
-                      ? 'ChartBarIcon'
-                      : btn.action === 'play'
-                      ? 'PlayIcon'
-                      : btn.action === 'testOpening'
-                      ? 'AcademicCapIcon'
-                      : btn.action === 'nextLesson' ||
-                        btn.action === 'placeholder'
-                      ? 'ArrowRightIcon'
-                      : 'LightBulbIcon'
-                  }
-                  iconKind="outline"
-                  size="lg"
-                  className="w-full text-[16px] h-[44px] rounded-[22px]"
-                  style={{
-                    marginTop: i === 0 ? 20 : 12,
-                    // isti zeleni Next Lesson kao na standardnom End Screen-u
-                    ...(btn.action === 'nextLesson' && onNextLesson
-                      ? {
-                          backgroundColor: 'rgba(7, 218, 99)',
-                          color: '#000000',
-                        }
-                      : {}),
-                    ...(btn.action === 'placeholder' ? { opacity: 0.45 } : {}),
-                  }}
-                  disabled={btn.action === 'nextLesson' && !onNextLesson}
-                  tooltip={
-                    btn.action === 'placeholder'
-                      ? (btn as { tooltip?: string }).tooltip ?? 'Coming soon'
-                      : btn.action === 'nextLesson' && !onNextLesson
-                      ? 'More lessons coming soon'
-                      : undefined
-                  }
-                  onClick={
-                    btn.action === 'repeat'
-                      ? () => {
-                          onDismissCelebration();
-                          onRepeatLesson();
-                        }
-                      : btn.action === 'done'
-                      ? () => {
-                          window.location.href = getLessonsPagePath(lesson?.id);
-                        }
-                      : btn.action === 'review'
-                      ? onGameReview
-                      : btn.action === 'play'
-                      ? () => {
-                          // Vodi na Play (matchmaking) stranicu glavne
-                          // web-app, isto kao postojece "Home" dugme u
-                          // Puzzle aktivnosti (puzzleAi), samo druga ruta.
-                          window.location.href =
-                            'https://app.outpostchess.com/intsearch';
-                        }
-                      : btn.action === 'testOpening'
-                      ? () => {
-                          onDismissCelebration();
-                          onTestOpening?.();
-                        }
-                      : btn.action === 'nextLesson'
-                      ? onNextLesson
-                      : () =>
-                          setPlaceholderNote(
-                            (btn as { tooltip?: string }).tooltip ??
-                              'Coming soon'
-                          )
-                  }
-                >
-                  &nbsp;{btn.label}
-                </ButtonGreen>
-              ))
+              (
+                (graduationResult
+                  ? graduationResult.buttons
+                  : lesson!.endScreenButtons!) as {
+                  label: string;
+                  action: string;
+                  tooltip?: string;
+                }[]
+              )
+                // Next Lesson samo bez PRO-a (paywall); sledecu lekciju inace otvara spisak lekcija
+                .filter((btn) => btn.action !== 'nextLesson' || !!onNextLesson)
+                .map((btn, i) => (
+                  <ButtonGreen
+                    key={btn.label}
+                    icon={
+                      btn.action === 'repeat'
+                        ? 'ArrowPathIcon'
+                        : btn.action === 'done'
+                        ? 'CheckIcon'
+                        : btn.action === 'review'
+                        ? 'ChartBarIcon'
+                        : btn.action === 'play'
+                        ? 'PlayIcon'
+                        : btn.action === 'testOpening'
+                        ? 'AcademicCapIcon'
+                        : btn.action === 'nextLesson' ||
+                          btn.action === 'placeholder'
+                        ? 'ArrowRightIcon'
+                        : 'LightBulbIcon'
+                    }
+                    iconKind="outline"
+                    size="lg"
+                    className="w-full text-[16px] h-[44px] rounded-[22px]"
+                    style={{
+                      marginTop: i === 0 ? 20 : 12,
+                      // isti zeleni Next Lesson kao na standardnom End Screen-u
+                      ...(btn.action === 'nextLesson' && onNextLesson
+                        ? {
+                            backgroundColor: 'rgba(7, 218, 99)',
+                            color: '#000000',
+                          }
+                        : {}),
+                      ...(btn.action === 'placeholder'
+                        ? { opacity: 0.45 }
+                        : {}),
+                    }}
+                    disabled={btn.action === 'nextLesson' && !onNextLesson}
+                    tooltip={
+                      btn.action === 'placeholder'
+                        ? (btn as { tooltip?: string }).tooltip ??
+                          tr('Coming soon')
+                        : btn.action === 'nextLesson' && !onNextLesson
+                        ? tr('More lessons coming soon')
+                        : undefined
+                    }
+                    onClick={
+                      btn.action === 'repeat'
+                        ? () => {
+                            onDismissCelebration();
+                            onRepeatLesson();
+                          }
+                        : btn.action === 'done'
+                        ? () => {
+                            window.location.href = getLessonsPagePath(
+                              lesson?.id
+                            );
+                          }
+                        : btn.action === 'review'
+                        ? onGameReview
+                        : btn.action === 'play'
+                        ? () => {
+                            // Vodi na Play (matchmaking) stranicu glavne
+                            // web-app, isto kao postojece "Home" dugme u
+                            // Puzzle aktivnosti (puzzleAi), samo druga ruta.
+                            window.location.href =
+                              'https://app.outpostchess.com/intsearch';
+                          }
+                        : btn.action === 'testOpening'
+                        ? () => {
+                            onDismissCelebration();
+                            onTestOpening?.();
+                          }
+                        : btn.action === 'nextLesson'
+                        ? onNextLesson
+                        : () =>
+                            setPlaceholderNote(
+                              (btn as { tooltip?: string }).tooltip ??
+                                tr('Coming soon')
+                            )
+                    }
+                  >
+                    &nbsp;{btn.label}
+                  </ButtonGreen>
+                ))
             ) : (
               <>
-                {/* Next Lesson ostaje uvek u End Screen-u, i kad sledeca
-                    lekcija jos ne postoji u bazi - samo se ugasi dok se ne
-                    doda (Path 1, 31 lekcija ukupno), ne zeli se da se ceo red
-                    dugmadi pomera. */}
-                <ButtonGreen
-                  icon="ArrowRightIcon"
-                  iconKind="outline"
-                  size="lg"
-                  className="w-full text-[16px] h-[44px] rounded-[22px] transition-[filter,transform] duration-150 hover:brightness-110 hover:scale-[1.02] active:scale-[0.98]"
-                  style={
-                    onNextLesson
-                      ? {
-                          marginTop: 20,
-                          backgroundColor: 'rgba(7, 218, 99)',
-                          color: '#000000',
-                        }
-                      : { marginTop: 20 }
-                  }
-                  disabled={!onNextLesson}
-                  tooltip={
-                    onNextLesson ? undefined : 'More lessons coming soon'
-                  }
-                  onClick={onNextLesson}
-                >
-                  &nbsp;Next Lesson
-                </ButtonGreen>
+                {/* Next Lesson samo bez PRO-a (paywall); PRO vidi Repeat i Done, sledecu otvara spisak lekcija */}
+                {onNextLesson && (
+                  <ButtonGreen
+                    icon="ArrowRightIcon"
+                    iconKind="outline"
+                    size="lg"
+                    className="w-full text-[16px] h-[44px] rounded-[22px] transition-[filter,transform] duration-150 hover:brightness-110 hover:scale-[1.02] active:scale-[0.98]"
+                    style={{
+                      marginTop: 20,
+                      backgroundColor: 'rgba(7, 218, 99)',
+                      color: '#000000',
+                    }}
+                    onClick={onNextLesson}
+                  >
+                    &nbsp;{tr('Next Lesson')}
+                  </ButtonGreen>
+                )}
                 <ButtonGreen
                   icon="ArrowPathIcon"
                   iconKind="outline"
@@ -1151,7 +1633,7 @@ export const DailyLessonDialogContainer = ({
                     onRepeatLesson();
                   }}
                 >
-                  &nbsp;Repeat
+                  &nbsp;{tr('Repeat')}
                 </ButtonGreen>
                 <ButtonGreen
                   icon="CheckIcon"
@@ -1163,7 +1645,7 @@ export const DailyLessonDialogContainer = ({
                     window.location.href = getLessonsPagePath(lesson?.id);
                   }}
                 >
-                  &nbsp;Done
+                  &nbsp;{tr('Done')}
                 </ButtonGreen>
               </>
             )}

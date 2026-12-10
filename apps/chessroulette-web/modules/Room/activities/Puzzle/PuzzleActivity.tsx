@@ -13,6 +13,7 @@ import { TabsRef } from '@app/components/Tabs';
 import { ResizableDesktopLayout } from '@app/templates/ResizableDesktopLayout';
 import { usePuzzleActivitySettings } from './hooks/usePuzzleActivitySettings';
 import { getSubscribeInfo } from './util';
+import { getProductLabel, isProSubscription } from '@app/modules/User';
 import { PuzzleDialogContainer } from './DialogContainer/PuzzleDialogContainer';
 import { enqueueMovexUpdate } from './util';
 import PuzzleScore from './components/WidgetPanel/PuzzleScore';
@@ -61,6 +62,9 @@ export const PuzzleActivity = ({
   const [playerNames, setPlayerNames] = useState(Array<string>);
   const [canFreePlay, setCanFreePlay] = useState(false);
   const [puzzleCounter, setPuzzleCounter] = useState(0);
+  // Next Puzzle: ref je trenutna brava za dvoklik, state za dugme/loader u dijalogu
+  const [puzzleLoading, setPuzzleLoading] = useState(false);
+  const puzzleLoadingRef = useRef(false);
   const [wrongSquare, setWrongSquare] = useState<string | null>(null);
   const { isMobile, isTablet } = useIsTablet();
   const wrongMoveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
@@ -123,7 +127,14 @@ export const PuzzleActivity = ({
     setCanFreePlay(canPlay);
   };
   const handlePuzzleRequest = () => {
-    setPuzzleCounter(puzzleCounter + 1);
+    if (puzzleLoadingRef.current) return;
+    puzzleLoadingRef.current = true;
+    setPuzzleLoading(true);
+    setPuzzleCounter((c) => c + 1);
+  };
+  const handlePuzzleLoaded = () => {
+    puzzleLoadingRef.current = false;
+    setPuzzleLoading(false);
   };
 
   const clearIllegalMoveHint = () => {
@@ -188,8 +199,10 @@ export const PuzzleActivity = ({
                 )
               }
               newPuzzleRequest={handlePuzzleRequest}
+              puzzleLoading={puzzleLoading}
               canFreePlay={canFreePlay}
               currentChapter={currentChapter}
+              isPro={isProSubscription(getProductLabel(userData))}
             />
             <div className="scroll-overflow">
               {currentChapter.chessAiMode.mode !== 'review' && (
@@ -457,6 +470,7 @@ export const PuzzleActivity = ({
               )
             }
             puzzleCounter={puzzleCounter}
+            onPuzzleLoaded={handlePuzzleLoaded}
             onCanPlayChange={(payload) => onCanPlayChange(payload)}
             historyBackToStart={historyBackToStart}
             userData={userData}

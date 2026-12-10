@@ -28,6 +28,13 @@ import { CircleDrawTuple, ArrowsMap } from '@app/components/Chessboard/types';
 import { PgnInputBoxProps } from '@app/components/PgnInputBox/PgnInputBox';
 import { ImportDialogContainer } from '../../DialogContainer/ImportDialogContainer';
 import { Paywall } from '@app/components/Paywall/Paywall';
+import { Dialog } from '@app/components/Dialog';
+import {
+  clearLessonGate,
+  getLessonUnlock,
+  lessonGateCohort,
+  lessonsUrl,
+} from '@app/modules/Room/activities/Puzzle/util';
 import ConversationReview from './GameReview/ConversationReview';
 
 import { Square, Chess } from 'chess.js';
@@ -39,7 +46,10 @@ import {
 import { ChaptersTabProps } from '../../chapters/ChaptersTab';
 import { useWidgetPanelTabsNavAsSearchParams } from '../useWidgetPanelTabsNav';
 
-import { SendQuestionReview } from './GameReview/SendQuestionReview';
+import {
+  SendQuestionReview,
+  type ReviewEngineContext,
+} from './GameReview/SendQuestionReview';
 import { CheckPiece } from './CheckPiece';
 import { ChessEngineProbabilityCalc } from '@app/modules/ChessEngine/components/ChessEngineCalculator';
 import { EvalBar } from '@app/modules/ChessEngine/components/EvalBar';
@@ -156,6 +166,12 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
       subtitle:
         "That's your free Game Review for today! Want more? Unlock unlimited Analysis mode",
     });
+    // kohorta cija je sledeca lekcija otkljucana ovim review-om (dijalog "Back to Lessons")
+    const [lessonUnlockedCohort, setLessonUnlockedCohort] = useState<
+      number | null
+    >(null);
+    const lessonPopupTimerRef = useRef<ReturnType<typeof setTimeout>>();
+    useEffect(() => () => clearTimeout(lessonPopupTimerRef.current), []);
     const [isOutpostWebViewAndroid, setIsOutpostWebViewAndroid] =
       useState(false);
     const [isOutpostWebViewIos, setIsOutpostWebViewIos] = useState(false);
@@ -337,6 +353,14 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
       currentChapterState.displayFen.split(' ')[1] ===
       currentChapterState.orientation;
 
+    // zivi engine za poziciju na tabli, ide u kontekst za AI
+    const engineContext: ReviewEngineContext = {
+      moveLan,
+      scoreCP,
+      engineLines: displayedLineSans,
+      isEngineComputing: isComputingLines,
+    };
+
     const checkAnswerGPT = async (data: any, predefined?: string) => {
       if (data == 'ai_daily_limit_reached') {
         setPulseDot(false);
@@ -426,9 +450,7 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
       const data = await SendQuestionReview(
         question,
         currentChapterState,
-        moveSan,
-        moveLan,
-        scoreCP
+        engineContext
       );
 
       if (data) {
@@ -684,7 +706,11 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
         setPulseDot(true);
       }, 500);
       const question = 'Find my worst move.';
-      const data = await SendQuestionReview(question, currentChapterState);
+      const data = await SendQuestionReview(
+        question,
+        currentChapterState,
+        engineContext
+      );
       if (data) {
         setPulseDot(false);
       }
@@ -701,14 +727,11 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
         setPulseDot(true);
       }, 500);
       const question =
-        'Analize user opening. Maybe say somethig you recognize.Pop up if there were any wrong or very good moves by the user';
+        'How was my opening? Name it if you recognize it and point to my best or worst move in it.';
       const data = await SendQuestionReview(
         question,
         currentChapterState,
-        undefined,
-        undefined,
-        undefined,
-        true
+        engineContext
       );
       if (data) {
         setPulseDot(false);
@@ -752,6 +775,23 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
         originalPGN: pgn,
       });
       await analizeMatch(pgn);
+    };
+
+    // dosao sa lekcija (kolacic lessonGate): posle review-a proveri uslov partija + review, kao /lessons
+    const checkLessonGate = async () => {
+      const cohort = lessonGateCohort();
+      if (cohort === null) return;
+      const u = await getLessonUnlock();
+      if (!u) return;
+      // uslov vazi samo kad su danas zavrsene tacno 2 lekcije (bez probne)
+      if (Number(u.today_count) !== 2 || u.hook_today) return clearLessonGate();
+      if (!(Number(u.games) > 0 && Number(u.reviews) > 0)) return;
+      clearLessonGate();
+      // 30s da korisnik prvo pogleda review
+      lessonPopupTimerRef.current = setTimeout(
+        () => setLessonUnlockedCohort(cohort),
+        30_000
+      );
     };
 
     const analizeMatch = async (pgnOverride?: string) => {
@@ -834,7 +874,8 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
               ].idResponse,
           },
         });
-        reviewMetrics();
+        // lekcije broje review tek kad review_metrics zavrsi
+        reviewMetrics().then(checkLessonGate);
       }
     };
     // When the room is opened with ?pgn=... and lands directly in 'review'
@@ -867,6 +908,33 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
           title={gameReviewPaywallConfig.title}
           subtitle={gameReviewPaywallConfig.subtitle}
         />
+        {lessonUnlockedCohort !== null && (
+          <Dialog
+            title="🔓 Next lesson unlocked!"
+            hasCloseButton
+            onClose={() => setLessonUnlockedCohort(null)}
+            content={
+              <div className="flex flex-col gap-4 items-center w-full">
+                <ButtonGreen
+                  size="lg"
+                  className="w-full text-[16px] h-[44px] rounded-[22px]"
+                  onClick={() => {
+                    window.location.href = lessonsUrl(lessonUnlockedCohort);
+                  }}
+                >
+                  📚 Back to Lessons
+                </ButtonGreen>
+                <ButtonGreen
+                  size="lg"
+                  className="w-full text-[16px] h-[44px] rounded-[22px]"
+                  onClick={() => setLessonUnlockedCohort(null)}
+                >
+                  Keep reviewing
+                </ButtonGreen>
+              </div>
+            }
+          />
+        )}
         {stockfish && (
           <StockFishEngineAI
             ratingEngine={ratingEngine}

@@ -1,4 +1,66 @@
 import Cookies from 'js-cookie';
+
+// stranica kohorte na web app-u; mobilni app presrece tu adresu i otvara svoj ekran
+export const lessonsUrl = (cohort: number): string => {
+  const { hostname, protocol } = window.location;
+  const origin = hostname.startsWith('play.')
+    ? 'https://test-app.outpostchess.com'
+    : hostname.endsWith('outpostchess.com')
+    ? 'https://app.outpostchess.com'
+    : `${protocol}//${hostname}:8080`;
+  return `${origin}/lessons/${cohort}`;
+};
+
+// puzzle otvoren iz lekcija (?lessons=N): izlaz vodi nazad na /lessons/N, inace null
+export const lessonsReturnUrl = (): string | null => {
+  if (typeof window === 'undefined') return null;
+  const n = new URLSearchParams(window.location.search).get('lessons');
+  if (!n || !/^\d+$/.test(n)) return null;
+  return lessonsUrl(Number(n));
+};
+
+// red servisa lesson_unlock_status (today_count, hook_today, puzzles, games, reviews), isti kao na /lessons
+export async function getLessonUnlock(): Promise<Record<string, any> | null> {
+  const token = Cookies.get('sessionToken');
+  if (!token) return null;
+  try {
+    const response = await fetch(
+      process.env.NEXT_PUBLIC_API_WEB + 'lesson_unlock_status',
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    if (!response.ok) return null;
+    const text = await response.text();
+    const data = text ? JSON.parse(text) : null;
+    return (Array.isArray(data) ? data[0] : data) || null;
+  } catch (error) {
+    return null;
+  }
+}
+
+// broj puzzli za dnevni uslov lekcija
+export async function getLessonPuzzles(): Promise<number | null> {
+  const row = await getLessonUnlock();
+  return row ? Number(row.puzzles) || 0 : null;
+}
+
+// kolacic lessonGate=N: lekcije ga postave na "Play now!" (uslov partija + review), vazi do ponoci
+const LESSON_GATE_COOKIE = 'lessonGate';
+
+export const lessonGateCohort = (): number | null => {
+  const v = Cookies.get(LESSON_GATE_COOKIE);
+  return v && /^\d+$/.test(v) ? Number(v) : null;
+};
+
+// brise se pod svakim domenom pod kojim je mogao biti postavljen (web, mobilni, lokalno)
+export const clearLessonGate = () => {
+  Cookies.remove(LESSON_GATE_COOKIE, { path: '/' });
+  Cookies.remove(LESSON_GATE_COOKIE, { path: '/', domain: '.outpostchess.com' });
+  Cookies.remove(LESSON_GATE_COOKIE, {
+    path: '/',
+    domain: window.location.hostname,
+  });
+};
+
 export type ContainerDimensions = {
   width: number;
   height: number;

@@ -8,13 +8,16 @@ import { useExtraBottomGap } from '@app/hooks/useExtraBottomGap';
 import type { ChapterState, Message, UserData, dailyLesson } from '../../movex';
 import type { Lesson, LessonStep } from '../../lessonDatabase';
 import { MAX_HINTS_PER_STEP } from '../../lessonDatabase';
+import { tr } from '../../lessonI18n';
 import Conversation from './Conversation';
 import {
   SendQuestionCoach,
+  buildLessonContext,
   emphasizeKeyPoints,
   prepareEngineContext,
 } from './SendQuestionCoach';
 import { FreePlayControls } from './FreePlayControls';
+import { StepDoneGlow } from '../StepDoneGlow';
 
 /**
  * Koliko dugo Next dugme puni "pilulicu" pre nego sto samo ucita sledeci
@@ -190,6 +193,8 @@ export type DailyLessonWidgetPanelProps = {
   onResign: () => void;
   /** Bar jedna cela runda (korisnik + Pawny) odigrana - ima sta da se vrati. */
   canTakeBack: boolean;
+  /** Vidi Conversation.pulseTaskKey. */
+  pulseTaskKey?: number;
 };
 
 export const DailyLessonWidgetPanel = ({
@@ -217,6 +222,7 @@ export const DailyLessonWidgetPanel = ({
   onSelectMultiQuizAnswer,
   onPlaySuggestedMove,
   nextSolutionMove,
+  pulseTaskKey,
   onDrawOffer,
   onTakeBack,
   onResign,
@@ -352,9 +358,13 @@ export const DailyLessonWidgetPanel = ({
       setQuestion('');
       setPulseDot(true);
 
-      const lessonContext = step
-        ? `Lesson: ${lesson?.title ?? ''}. Current task: ${step.prompt}.`
-        : '';
+      const lessonContext = buildLessonContext(
+        lesson,
+        step,
+        lessonState.progress,
+        isStepComplete,
+        currentChapterState.displayFen
+      );
 
       const data = await SendQuestionCoach(
         trimmed,
@@ -370,23 +380,41 @@ export const DailyLessonWidgetPanel = ({
 
       const answerText =
         typeof data?.answer === 'string' ? data.answer : data?.answer?.text;
+      // Server je vratio gresku (string ili prazno), ne "nije razumeo".
+      const serverFailed = !data || typeof data === 'string';
+      if (!answerText) console.warn('DailyLesson coach: no answer', data);
       // Kviz korak nema Hint dugme (nista "tap Hint below" tu ne znaci), pa
       // dobija drugaciji, opustenji fallback - OK je pogresiti, odgovor se
       // bira iznad, objasnjenje stize bilo kako bilo. markSquares ima Hint
       // dugme (pokazuje tacna polja), pa ga pominjemo eksplicitno.
-      const fallback =
+      const fallback = tr(
         step?.kind === 'quiz'
           ? "Didn't catch that. Pick an answer above. **Right or wrong**, I'll explain it."
           : step?.kind === 'markSquares'
           ? "Didn't catch that. **Right-click** the squares you think are right (long-press on mobile). Stuck? Tap **Hint**."
-          : "Didn't catch that. Stuck? Tap **Hint** below.";
+          : "Didn't catch that. Stuck? Tap **Hint** below."
+      );
       onMessage({
-        content: answerText ? emphasizeKeyPoints(answerText) : fallback,
+        content: answerText
+          ? emphasizeKeyPoints(answerText)
+          : data === 'Access Denied'
+          ? '**Log in to chat with the coach.**'
+          : serverFailed
+          ? "**Coach can't answer right now.** Try again in a moment."
+          : fallback,
         participantId: 'chatGPT123456',
         idResponse: data?.id ?? '',
       });
     },
-    [currentChapterState, lesson, step, onMessage, userData]
+    [
+      currentChapterState,
+      lesson,
+      step,
+      onMessage,
+      userData,
+      lessonState.progress,
+      isStepComplete,
+    ]
   );
 
   const startVoiceInput = useCallback(() => {
@@ -447,7 +475,10 @@ export const DailyLessonWidgetPanel = ({
     >
       {/* freePlay sa liveHint dobija isto standardno Hint dugme kao ostale lekcije. */}
       {(step?.kind !== 'freePlay' || !!step?.liveHint) &&
-        (step?.kind !== 'quiz' || !!step?.extraHintText) && (
+        !step?.hideHint &&
+        (step?.kind !== 'quiz' ||
+          !!step?.extraHintText ||
+          step?.quizMoveOptions?.length === 1) && (
           <ButtonGreen
             onClick={onHint}
             icon="LightBulbIcon"
@@ -465,7 +496,9 @@ export const DailyLessonWidgetPanel = ({
                 lessonState.hints - hintBase >= MAX_HINTS_PER_STEP)
             }
           >
-            <p>{liveHintLoading ? 'Thinking...' : 'Hint'}</p>
+            <p className="font-bold">
+              {tr(liveHintLoading ? 'Thinking...' : 'Hint')}
+            </p>
           </ButtonGreen>
         )}
 
@@ -481,7 +514,7 @@ export const DailyLessonWidgetPanel = ({
               window.location.href = 'https://app.outpostchess.com/online-list';
             }}
           >
-            <p className="whitespace-nowrap">Play</p>
+            <p className="whitespace-nowrap">{tr('Play')}</p>
           </ButtonGreen>
           <ButtonGreen
             onClick={onRepeatLesson}
@@ -491,13 +524,15 @@ export const DailyLessonWidgetPanel = ({
             className="md:max-w-[130px] max-w-[130px] px-4"
             style={{ maxWidth: smallMobile ? '90px' : '' }}
             disabled={isBusy}
-            title="Restart the whole lesson"
+            title={tr('Restart the whole lesson')}
           >
-            <p className="whitespace-nowrap">Repeat</p>
+            <p className="whitespace-nowrap">{tr('Repeat')}</p>
           </ButtonGreen>
         </>
-      ) : step?.kind === 'freePlay' && step.freePlayGoal && !isStepComplete ? (
-        // Lessons 2 Day 8 - isti par dugmadi kao Hint/Next u ostalim lekcijama; posle dame Next (Day 27).
+      ) : step?.kind === 'freePlay' &&
+        (step.freePlayGoal || step.requireCheckmate) &&
+        !isStepComplete ? (
+        // Lessons 2 Day 8/30 - isti par dugmadi kao Hint/Next u ostalim lekcijama; posle cilja Next (Day 27).
         <ButtonGreen
           onClick={onTakeBack}
           icon="ArrowUturnLeftIcon"
@@ -507,9 +542,12 @@ export const DailyLessonWidgetPanel = ({
           style={{ maxWidth: smallMobile ? '90px' : '' }}
           disabled={isBusy || !canTakeBack}
         >
-          <p className="whitespace-nowrap">Take Back</p>
+          <p className="whitespace-nowrap">{tr('Take Back')}</p>
         </ButtonGreen>
-      ) : step?.kind === 'freePlay' && !step.freePlayGoal ? (
+      ) : step?.kind === 'freePlay' &&
+        !step.freePlayGoal &&
+        !step.requireCheckmate &&
+        !step.hideFreePlayControls ? (
         <FreePlayControls
           onDrawOffer={onDrawOffer}
           onTakeBack={onTakeBack}
@@ -523,7 +561,7 @@ export const DailyLessonWidgetPanel = ({
           canTakeBack={canTakeBack}
           hideDrawResign={!!step?.requireCheckmate || !!step?.freePlayGoal}
         />
-      ) : (
+      ) : step?.advanceAfterDemo ? null : (
         <ButtonGreen
           onClick={
             answerViaNext ? () => onSelectQuizAnswer(0) : handleNextClick
@@ -536,9 +574,7 @@ export const DailyLessonWidgetPanel = ({
           // (npr. Day 13 'London System'), traka uzima ostatak reda.
           className={`${
             buttonsBesideProgress ? '' : 'md:max-w-[130px] max-w-[130px]'
-          } px-4 transition-[filter,transform] duration-150 hover:brightness-110 hover:scale-[1.03] active:scale-[0.97] hover:[animation-play-state:paused] ${
-            nextReady ? 'animate-attentionPulse' : ''
-          }`}
+          } px-4 transition-[filter,transform] duration-150 hover:brightness-110 hover:scale-[1.03] active:scale-[0.97]`}
           style={{
             maxWidth: smallMobile && !buttonsBesideProgress ? '90px' : '',
             // Instant zelena samo dok je korak gotov ali jos busy (kratak
@@ -552,6 +588,8 @@ export const DailyLessonWidgetPanel = ({
             answerViaNext ? isBusy : isBusy || !isStepComplete || isLastStep
           }
         >
+          {/* Korak gotov: zeleno svetlo stalno kruzi oko ivice dugmeta (ne samo na hover). */}
+          {nextReady && <StepDoneGlow roundedClassName="rounded-[18px]" />}
           {nextReady && (
             <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none">
               <div
@@ -567,11 +605,11 @@ export const DailyLessonWidgetPanel = ({
           )}
           {/* Korisnik igra na tabli umesto da klikne - svetlo putuje po ivici dugmeta. */}
           {nudgeNext && !nextReady && <NudgeGlow />}
-          <p className="relative whitespace-nowrap">
+          <p className="relative whitespace-nowrap font-bold">
             {answerViaNext
               ? step?.quizOptions?.[0]
               : (buttonsBesideProgress && step?.nextButtonTextMobile) ||
-                (step?.nextButtonText ?? 'Next')}
+                tr(step?.nextButtonText ?? 'Next')}
           </p>
         </ButtonGreen>
       )}
@@ -590,9 +628,13 @@ export const DailyLessonWidgetPanel = ({
       )}
       {progressFooter}
       <div className="flex flex-col flex-1 min-h-0 w-full rounded-lg shadow-2xl">
-        {nextReady && (
-          <div className="fixed inset-0 z-[90] bg-black/70 pointer-events-none transition-opacity" />
-        )}
+        {/* Bez zatamnjenja kad tabla posle resenja nesto pokazuje (kviz oznake, zavrsni natpis). */}
+        {nextReady &&
+          !(step?.kind === 'quiz' && step.quizBoardHighlight) &&
+          !step?.keepBoardLit &&
+          !step?.moveBackdrops?.[(step?.solution.length ?? 0) - 1] && (
+            <div className="fixed inset-0 z-[90] bg-black/70 pointer-events-none transition-opacity" />
+          )}
         <div className="flex-1 min-h-0 min-w-0 flex flex-col border bg-op-widget border-conversation-100 pb-2 px-2 md:px-2 md:pb-4 rounded-lg">
           <div
             className="flex flex-col flex-1 min-h-0 overflow-hidden no-scrollbar md:pb-0"
@@ -614,6 +656,7 @@ export const DailyLessonWidgetPanel = ({
 
             <div className="order-2 md:order-1 min-w-0 flex-1 min-h-0 flex flex-col">
               <Conversation
+                pulseTaskKey={pulseTaskKey}
                 currentChapterState={currentChapterState}
                 userData={userData}
                 pulseDot={pulseDot}
@@ -655,7 +698,7 @@ export const DailyLessonWidgetPanel = ({
                 >
                   <input
                     type="text"
-                    placeholder="Ask your coach..."
+                    placeholder={tr('Ask your coach...')}
                     value={question}
                     autoFocus={isMobile}
                     style={{ boxShadow: '0px 0px 10px 0px #07DA6380' }}
@@ -684,7 +727,7 @@ export const DailyLessonWidgetPanel = ({
                         ? 'bg-red-500/80 text-white'
                         : 'bg-[#D9D9D9]/20 opacity-30 text-slate-300 hover:bg-slate-600 border border-conversation-100'
                     }`}
-                    title={isListening ? 'Stop listening' : 'Voice input'}
+                    title={tr(isListening ? 'Stop listening' : 'Voice input')}
                   />
                   <ButtonGreen
                     size="md"
@@ -706,7 +749,8 @@ export const DailyLessonWidgetPanel = ({
                         : 'PaperAirplaneIcon'
                     }
                     iconKind="outline"
-                    iconClassName="text-green-800"
+                    // na hover pozadina je #07DA63 kao ikonica - tamna da se X/avion vidi
+                    iconClassName="text-green-800 group-hover:text-indigo-1300"
                     className="flex-shrink-0 px-4 py-2 duration-200"
                   />
                 </div>
@@ -738,7 +782,7 @@ export const DailyLessonWidgetPanel = ({
               // U lekciji se potezi ne brisu - notacija je samo za pregled.
               onDelete={() => {}}
               isFocusedInput={isFocusedInput}
-              emptyContent="Play a move, make magic✨"
+              emptyContent={tr('Play a move, make magic✨')}
             />
           </div>
         </div>

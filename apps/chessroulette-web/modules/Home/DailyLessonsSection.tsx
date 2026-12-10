@@ -16,15 +16,42 @@ import {
   LessonAccessStatus,
   LessonProgress,
   getLessonAccess,
+  getLessonProgress,
   getSubscribeInfo,
-  readLessonProgress,
+  lessonProgressFor,
 } from '../Room/activities/DailyLesson/util';
+import {
+  LessonLang,
+  trList,
+} from '../Room/activities/DailyLesson/lessonI18n';
 
 const DAYS_PER_WEEK = 7;
+
+// Ista pozadina kao ekran lekcije (RoomTemplate), da lista i lekcija izgledaju kao jedna celina.
+const LESSONS_BG =
+  'linear-gradient(112.99deg, #07DA63 -68.31%, #000000 23.1%, #01160A 73.92%, #06B251 154.15%)';
+
+// Fiksiran sloj iza cele stranice (i iza headera iz page.tsx): gradient stoji
+// u mestu dok lista skroluje, kao na ekranu lekcije.
+const LessonsBackground = () => (
+  <div
+    aria-hidden
+    className="fixed inset-0 -z-10 pointer-events-none"
+    style={{ background: LESSONS_BG }}
+  />
+);
 
 type Props = {
   lessons?: Lesson[];
   levelLabel?: string;
+  /**
+   * Header stranice. Na telefonu ide u zakucani deo na vrhu: lista se pri
+   * ucitavanju sama skroluje do sledece lekcije, pa bi obican header odmah
+   * otisao van ekrana. Na desktopu ga stranica crta iznad (vidi app/lessons).
+   */
+  mobileHeader?: React.ReactNode;
+  // jezik natpisa; samo /lesson_2 ga prosledjuje (iz kolacica)
+  lang?: LessonLang;
 };
 
 type Row = {
@@ -86,6 +113,95 @@ const PlayIcon = ({ size = 14 }) => (
   </svg>
 );
 
+// Graduation test (Lesson.graduationTest) ima poseban izgled na putanji.
+const isGraduation = (row: Row) => !!row.lesson.graduationTest;
+// Lessons 2 partije protiv Mia/Alex/Leo - portret umesto broja i katanca.
+const isOpponent = (row: Row) =>
+  !!row.lesson.opponentName && !!row.lesson.pawnyAvatar;
+const OPP_RING =
+  'linear-gradient(135deg, #11C6D1 0%, #3FE0E8 45%, #07DA63 100%)';
+
+const OpponentAvatar: React.FC<{
+  row: Row;
+  size: number;
+  rounded?: string;
+  isDone?: boolean;
+  locked?: boolean;
+}> = ({ row, size, rounded = '9999px', isDone, locked }) => (
+  <span
+    className="relative shrink-0 p-[2px]"
+    style={{
+      width: size,
+      height: size,
+      borderRadius: rounded,
+      background: OPP_RING,
+    }}
+  >
+    <img
+      src={row.lesson.pawnyAvatar}
+      alt={row.lesson.opponentName}
+      className="w-full h-full object-cover object-[50%_25%] bg-[#0B1A12]"
+      style={{
+        borderRadius: rounded,
+        filter: locked ? 'grayscale(55%) brightness(0.8)' : undefined,
+      }}
+    />
+    {isDone ? (
+      <span className="absolute -right-1 -top-1 w-[18px] h-[18px] rounded-full bg-[#64D771] flex items-center justify-center ring-2 ring-[#0B1A12]">
+        <CheckIcon size={11} />
+      </span>
+    ) : locked ? (
+      <span className="absolute -right-1 -bottom-1 w-[18px] h-[18px] rounded-full bg-[#0A1A10] border border-white/25 flex items-center justify-center">
+        <LockIcon size={10} />
+      </span>
+    ) : null}
+  </span>
+);
+
+const GRAD_BORDER =
+  'linear-gradient(135deg, #11C6D1 0%, #3FE0E8 40%, #64D771 100%)';
+const GRAD_GLOW =
+  '0 0 0 1px rgba(17,198,209,0.35), 0 12px 34px rgba(17,198,209,0.32)';
+
+// Up next lekcija: sjaj koji "dise" + obrub koji se siri i nestaje.
+const NEXT_BEACON_CSS = `
+.op-next-breath{animation:opNextBreath 2.8s ease-in-out infinite}
+.op-next-ripple{position:absolute;inset:0;pointer-events:none;border:2px solid rgba(63,224,232,0.85);animation:opNextRipple 2.8s cubic-bezier(0.22,1,0.36,1) infinite}
+@keyframes opNextRipple{0%{inset:0;opacity:0.75}75%,100%{inset:-8px;opacity:0}}
+@keyframes opNextBreath{0%,100%{box-shadow:0 0 0 1px rgba(17,198,209,0.3),0 12px 34px rgba(17,198,209,0.26)}50%{box-shadow:0 0 0 3px rgba(63,224,232,0.28),0 16px 50px rgba(17,198,209,0.5)}}
+@media (prefers-reduced-motion:reduce){.op-next-breath{animation:none}.op-next-ripple{display:none}}
+`;
+
+const NextRipple: React.FC<{ radius: number; className?: string }> = ({
+  radius,
+  className = '',
+}) => (
+  <span
+    aria-hidden="true"
+    className={`op-next-ripple ${className}`}
+    style={{ borderRadius: radius }}
+  />
+);
+
+const QueenWatermark: React.FC<{ className: string }> = ({ className }) => (
+  <span
+    aria-hidden="true"
+    className={`absolute leading-none pointer-events-none select-none ${className}`}
+    style={{ color: '#8FEFF4' }}
+  >
+    ♛
+  </span>
+);
+
+const GradBadge: React.FC<{ lang: LessonLang }> = ({ lang }) => (
+  <span
+    className="inline-flex items-center whitespace-nowrap text-[9px] font-extrabold tracking-[0.8px] px-2 py-[3px] rounded-full text-[#001008]"
+    style={{ background: GRAD_BORDER }}
+  >
+    {trList(lang, 'GRADUATION')}
+  </span>
+);
+
 // Zakljucana lekcija nije link; u admin modu (LESSONS_UNLOCK_ALL) jeste.
 const LessonLink: React.FC<{
   row: Row;
@@ -107,10 +223,11 @@ const LessonLink: React.FC<{
     </div>
   );
 
-const ProgressSegments: React.FC<{ rows: Row[]; currentIndex: number }> = ({
-  rows,
-  currentIndex,
-}) => {
+const ProgressSegments: React.FC<{
+  rows: Row[];
+  currentIndex: number;
+  lang: LessonLang;
+}> = ({ rows, currentIndex, lang }) => {
   const done = rows.filter((r) => r.status === 'done').length;
   return (
     <div className="flex flex-col gap-2">
@@ -141,7 +258,10 @@ const ProgressSegments: React.FC<{ rows: Row[]; currentIndex: number }> = ({
         ))}
       </div>
       <span className="text-[13px] font-bold">
-        {done} of {rows.length} lessons complete
+        {trList(lang, '{done} of {total} lessons complete', {
+          done,
+          total: rows.length,
+        })}
       </span>
     </div>
   );
@@ -150,8 +270,16 @@ const ProgressSegments: React.FC<{ rows: Row[]; currentIndex: number }> = ({
 export const DailyLessonsSection: React.FC<Props> = ({
   lessons = LESSON_DATABASE,
   levelLabel,
+  mobileHeader,
+  lang = 'en',
 }) => {
-  const [progress, setProgress] = useState<LessonProgress>({});
+  const t = (text: string, vars?: Record<string, string | number>) =>
+    trList(lang, text, vars);
+  const [progress, setProgress] = useState<LessonProgress>({
+    nextDay: 1,
+    doneToday: 0,
+    fresh: false,
+  });
   const [progressLoaded, setProgressLoaded] = useState(false);
   const [isPro, setIsPro] = useState<boolean | undefined>(undefined);
   const [paywallVisible, setPaywallVisible] = useState(false);
@@ -161,9 +289,16 @@ export const DailyLessonsSection: React.FC<Props> = ({
   const currentPathItemRef = useRef<HTMLLIElement>(null);
   const stickyTopRef = useRef<HTMLDivElement>(null);
 
+  // kohorta stranice (/lessons = 1, /lesson_2 = 2); napredak iz baze (GET lesson_progress)
+  const level = lessons[0]?.level ?? 1;
   useEffect(() => {
-    setProgress(readLessonProgress());
-    setProgressLoaded(true);
+    getLessonProgress().then((row) => {
+      setProgress(lessonProgressFor(row, level));
+      setProgressLoaded(true);
+    });
+  }, [level]);
+
+  useEffect(() => {
     const p = new URLSearchParams(window.location.search).get('preview');
     setPreview(p === 'pro' || p === 'free' ? p : null);
     getSubscribeInfo().then((data) =>
@@ -190,7 +325,7 @@ export const DailyLessonsSection: React.FC<Props> = ({
 
   const rows: Row[] = useMemo(() => {
     const access = getLessonAccess(
-      ordered.map((l) => l.id),
+      ordered.map((l) => l.day),
       progress,
       !!effectivePro,
       unlockAll
@@ -230,9 +365,27 @@ export const DailyLessonsSection: React.FC<Props> = ({
 
   if (!current) {
     return (
-      <main className="flex flex-1 justify-center px-4 py-10">
-        <p className="text-slate-500">No lessons yet.</p>
-      </main>
+      <>
+        <LessonsBackground />
+        {mobileHeader && <div className="md:hidden">{mobileHeader}</div>}
+        <main className="flex flex-1 justify-center px-4 py-16 text-white">
+          <div className="flex flex-col items-center gap-4 text-center">
+            {levelLabel && (
+              <span className="rounded-full bg-[#11C6D1] px-3 py-1 text-[13px] font-extrabold text-[#001008]">
+                {levelLabel}
+              </span>
+            )}
+            <h1 className="m-0 text-[40px] md:text-[56px] font-extrabold leading-[1.05]">
+              New level.
+              <br />
+              <span className="text-[#64D771]">Lessons coming soon.</span>
+            </h1>
+            <p className="m-0 text-[15px] text-[#B5C4BA]">
+              Finish the current level first. This one is next.
+            </p>
+          </div>
+        </main>
+      </>
     );
   }
 
@@ -240,8 +393,10 @@ export const DailyLessonsSection: React.FC<Props> = ({
   const week = Math.floor(current.index / DAYS_PER_WEEK) + 1;
 
   const renderCta = (variant: 'card' | 'pill') => {
-    if (effectivePro === undefined && !unlockAll) return null;
-    if (showProLock) {
+    if ((effectivePro === undefined || !progressLoaded) && !unlockAll)
+      return null;
+    // bez PRO-a probna lekcija vodi u lekciju, sve posle nje na paywall
+    if (showProLock && !current.canOpen) {
       return (
         <button
           type="button"
@@ -253,7 +408,7 @@ export const DailyLessonsSection: React.FC<Props> = ({
           }
         >
           <LockIcon size={15} stroke="#001008" />
-          Unlock PRO
+          {t('Unlock PRO')}
         </button>
       );
     }
@@ -264,7 +419,7 @@ export const DailyLessonsSection: React.FC<Props> = ({
           className="flex items-center justify-center gap-2 min-h-[52px] rounded-xl border border-white/15 text-[#B5C4BA] font-extrabold text-base"
         >
           <LockIcon size={15} />
-          Opens tomorrow
+          {t('Opens tomorrow')}
         </div>
       ) : null;
     }
@@ -280,9 +435,9 @@ export const DailyLessonsSection: React.FC<Props> = ({
         <PlayIcon size={variant === 'card' ? 14 : 11} />
         {variant === 'card'
           ? allDone
-            ? 'Play it again'
-            : 'Continue'
-          : 'Start'}
+            ? t('Play it again')
+            : t('Continue')
+          : t('Start')}
       </Link>
     );
   };
@@ -294,12 +449,22 @@ export const DailyLessonsSection: React.FC<Props> = ({
 
   return (
     <main className="flex flex-1 justify-center text-white">
+      <style>{NEXT_BEACON_CSS}</style>
+      <LessonsBackground />
       <div className="flex flex-col gap-8 w-full max-w-[1200px] px-4 md:px-8 pt-2 md:pt-6 pb-10 md:pb-24">
-        {/* Naslov + Continue kartica; na telefonu zakucani na vrhu dok putanja skroluje */}
+        {/* Naslov + Continue kartica; na telefonu zakucani na vrhu dok putanja skroluje.
+            items-start (ne center): visina kartice zavisi od naslova/prompta lekcije,
+            pa bi centriranje spustalo blok razlicito na Level 1 i Level 2. */}
         <div
           ref={stickyTopRef}
-          className="sticky top-0 z-10 -mx-4 px-4 pt-3 pb-4 bg-[#01210b] shadow-[0_14px_16px_-10px_#01210b] md:static md:mx-0 md:p-0 md:bg-transparent md:shadow-none flex flex-wrap items-center justify-between gap-4 md:gap-8"
+          className={`sticky top-0 z-10 -mx-4 px-4 ${
+            mobileHeader ? 'pt-0' : 'pt-3'
+          } pb-4 bg-black/60 backdrop-blur-md shadow-[0_14px_16px_-10px_rgba(0,0,0,0.6)] md:static md:mx-0 md:p-0 md:bg-transparent md:backdrop-blur-none md:shadow-none flex flex-wrap items-start justify-between gap-4 md:gap-8`}
         >
+          {/* Telefon: header u zakucanom delu, ceo red, bez dodatnog paddinga (header ima svoj). */}
+          {mobileHeader && (
+            <div className="md:hidden basis-full -mx-4">{mobileHeader}</div>
+          )}
           <div className="flex flex-col gap-3 md:gap-3.5 flex-[1_1_400px]">
             <div className="flex flex-wrap gap-1.5 md:gap-2">
               {levelLabel && (
@@ -308,32 +473,34 @@ export const DailyLessonsSection: React.FC<Props> = ({
                 </span>
               )}
               {showProLock && (
-                <span className="inline-flex items-center gap-1.5 text-[12px] md:text-[13px] font-extrabold text-[#001008] bg-[#C8A07D] px-2.5 md:px-3 py-1 md:py-1.5 rounded-full">
+                <span className="inline-flex items-center gap-1.5 text-[12px] md:text-[13px] font-extrabold text-[#001008] bg-[#DF488B] px-2.5 md:px-3 py-1 md:py-1.5 rounded-full">
                   <LockIcon size={13} stroke="#001008" />
-                  Lessons are a PRO feature
+                  {t('Lessons are a PRO feature')}
                 </span>
               )}
               {unlockAll && (
                 <span className="text-[12px] md:text-[13px] font-bold text-[#C9D6CD] border border-white/20 px-2.5 md:px-3 py-[3px] md:py-[5px] rounded-full">
-                  Admin · all lessons open
+                  {t('Admin · all lessons open')}
                 </span>
               )}
             </div>
             <h1 className="m-0 text-[34px] md:text-[64px] leading-[1.08] md:leading-none font-extrabold tracking-[-1px] md:tracking-[-2px]">
-              {rows.length} lessons.
+              {t('{n} lessons.', { n: rows.length })}
               <br />
               <span className="text-[#64D771]">
-                {allDone ? 'All done.' : `You're on ${current.lesson.day}.`}
+                {allDone
+                  ? t('All done.')
+                  : t("You're on {day}.", { day: current.lesson.day })}
               </span>
             </h1>
             <p className="hidden md:block m-0 text-[17px] leading-normal text-[#B5C4BA]">
-              One lesson a day. Each one ends on the board.
+              {t('One lesson a day. Each one ends on the board.')}
             </p>
           </div>
 
           <section
             aria-label="Continue"
-            className="flex-[1_1_600px] md:max-w-[680px] rounded-[20px] bg-[#0C2A17] border border-white/[0.08] p-4 md:p-[22px] flex flex-wrap gap-6 items-center"
+            className="flex-[1_1_600px] md:max-w-[680px] rounded-[20px] bg-[#0C2A17] border border-white/[0.08] p-4 md:p-[22px] flex flex-wrap gap-6 items-start"
           >
             {firstStep && isDesktop && (
               <div className=" w-[232px] shrink-0 rounded-[10px] overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.45)] pointer-events-none">
@@ -361,7 +528,9 @@ export const DailyLessonsSection: React.FC<Props> = ({
                 </div>
                 <div className="flex flex-col gap-[3px] min-w-0">
                   <span className="text-[11px] md:text-[12px] font-extrabold text-[#11C6D1] tracking-[0.6px] md:tracking-[0.8px]">
-                    {allDone ? 'ALL DONE' : `CONTINUE · WEEK ${week}`}
+                    {allDone
+                      ? t('ALL DONE')
+                      : t('CONTINUE · WEEK {week}', { week })}
                   </span>
                   <h2 className="md:hidden m-0 text-[20px] leading-[1.2] font-extrabold">
                     {current.lesson.title}
@@ -376,10 +545,14 @@ export const DailyLessonsSection: React.FC<Props> = ({
                   {firstStep.prompt}
                 </p>
               )}
-              <ProgressSegments rows={rows} currentIndex={currentIndex} />
+              <ProgressSegments
+                rows={rows}
+                currentIndex={currentIndex}
+                lang={lang}
+              />
               {current.status === 'tomorrow' && !current.canOpen && (
                 <p className="m-0 text-[13px] text-[#B5C4BA]">
-                  Today&apos;s lesson is done. The next one opens tomorrow.
+                  {t("Today's lesson is done. The next one opens tomorrow.")}
                 </p>
               )}
               {renderCta('card')}
@@ -406,16 +579,23 @@ export const DailyLessonsSection: React.FC<Props> = ({
                     className="m-0 text-[22px] font-extrabold"
                     style={{ color: reached ? '#FFFFFF' : '#64D771' }}
                   >
-                    Week {w + 1}
+                    {t('Week {n}', { n: w + 1 })}
                   </h3>
                   <span className="text-[12px] text-[#B5C4BA]">
-                    {doneCount} of {weekRows.length} complete
+                    {t('{done} of {total} complete', {
+                      done: doneCount,
+                      total: weekRows.length,
+                    })}
                   </span>
                 </div>
                 <ol className="flex-[1_1_600px] min-w-0 list-none m-0 p-0 grid grid-cols-7 gap-2.5">
                   {weekRows.map((r) => (
                     <li key={r.lesson.id} className="flex">
-                      <CalendarTile row={r} currentIndex={currentIndex} />
+                      <CalendarTile
+                        row={r}
+                        currentIndex={currentIndex}
+                        lang={lang}
+                      />
                     </li>
                   ))}
                 </ol>
@@ -436,35 +616,62 @@ export const DailyLessonsSection: React.FC<Props> = ({
             if (r.index === current.index && !allDone) {
               return (
                 <li key={r.lesson.id} ref={currentPathItemRef} className="px-3">
-                  <div className="flex items-center gap-3.5 p-3.5 rounded-[18px] bg-[#0E2E30] border-2 border-[#11C6D1] shadow-[0_0_0_4px_rgba(17,198,209,0.12),0_12px_36px_rgba(17,198,209,0.25)]">
-                    <span
-                      aria-hidden="true"
-                      className="shrink-0 w-[52px] h-[52px] rounded-[14px] bg-[#11C6D1] text-[#001008] flex items-center justify-center text-[24px] font-extrabold"
+                  <div className="relative">
+                    <NextRipple radius={18} />
+                    <div
+                      className={`op-next-breath relative overflow-hidden flex items-center gap-3.5 p-3.5 rounded-[18px] ${
+                        isGraduation(r)
+                          ? 'bg-[#0B3A3F] border-2 border-[#11C6D1]'
+                          : 'bg-[#0E2E30] border-2 border-[#11C6D1] shadow-[0_0_0_4px_rgba(17,198,209,0.12),0_12px_36px_rgba(17,198,209,0.25)]'
+                      }`}
+                      style={isGraduation(r) ? { boxShadow: GRAD_GLOW } : {}}
                     >
-                      {r.lesson.day}
-                    </span>
-                    <span className="flex-1 min-w-0 flex flex-col gap-0.5">
-                      <span className="text-[11px] font-extrabold text-[#11C6D1] tracking-[0.8px]">
-                        {r.status === 'tomorrow' ? 'OPENS TOMORROW' : 'UP NEXT'}
+                      {isGraduation(r) && (
+                        <QueenWatermark className="right-16 -bottom-4 text-[90px] opacity-[0.16]" />
+                      )}
+                      {isOpponent(r) ? (
+                        <OpponentAvatar row={r} size={56} rounded="16px" />
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className="shrink-0 w-[52px] h-[52px] rounded-[14px] bg-[#11C6D1] text-[#001008] flex items-center justify-center text-[24px] font-extrabold"
+                        >
+                          {r.lesson.day}
+                        </span>
+                      )}
+                      <span className="flex-1 min-w-0 flex flex-col gap-0.5">
+                        <span className="text-[11px] font-extrabold text-[#11C6D1] tracking-[0.8px]">
+                          {r.status === 'tomorrow'
+                            ? t('OPENS TOMORROW')
+                            : t('UP NEXT')}
+                          {isGraduation(r) && t(' · GRADUATION')}
+                        </span>
+                        <span className="text-[17px] font-extrabold leading-[1.2]">
+                          {r.lesson.title}
+                        </span>
+                        <span className="text-[12px] font-semibold text-[#11C6D1]">
+                          {isOpponent(r)
+                            ? `${t('Game · Day {day}', { day: r.lesson.day })}${
+                                r.lesson.pawnyRating?.fixed
+                                  ? ` · ${r.lesson.pawnyRating.fixed}`
+                                  : ''
+                              }`
+                            : t('Lesson {day}', { day: r.lesson.day })}
+                        </span>
                       </span>
-                      <span className="text-[17px] font-extrabold leading-[1.2]">
-                        {r.lesson.title}
-                      </span>
-                      <span className="text-[12px] font-semibold text-[#11C6D1]">
-                        Lesson {r.lesson.day}
-                      </span>
-                    </span>
-                    {renderCta('pill')}
+                      {renderCta('pill')}
+                    </div>
                   </div>
                 </li>
               );
             }
             const isDone = r.status === 'done';
+            const grad = isGraduation(r);
             return (
               <li
                 key={r.lesson.id}
                 className="flex flex-col"
-                style={{ opacity }}
+                style={{ opacity: grad || isOpponent(r) ? 1 : opacity }}
               >
                 {isDone && (
                   <span
@@ -474,9 +681,38 @@ export const DailyLessonsSection: React.FC<Props> = ({
                 )}
                 <LessonLink
                   row={r}
-                  className="flex items-center gap-4 min-h-[48px] pl-8 pr-4 text-white"
+                  className={
+                    grad
+                      ? 'relative overflow-hidden flex items-center gap-4 min-h-[60px] mx-3 pl-[18px] pr-4 py-2.5 rounded-[16px] border-[1.5px] border-[#11C6D1] bg-[linear-gradient(160deg,#0C4248,#06252A)] text-white'
+                      : 'flex items-center gap-4 min-h-[48px] pl-8 pr-4 text-white'
+                  }
+                  style={grad ? { boxShadow: GRAD_GLOW } : undefined}
                 >
-                  {isDone ? (
+                  {grad && (
+                    <QueenWatermark className="right-3 -bottom-4 text-[72px] opacity-[0.18]" />
+                  )}
+                  {isGraduation(r) ? (
+                    <span
+                      className="relative shrink-0 w-10 h-10 rounded-[10px] p-[2px]"
+                      style={{ background: GRAD_BORDER, boxShadow: GRAD_GLOW }}
+                    >
+                      <span className="w-full h-full rounded-[8px] bg-[#0B3A3F] flex items-center justify-center text-[22px] leading-none text-[#BFF6F9]">
+                        ♛
+                      </span>
+                      {isDone && (
+                        <span className="absolute -right-1.5 -top-1.5 w-[18px] h-[18px] rounded-full bg-[#64D771] flex items-center justify-center">
+                          <CheckIcon size={11} />
+                        </span>
+                      )}
+                    </span>
+                  ) : isOpponent(r) ? (
+                    <OpponentAvatar
+                      row={r}
+                      size={42}
+                      isDone={isDone}
+                      locked={!isDone}
+                    />
+                  ) : isDone ? (
                     <span className="shrink-0 w-10 h-10 rounded-[10px] bg-[#64D771] flex items-center justify-center">
                       <CheckIcon size={18} />
                     </span>
@@ -486,14 +722,28 @@ export const DailyLessonsSection: React.FC<Props> = ({
                     </span>
                   )}
                   <span className="flex flex-col gap-0.5 min-w-0">
-                    <span className="text-[15px] font-bold truncate">
+                    <span
+                      className="text-[15px] font-bold truncate"
+                      style={grad ? { color: '#E8FDFE' } : undefined}
+                    >
                       {r.lesson.title}
                     </span>
                     <span
                       className="text-[12px] font-semibold"
-                      style={{ color: isDone ? '#64D771' : '#B5C4BA' }}
+                      style={{
+                        color: isDone
+                          ? '#64D771'
+                          : isGraduation(r)
+                          ? '#8FEFF4'
+                          : '#B5C4BA',
+                      }}
                     >
-                      Lesson {r.lesson.day} · {isDone ? 'Done' : 'Locked'}
+                      {isGraduation(r)
+                        ? t('Graduation test')
+                        : isOpponent(r)
+                        ? t('Game')
+                        : t('Lesson')}{' '}
+                      {r.lesson.day} · {isDone ? t('Done') : t('Locked')}
                     </span>
                   </span>
                 </LessonLink>
@@ -518,10 +768,11 @@ export const DailyLessonsSection: React.FC<Props> = ({
   );
 };
 
-const CalendarTile: React.FC<{ row: Row; currentIndex: number }> = ({
-  row,
-  currentIndex,
-}) => {
+const CalendarTile: React.FC<{
+  row: Row;
+  currentIndex: number;
+  lang: LessonLang;
+}> = ({ row, currentIndex, lang }) => {
   const isCurrent = row.index === currentIndex;
   const isDone = row.status === 'done';
   const ahead = row.index - currentIndex;
@@ -547,21 +798,152 @@ const CalendarTile: React.FC<{ row: Row; currentIndex: number }> = ({
         opacity,
       };
 
-  const statusText = isCurrent
-    ? row.status === 'tomorrow'
-      ? 'Tomorrow'
-      : 'Up next'
-    : isDone
-    ? 'Done'
-    : 'Locked';
+  const statusText = trList(
+    lang,
+    isCurrent
+      ? row.status === 'tomorrow'
+        ? 'Tomorrow'
+        : 'Up next'
+      : isDone
+      ? 'Done'
+      : 'Locked'
+  );
   const statusColor = isCurrent ? '#001008' : isDone ? '#64D771' : '#B5C4BA';
+
+  if (isGraduation(row)) {
+    return (
+      <LessonLink
+        row={row}
+        className={`relative flex-1 flex rounded-[16px] p-[2px] ${
+          isCurrent ? 'op-next-breath' : ''
+        }`}
+        style={{
+          background: GRAD_BORDER,
+          boxShadow: GRAD_GLOW,
+          opacity: isCurrent || isDone || currentIndex === -1 ? 1 : 0.9,
+        }}
+      >
+        {isCurrent && <NextRipple radius={16} />}
+        <span
+          className="relative flex-1 flex flex-col justify-between gap-2 min-h-[120px] box-border p-3 rounded-[14px] overflow-hidden"
+          style={{
+            background: isCurrent
+              ? 'linear-gradient(160deg, #11707A 0%, #0B3A3F 100%)'
+              : 'linear-gradient(160deg, #0C4248 0%, #06252A 100%)',
+            color: '#E8FDFE',
+          }}
+        >
+          <QueenWatermark className="-right-1 -bottom-3 text-[86px] opacity-[0.2]" />
+          <span className="relative flex justify-between items-start">
+            <span className="text-[26px] font-extrabold leading-none">
+              {row.lesson.day}
+            </span>
+            {isDone ? (
+              <span
+                aria-label="Done"
+                className="w-7 h-7 rounded-lg bg-[#64D771] flex items-center justify-center"
+              >
+                <CheckIcon />
+              </span>
+            ) : (
+              !isCurrent && (
+                <span
+                  aria-label="Locked"
+                  className="w-7 h-7 rounded-lg border-[1.5px] border-[#11C6D1]/50 bg-[#06252A] box-border flex items-center justify-center"
+                >
+                  <LockIcon stroke="#8FEFF4" />
+                </span>
+              )
+            )}
+          </span>
+          <span className="relative text-[12px] font-bold leading-[1.3]">
+            {row.lesson.title}
+          </span>
+          <span className="relative">
+            <GradBadge lang={lang} />
+          </span>
+          <span
+            className="relative text-[11px] font-extrabold"
+            style={{ color: isDone ? '#64D771' : '#8FEFF4' }}
+          >
+            {statusText}
+          </span>
+        </span>
+      </LessonLink>
+    );
+  }
+
+  if (isOpponent(row)) {
+    const locked = !isDone && !isCurrent;
+    return (
+      <LessonLink
+        row={row}
+        className={`relative flex-1 flex rounded-[16px] p-[2px] ${
+          isCurrent ? 'op-next-breath' : ''
+        }`}
+        style={{
+          background: OPP_RING,
+          opacity: locked ? 0.9 : 1,
+          boxShadow: '0 10px 30px rgba(17,198,209,0.22)',
+        }}
+      >
+        {isCurrent && <NextRipple radius={16} />}
+        <span className="relative flex-1 flex flex-col justify-between min-h-[120px] rounded-[14px] overflow-hidden bg-[#0B1A12]">
+          <img
+            src={row.lesson.pawnyAvatar}
+            alt={row.lesson.opponentName}
+            className="absolute inset-0 w-full h-full object-cover object-[50%_22%]"
+            style={{
+              filter: locked ? 'grayscale(55%) brightness(0.75)' : undefined,
+            }}
+          />
+          <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,26,18,0.15)_20%,rgba(11,26,18,0.92)_88%)]" />
+          <span className="relative flex justify-between items-start p-2.5">
+            <span className="text-[20px] font-extrabold leading-none text-white drop-shadow">
+              {row.lesson.day}
+            </span>
+            {isDone ? (
+              <span
+                aria-label="Done"
+                className="w-6 h-6 rounded-lg bg-[#64D771] flex items-center justify-center"
+              >
+                <CheckIcon size={14} />
+              </span>
+            ) : locked ? (
+              <span
+                aria-label="Locked"
+                className="w-6 h-6 rounded-lg bg-black/55 border border-white/25 flex items-center justify-center"
+              >
+                <LockIcon size={12} />
+              </span>
+            ) : row.lesson.pawnyRating?.fixed ? (
+              <span className="rounded-full bg-[#11C6D1] px-1.5 py-0.5 text-[10px] font-extrabold text-[#001008]">
+                {row.lesson.pawnyRating.fixed}
+              </span>
+            ) : null}
+          </span>
+          <span className="relative p-2.5 pt-0 flex flex-col">
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#3FE0E8]">
+              {trList(lang, isCurrent ? 'Up next · Game' : 'Game vs')}
+            </span>
+            <span className="text-[17px] font-extrabold leading-tight text-white">
+              {row.lesson.opponentName}
+            </span>
+          </span>
+        </span>
+      </LessonLink>
+    );
+  }
 
   return (
     <LessonLink
       row={row}
-      className="flex-1 flex flex-col justify-between gap-2 min-h-[124px] box-border p-3 rounded-[14px]"
+      className={`relative flex-1 flex flex-col justify-between gap-2 min-h-[124px] box-border p-3 rounded-[14px] ${
+        isCurrent ? 'op-next-breath' : ''
+      }`}
       style={style}
     >
+      {isCurrent && <NextRipple radius={14} />}
       <span className="flex justify-between items-start">
         <span className="text-[26px] font-extrabold leading-none">
           {row.lesson.day}

@@ -1,6 +1,8 @@
 import Cookies from 'js-cookie';
+import { Chess, Square } from 'chess.js';
 import type { IllegalMoveReason } from './lessonEngine';
 import type { Lesson } from './lessonDatabase';
+import { illegalMoveText, tr } from './lessonI18n';
 
 export type MessageMoveSegment =
   | { type: 'text'; value: string; start: number; end: number }
@@ -53,8 +55,13 @@ export function parseMessageMoves(content: string): MessageMoveSegment[] {
       const inlineBlack = after.match(/^\s+([^\s\[\]]+)/);
       if (inlineBlack && looksLikeSanMove(inlineBlack[1])) {
         const blackValue = inlineBlack[1];
-        const blackStart = match.index + fullMatch.length;
-        const blackEnd = blackStart + inlineBlack[0].length;
+        // Razmak pre crnog poteza ostaje u tekstu, inace se prikaze "e4e5".
+        const blackStart =
+          match.index +
+          fullMatch.length +
+          inlineBlack[0].length -
+          blackValue.length;
+        const blackEnd = blackStart + blackValue.length;
         moveSegments.push({
           start: blackStart,
           end: blackEnd,
@@ -211,7 +218,11 @@ const GENERIC_HINT_HELP_VARIANTS = [
  * se nasumicno premestaju (Fisher-Yates). Original niz se ne menja. Kad je
  * `fromIndex` undefined, vraca isti niz nepromenjen (bez kopiranja).
  */
-export function shuffleFrom<T>(items: T[], fromIndex?: number): T[] {
+export function shuffleFrom<T>(
+  items: T[],
+  fromIndex?: number,
+  keep?: number
+): T[] {
   if (fromIndex == null) return items;
   const fixed = items.slice(0, fromIndex);
   const rest = items.slice(fromIndex);
@@ -219,7 +230,7 @@ export function shuffleFrom<T>(items: T[], fromIndex?: number): T[] {
     const j = Math.floor(Math.random() * (i + 1));
     [rest[i], rest[j]] = [rest[j], rest[i]];
   }
-  return [...fixed, ...rest];
+  return [...fixed, ...(keep == null ? rest : rest.slice(0, keep))];
 }
 
 /**
@@ -233,7 +244,8 @@ export function pickVariedMessage(
   lastContent?: string,
   variants: string[] = GENERIC_SUCCESS_VARIANTS
 ): string {
-  const pool = [primary, ...variants];
+  // fond se prevodi pre izbora, da se poredi sa poslednjom (prevedenom) porukom
+  const pool = [primary, ...variants.map(tr)];
   const candidates = pool.filter((text) => text !== lastContent);
   const options = candidates.length > 0 ? candidates : pool;
   return options[Math.floor(Math.random() * options.length)];
@@ -253,11 +265,9 @@ export function pickVariedWrongMoveMessage(
  * i figuru - tekst samo upucuje korisnika na to.
  */
 export function pickHintHelpMessage(lastContent?: string): string {
-  const candidates = GENERIC_HINT_HELP_VARIANTS.filter(
-    (text) => text !== lastContent
-  );
-  const options =
-    candidates.length > 0 ? candidates : GENERIC_HINT_HELP_VARIANTS;
+  const pool = GENERIC_HINT_HELP_VARIANTS.map(tr);
+  const candidates = pool.filter((text) => text !== lastContent);
+  const options = candidates.length > 0 ? candidates : pool;
   return options[Math.floor(Math.random() * options.length)];
 }
 
@@ -301,9 +311,13 @@ export function illegalMoveMessage(
         k: 'The King moves 1 square at a time. Any direction.',
       }[pieceType] ?? "That piece doesn't move like that.",
   };
+  // na drugom jeziku poruku daje recnik tog jezika
+  const localized = illegalMoveText(reason, pieceType, to, hasLegalTargets);
+  if (localized) return localized;
   const dots = hasLegalTargets ? ' The dots show where it can go.' : '';
   return `${text[reason]}${dots}`;
 }
+
 
 /**
  * Zakljucavanje lekcija. Dok lekcije pravimo i proveravamo, sve su otvorene
@@ -313,66 +327,169 @@ export const LESSONS_UNLOCK_ALL = true;
 /** PRO korisnik otvara najvise ovoliko novih lekcija dnevno. */
 export const LESSONS_PER_DAY = 1;
 
-const LESSON_PROGRESS_KEY = 'outpost.dailyLessons.completed';
+/** Red korisnika iz tabele lesson_progress (GET lesson_progress). */
+export type LessonProgressRow = {
+  cohort?: number;
+  lesson_c1?: number;
+  lesson_c2?: number;
+  lesson_c3?: number;
+  step_index?: number;
+  today_count?: number;
+  last_completed_at?: string | null;
+};
 
-/** lessonId -> datum zavrsetka (YYYY-MM-DD, lokalno vreme). */
-export type LessonProgress = Record<string, string>;
+/**
+ * Napredak u jednoj kohorti: lekcija na redu, koliko je zavrseno danas i
+ * `fresh` - nijedna lekcija zavrsena ni u jednoj kohorti (probna lekcija jos vazi).
+ */
+export type LessonProgress = {
+  nextDay: number;
+  doneToday: number;
+  fresh: boolean;
+};
 
 const toDayKey = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
     d.getDate()
   ).padStart(2, '0')}`;
 
-// Za sada samo u browseru (localStorage); backend za napredak ne postoji.
-export function readLessonProgress(): LessonProgress {
+// GET lesson_progress: red korisnika; null za novog korisnika ili gresku
+export async function getLessonProgress(): Promise<LessonProgressRow | null> {
+  const token = Cookies.get('sessionToken');
   try {
-    const raw = window.localStorage.getItem(LESSON_PROGRESS_KEY);
-    return raw ? (JSON.parse(raw) as LessonProgress) : {};
-  } catch {
-    return {};
+    const response = await fetch(
+      process.env.NEXT_PUBLIC_API_WEB + 'lesson_progress',
+      {
+        method: 'GET',
+        cache: 'no-store',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    if (!response.ok) throw new Error(`Error: ${response.status}`);
+    const text = await response.text();
+    return text ? JSON.parse(text) : null;
+  } catch (error) {
+    console.error('lesson_progress error', error);
+    return null;
   }
 }
 
-export function markLessonCompleted(lessonId: string) {
+export function lessonProgressFor(
+  row: LessonProgressRow | null,
+  level: number
+): LessonProgress {
+  const next =
+    level === 3
+      ? row?.lesson_c3
+      : level === 2
+      ? row?.lesson_c2
+      : row?.lesson_c1;
+  // today_count vazi samo ako je poslednja lekcija zavrsena danas (lokalno vreme)
+  const doneToday =
+    row?.last_completed_at &&
+    toDayKey(new Date(row.last_completed_at)) === toDayKey(new Date())
+      ? Number(row.today_count) || 0
+      : 0;
+  const fresh = [row?.lesson_c1, row?.lesson_c2, row?.lesson_c3].every(
+    (c) => (Number(c) || 1) === 1
+  );
+  return { nextDay: Number(next) || 1, doneToday, fresh };
+}
+
+// Sacuvan korak za nastavak - samo ako je ova lekcija trenutna u svojoj kohorti
+export function savedStepFor(row: LessonProgressRow | null, lesson: Lesson) {
+  if (!row || Number(row.cohort) !== lesson.level) return 0;
+  if (lessonProgressFor(row, lesson.level).nextDay !== lesson.day) return 0;
+  return Number(row.step_index) || 0;
+}
+
+// POST lesson_done: zavrsena lekcija u bazi, korisnik prelazi na sledecu u kohorti
+export async function postLessonDone(lesson: Lesson, isPro: boolean) {
+  const token = Cookies.get('sessionToken');
   try {
-    const progress = readLessonProgress();
-    if (progress[lessonId]) return;
-    progress[lessonId] = toDayKey(new Date());
-    window.localStorage.setItem(LESSON_PROGRESS_KEY, JSON.stringify(progress));
-  } catch {
-    // localStorage nedostupan (privatni prozor) - napredak se ne pamti.
+    const response = await fetch(
+      process.env.NEXT_PUBLIC_API_WEB + 'lesson_done',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          cohort: lesson.level,
+          lesson_day: lesson.day,
+          is_pro: isPro,
+          tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
+      }
+    );
+    if (!response.ok) throw new Error(`Error: ${response.status}`);
+    // ponovljena lekcija vraca prazan odgovor
+    const text = await response.text();
+    return text ? JSON.parse(text) : null;
+  } catch (error) {
+    console.error('lesson_done error', error);
+  }
+}
+
+// POST lesson_step_save: korak do kog je stigao u zapocetoj lekciji
+export async function postLessonStep(lesson: Lesson, stepIndex: number) {
+  const token = Cookies.get('sessionToken');
+  try {
+    const response = await fetch(
+      process.env.NEXT_PUBLIC_API_WEB + 'lesson_step_save',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          cohort: lesson.level,
+          lesson_day: lesson.day,
+          step_index: stepIndex,
+          tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
+      }
+    );
+    if (!response.ok) throw new Error(`Error: ${response.status}`);
+  } catch (error) {
+    console.error('lesson_step_save error', error);
   }
 }
 
 export type LessonAccessStatus = 'done' | 'next' | 'tomorrow' | 'locked';
 
 /**
- * Status svake lekcije po redu: zavrsene su uvek otvorene, prva nezavrsena je
- * "next" dok dnevni limit nije potrosen (inace "tomorrow"), ostale su zakljucane.
- * Bez PRO-a nista nije otvoreno. `unlockAll` otvara sve (admin).
+ * Status svake lekcije (po `day`): pre `nextDay` su zavrsene i uvek otvorene,
+ * `nextDay` je "next" dok dnevni limit nije potrosen (inace "tomorrow"), ostale
+ * su zakljucane. Bez PRO-a otvorena je samo probna lekcija (dok je `fresh`),
+ * posle nje paywall. `unlockAll` otvara sve (admin).
  */
 export function getLessonAccess(
-  lessonIds: string[],
+  lessonDays: number[],
   progress: LessonProgress,
   isPro: boolean,
-  unlockAll = LESSONS_UNLOCK_ALL,
-  now = new Date()
+  unlockAll = LESSONS_UNLOCK_ALL
 ) {
-  const today = toDayKey(now);
-  const doneToday = Object.values(progress).filter((d) => d === today).length;
-  const nextIndex = lessonIds.findIndex((id) => !progress[id]);
-
-  return lessonIds.map((id, i) => {
-    const status: LessonAccessStatus = progress[id]
-      ? 'done'
-      : i !== nextIndex
-      ? 'locked'
-      : doneToday >= LESSONS_PER_DAY
-      ? 'tomorrow'
-      : 'next';
+  return lessonDays.map((day) => {
+    const status: LessonAccessStatus =
+      day < progress.nextDay
+        ? 'done'
+        : day !== progress.nextDay
+        ? 'locked'
+        : progress.doneToday >= LESSONS_PER_DAY
+        ? 'tomorrow'
+        : 'next';
     const canOpen =
-      unlockAll || (isPro && (status === 'done' || status === 'next'));
-    return { id, status, canOpen };
+      unlockAll ||
+      (isPro
+        ? status === 'done' || status === 'next'
+        : progress.fresh && status === 'next');
+    return { day, status, canOpen };
   });
 }
 
@@ -380,7 +497,167 @@ export function getLessonAccess(
 export function rollPawnyRating(lesson: Lesson | null): number | null {
   const cfg = lesson?.pawnyRating;
   if (!cfg) return null;
+  if (cfg.fixed != null) return cfg.fixed;
   return Math.round(cfg.min + Math.random() * (cfg.max - cfg.min));
+}
+
+/**
+ * KPK pravilo 6. reda: beli kralj na 6. redu, tacno ispred svog pesaka
+ * (ista linija, ne a/h pesak), pesak bezbedan. Vraca polje kralja ili null.
+ */
+export function kpkWinningKingSquare(fen: string): string | null {
+  const rows = fen.split(' ')[0].split('/');
+  let king: string | null = null;
+  let enemyKing: string | null = null;
+  const pawns: string[] = [];
+  rows.forEach((row, r) => {
+    let f = 0;
+    for (const c of row) {
+      if (/\d/.test(c)) {
+        f += Number(c);
+        continue;
+      }
+      const sq = `${String.fromCharCode(97 + f)}${8 - r}`;
+      if (c === 'K') king = sq;
+      if (c === 'k') enemyKing = sq;
+      if (c === 'P') pawns.push(sq);
+      f += 1;
+    }
+  });
+  if (!king || pawns.length !== 1) return null;
+  const k: string = king;
+  const p = pawns[0];
+  if (p[0] === 'a' || p[0] === 'h') return null;
+  const kr = Number(k[1]);
+  const dist = (x: string, y: string) =>
+    Math.max(
+      Math.abs(x.charCodeAt(0) - y.charCodeAt(0)),
+      Math.abs(Number(x[1]) - Number(y[1]))
+    );
+  // Pesak mora biti bezbedan: cuva ga kralj, ili je protivnicki kralj daleko.
+  const pawnSafe = dist(k, p) <= 1 || !enemyKing || dist(enemyKing, p) >= 3;
+  const ok = kr === 6 && Number(p[1]) < kr && k[0] === p[0] && pawnSafe;
+  return ok ? k : null;
+}
+
+/**
+ * Oznake posle mata: kralj (MATE), figura koja daje sah (CHECK) i njena linija,
+ * skakac (GUARD) i polja koja pokriva, ostala pokrivena polja, polja blokirana
+ * sopstvenim figurama. Vraca null ako pozicija nije mat.
+ */
+export function mateExplainHighlight(fen: string): {
+  arrows: { from: string; to: string; color: string }[];
+  squares: { square: string; color: string; fill: boolean; label?: string }[];
+} | null {
+  let chess: Chess;
+  try {
+    chess = new Chess(fen);
+  } catch {
+    return null;
+  }
+  if (!chess.isCheckmate()) return null;
+  const loser = chess.turn();
+  const winner = loser === 'w' ? 'b' : 'w';
+  const king = chess
+    .board()
+    .flat()
+    .find((p) => p && p.type === 'k' && p.color === loser)?.square;
+  if (!king) return null;
+  const MATE = 'rgba(242, 53, 141, 0.55)';
+  const LINE = 'rgba(7, 218, 99, 0.35)';
+  const KNIGHT = 'rgba(17, 198, 209, 0.45)';
+  const OWN = 'rgba(140, 140, 140, 0.45)';
+  const squares = new Map<
+    string,
+    { square: string; color: string; fill: boolean; label?: string }
+  >();
+  const arrows: { from: string; to: string; color: string }[] = [];
+  const checkers = chess.attackers(king as Square, winner);
+  const f = (sq: string) => sq.charCodeAt(0) - 97;
+  const r = (sq: string) => Number(sq[1]);
+  const at = (x: number, y: number) => `${String.fromCharCode(97 + x)}${y}`;
+  for (const c of checkers) {
+    const piece = chess.get(c as Square);
+    squares.set(c, { square: c, color: MATE, fill: true, label: 'CHECK' });
+    arrows.push({ from: c, to: king, color: 'rgba(242, 53, 141, 0.85)' });
+    // Linija napada (top/dama/lovac) do kralja.
+    if (piece && piece.type !== 'n' && piece.type !== 'p') {
+      const dx = Math.sign(f(king) - f(c));
+      const dy = Math.sign(r(king) - r(c));
+      let x = f(c) + dx;
+      let y = r(c) + dy;
+      while (at(x, y) !== king && x >= 0 && x < 8 && y >= 1 && y <= 8) {
+        squares.set(at(x, y), { square: at(x, y), color: LINE, fill: true });
+        x += dx;
+        y += dy;
+      }
+    }
+  }
+  // Polja oko kralja; kralj sklonjen da se vide i napadi "kroz" njega.
+  const probe = new Chess(fen);
+  probe.remove(king as Square);
+  for (let dx = -1; dx <= 1; dx++)
+    for (let dy = -1; dy <= 1; dy++) {
+      if (!dx && !dy) continue;
+      const x = f(king) + dx;
+      const y = r(king) + dy;
+      if (x < 0 || x > 7 || y < 1 || y > 8) continue;
+      const sq = at(x, y);
+      // Figura koja daje sah zadrzava svoju oznaku (CHECK).
+      const keepLabel = squares.get(sq)?.label;
+      const occ = chess.get(sq as Square);
+      if (occ && occ.color === loser) {
+        squares.set(sq, { square: sq, color: OWN, fill: true });
+        continue;
+      }
+      const atk = probe.attackers(sq as Square, winner);
+      if (!atk.length) continue;
+      const knight = atk.find((a) => probe.get(a as Square)?.type === 'n');
+      if (knight) {
+        if (!keepLabel)
+          squares.set(sq, { square: sq, color: KNIGHT, fill: true });
+        arrows.push({ from: knight, to: sq, color: 'rgba(17, 198, 209, 0.8)' });
+        if (!squares.get(knight)?.label)
+          squares.set(knight, {
+            square: knight,
+            color: KNIGHT,
+            fill: true,
+            label: 'GUARD',
+          });
+      } else if (!squares.has(sq)) {
+        squares.set(sq, { square: sq, color: LINE, fill: true });
+      }
+    }
+  squares.set(king, { square: king, color: MATE, fill: true, label: 'MATE' });
+  return { arrows, squares: Array.from(squares.values()) };
+}
+
+/** Kratak vesel akord (Web Audio, bez fajla) za "Winning position". */
+export function playWinChime() {
+  try {
+    const Ctx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext })
+        .webkitAudioContext;
+    const ctx = new Ctx();
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      const t = ctx.currentTime + i * 0.09;
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.18, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.55);
+    });
+    setTimeout(() => ctx.close().catch(() => {}), 1500);
+  } catch {
+    // bez zvuka ako browser ne podrzava Web Audio
+  }
 }
 
 /** Zamenjuje {rating} u tekstovima lekcije koje korisnik vidi. */
@@ -404,4 +681,177 @@ export function withPawnyRating<T extends Lesson | null>(
     intro: lesson.intro && { ...lesson.intro, text: fill(lesson.intro.text)! },
     introSteps: lesson.introSteps?.map((s) => ({ ...s, text: fill(s.text)! })),
   };
+}
+
+// Pamcenje partija protiv botova (Zanah, Jason, Mile, Mia, Alex, Leo): samo u ovom browseru.
+const GAME_MEMORY_KEY = 'outpost.dailyLessons.games';
+
+export type GameMemory = {
+  lessonId: string;
+  opponent: string;
+  result: 'win' | 'loss' | 'draw';
+  moves: number;
+  firstMove: string | null;
+  castled: boolean;
+  queenLostAt: number | null;
+  at: number;
+};
+
+export type GamePly = { san: string; color: 'w' | 'b'; captured?: string };
+
+export function readGameMemory(): GameMemory[] {
+  try {
+    const raw = window.localStorage.getItem(GAME_MEMORY_KEY);
+    return raw ? (JSON.parse(raw) as GameMemory[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function recordGameMemory(
+  lessonId: string,
+  opponent: string,
+  result: GameMemory['result'],
+  plies: GamePly[],
+  userColor: 'w' | 'b'
+): GameOutcome {
+  const mine = plies.filter((p) => p.color === userColor);
+  // Potez korisnika na kome je protivnik uzeo njegovu damu.
+  let queenLostAt: number | null = null;
+  let userMoves = 0;
+  for (const p of plies) {
+    if (p.color === userColor) userMoves += 1;
+    else if (p.captured === 'q' && queenLostAt === null)
+      queenLostAt = Math.max(1, userMoves);
+  }
+  const entry: GameMemory = {
+    lessonId,
+    opponent,
+    result,
+    moves: mine.length,
+    firstMove: mine[0]?.san ?? null,
+    castled: mine.some((p) => p.san.startsWith('O-O')),
+    queenLostAt,
+    at: Date.now(),
+  };
+  let all: GameMemory[] = [entry];
+  try {
+    all = [...readGameMemory(), entry].slice(-30);
+    window.localStorage.setItem(GAME_MEMORY_KEY, JSON.stringify(all));
+  } catch {
+    // localStorage nedostupan - partija se ne pamti.
+  }
+  let lossStreak = 0;
+  for (let i = all.length - 1; i >= 0 && all[i].result === 'loss'; i--)
+    lossStreak += 1;
+  return { ...entry, lossStreak };
+}
+
+export type GameOutcome = GameMemory & { lossStreak: number };
+
+const fill = (line: string, vars: Record<string, string | number>) =>
+  line.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+const pickOne = (lines: string[]) =>
+  lines[Math.floor(Math.random() * lines.length)];
+
+const MEMORY_OPENERS: Record<GameMemory['result'] | 'streak', string[]> = {
+  win: [
+    "Word is you beat {prev} in {moves} moves. I'm not {prev}.",
+    "{prev} is still annoyed about that loss. I'm here to collect.",
+    'Saw your win against {prev}. I know your tricks now.',
+  ],
+  loss: [
+    '{prev} got you last time. New board. Take your time.',
+    'I watched your game with {prev}. You had chances. Take them today.',
+  ],
+  draw: [
+    'A draw with {prev}. Somebody has to win today.',
+    "You and {prev} split the point. I'm not splitting anything.",
+  ],
+  // Corner rule: 3+ poraza zaredom, bez zadirkivanja i bez pominjanja poraza.
+  streak: [
+    'New game. Take your time on every move.',
+    'Fresh board. One move at a time.',
+  ],
+};
+
+/**
+ * Poruke protivnika o prethodnoj partiji (protiv drugog bota): uvodna i jedna
+ * cinjenica za sredinu partije. Null kad nema prethodne partije.
+ */
+export function opponentMemoryLines(
+  opponent: string
+): { opener: string; fact: string | null } | null {
+  const all = readGameMemory();
+  const prev = [...all].reverse().find((g) => g.opponent !== opponent);
+  if (!prev) return null;
+  let streak = 0;
+  for (let i = all.length - 1; i >= 0 && all[i].result === 'loss'; i--)
+    streak += 1;
+  const vars = {
+    prev: prev.opponent,
+    moves: prev.moves,
+    first: prev.firstMove ?? '',
+    q: prev.queenLostAt ?? '',
+  };
+  if (streak >= 3)
+    return { opener: pickOne(MEMORY_OPENERS.streak), fact: null };
+  const opener = fill(pickOne(MEMORY_OPENERS[prev.result]), vars);
+  const fact =
+    prev.queenLostAt !== null
+      ? '{prev} took your queen on move {q}. Watch her this time.'
+      : !prev.castled && prev.moves >= 10
+      ? "{prev} says you never castled. I'll be looking at your king."
+      : prev.castled
+      ? 'You castled against {prev}. Good habit. Show me again.'
+      : prev.firstMove
+      ? 'You opened with {first} against {prev}. I came ready for it.'
+      : null;
+  return { opener, fact: fact ? fill(fact, vars) : null };
+}
+
+// Protivnik u K+P vs K vezbi: gura pesaka kad god ostaje zasticen, inace kralj ide ispred pesaka.
+export function pickPawnPushMove(fen: string): string | null {
+  let c: Chess;
+  try {
+    c = new Chess(fen);
+  } catch {
+    return null;
+  }
+  const me = c.turn();
+  const flat = c.board().flat();
+  const pawn = flat.find((p) => p && p.type === 'p' && p.color === me);
+  const myKing = flat.find((p) => p && p.type === 'k' && p.color === me);
+  const theirKing = flat.find((p) => p && p.type === 'k' && p.color !== me);
+  if (!pawn || !myKing || !theirKing) return null;
+  const dir = me === 'w' ? 1 : -1;
+  const dist = (a: string, b: string) =>
+    Math.max(
+      Math.abs(a.charCodeAt(0) - b.charCodeAt(0)),
+      Math.abs(Number(a[1]) - Number(b[1]))
+    );
+  const moves = c.moves({ verbose: true });
+  // Pesak je bezbedan ako ga protivnicki kralj ne napada ili ga moj kralj cuva.
+  const pawnSafe = (pawnSq: string, kingSq: string) =>
+    dist(theirKing.square, pawnSq) > 1 || dist(kingSq, pawnSq) <= 1;
+  const push = moves.find(
+    (m) => m.piece === 'p' && pawnSafe(m.to, myKing.square)
+  );
+  if (push) return `${push.from}${push.to}${push.promotion ?? ''}`;
+  const target = `${pawn.square[0]}${Number(pawn.square[1]) + dir}`;
+  const kingMoves = moves
+    .filter((m) => m.piece === 'k' && pawnSafe(pawn.square, m.to))
+    .map((m) => {
+      const ahead = (Number(m.to[1]) - Number(pawn.square[1])) * dir;
+      return {
+        m,
+        score:
+          dist(m.to, target) * 10 -
+          (ahead >= 1 ? 5 : 0) +
+          Math.abs(m.to.charCodeAt(0) - pawn.square.charCodeAt(0)),
+      };
+    })
+    .sort((a, b) => a.score - b.score);
+  const best = kingMoves[0]?.m;
+  return best ? `${best.from}${best.to}` : null;
 }

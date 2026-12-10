@@ -11,6 +11,8 @@ type Props = {
   active: boolean;
   /** UCI string protivnikovog poteza (npr. 'b6c6'). */
   onMove: (uci: string) => void;
+  /** Opciono: sopstveni izbor poteza (npr. gurni pesaka); null = Stockfish. */
+  pickMove?: (fen: string) => string | null;
 };
 
 /**
@@ -35,7 +37,7 @@ type Props = {
  * "pojeo" bestmove - i crni je ostajao bez odgovora. Lock garantuje da je u
  * svakom trenutku najvise jedan upit aktivan na worker-u.
  */
-export const MateDefenseEngine = ({ fen, active, onMove }: Props) => {
+export const MateDefenseEngine = ({ fen, active, onMove, pickMove }: Props) => {
   const lastRepliedFenRef = useRef<string | null>(null);
   const onMoveRef = useRef(onMove);
   onMoveRef.current = onMove;
@@ -60,6 +62,20 @@ export const MateDefenseEngine = ({ fen, active, onMove }: Props) => {
     // osloboden kad-tad) ali se vise NE primenjuje - sprecava da zastareo,
     // "zakasneo" potez upadne na vec promenjenu tablu.
     let cancelled = false;
+
+    // pickMove: potez po pravilu lekcije, sa kratkom pauzom da ne deluje robotski.
+    const scripted = pickMove?.(fen);
+    if (scripted) {
+      const t = setTimeout(() => {
+        if (cancelled) return;
+        lastRepliedFenRef.current = fen;
+        onMoveRef.current(scripted);
+      }, 700);
+      return () => {
+        cancelled = true;
+        clearTimeout(t);
+      };
+    }
 
     withStockfishLock(
       (worker: Worker) =>

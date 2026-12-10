@@ -5,6 +5,7 @@ import TypewriterText from './TypewriterText';
 import Image from 'next/image';
 import React from 'react';
 import { Paywall } from '@app/components/Paywall/Paywall';
+import { tr } from '../../lessonI18n';
 
 // Naglasak u AI chat-u: bold + nasa plava (#11C6D1) za kljucne reci unutar
 // teksta. IZUZETAK - naslov taska (prompt+introText poruka, uvek pocinje
@@ -26,7 +27,7 @@ function renderMarkdownInline(
   if (kind === 'wrongQuizAnswer') {
     return [
       <strong key="wrong-lead" className="text-[#f2358d]">
-        {WRONG_ANSWER_LABEL}
+        {tr(WRONG_ANSWER_LABEL)}
       </strong>,
       ' ',
       ...renderMarkdownInline(text),
@@ -93,6 +94,8 @@ type Props = {
    * izazivalo vidljiv "skok" sadrzaja (korisnicin prijavljen bag).
    */
   disableStickyQuizQuestion?: boolean;
+  /** Svaka promena pulsira poslednji oblacic sa zadatkom (npr. "tapni, ne pomeraj"). */
+  pulseTaskKey?: number;
 };
 
 const Conversation = ({
@@ -115,7 +118,19 @@ const Conversation = ({
   onPlayNextSolutionMove,
   pawnyAvatarSrc = '/pawny/pawny.webp',
   disableStickyQuizQuestion,
+  pulseTaskKey = 0,
 }: Props) => {
+  const [taskPulse, setTaskPulse] = useState(false);
+  useEffect(() => {
+    if (!pulseTaskKey) return;
+    setTaskPulse(true);
+    const t = setTimeout(() => setTaskPulse(false), 1800);
+    return () => clearTimeout(t);
+  }, [pulseTaskKey]);
+  const lastTaskIndex = currentChapterState.messages.reduce(
+    (acc, m, i) => ((m as { kind?: string }).kind === 'task' ? i : acc),
+    -1
+  );
   const scrollRef = useRef<HTMLDivElement>(null);
   const [typingDone, setTypingDone] = useState(false);
   const restoreTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -167,9 +182,16 @@ const Conversation = ({
   // demo koraci, sticky + poluprovidna pozadina bi sakrila doneText poruku
   // koja stize odmah posle klika (ista zamka kao ranije kod watch koraka).
   let lastTaskMessageIndex = -1;
+  // Dugmad idu SAMO uz zadatak tekuceg koraka - ne uz stari dok novi jos nije stigao.
+  const currentStepIntro = step
+    ? `**${step.prompt}**\n\n${step.introText}`
+    : '';
   if ((step?.kind === 'quiz' && step.quizOptions) || step?.suggestedMove) {
     for (let i = currentChapterState.messages.length - 1; i >= 0; i--) {
-      if (currentChapterState.messages[i].kind === 'task') {
+      if (
+        currentChapterState.messages[i].kind === 'task' &&
+        currentChapterState.messages[i].content === currentStepIntro
+      ) {
         lastTaskMessageIndex = i;
         break;
       }
@@ -213,9 +235,11 @@ const Conversation = ({
           const isTask = msg.kind === 'task';
           // suggestedMove koraci NAMERNO ne lepe oblacic (vidi komentar uz
           // lastTaskMessageIndex) - sticky je samo za pravo kviz pitanje.
+          // Predlog jednog poteza (jedno dugme) nije pitanje - ne lepi se, ide u novi red dole.
           const isStickyQuizQuestion =
             step?.kind === 'quiz' &&
             !!step.quizOptions &&
+            step.quizOptions.length > 1 &&
             !disableStickyQuizQuestion &&
             index === lastTaskMessageIndex;
           // Day 14 "Your First Game" - Pawny-jeve poruke (vidi
@@ -233,14 +257,17 @@ const Conversation = ({
                 !step.quizMultiSelect &&
                 !step.quizAnswerViaNextButton &&
                 quizSelectedIndex == null &&
-                index === lastTaskMessageIndex && (
-                  <div className="grid grid-cols-2 gap-2 px-2 md:px-4 mt-1 mb-2">
+                index === lastTaskMessageIndex &&
+                // Dugmad tek kad se pitanje ispise (tekst, pa dugme, pa potez).
+                (!isLastMessage || typingDone) && (
+                  // pl-[52px] = avatar 36px + razmak oblacica 16px, da se A) poravna sa oblacicem
+                  <div className="flex flex-wrap gap-2 px-2 md:pr-4 md:pl-[52px] mt-1 mb-2 animate-fadeIn">
                     {step.quizOptions.map((option, i) => (
                       <button
                         key={i}
                         type="button"
                         onClick={() => onSelectQuizAnswer?.(i)}
-                        className="text-left text-xs sm:text-sm px-3 py-2 rounded-xl border transition-colors duration-150 border-conversation-100 text-white hover:border-[#07DA63] hover:bg-[#07DA63]/[0.06] cursor-pointer"
+                        className="min-w-[130px] text-left text-xs sm:text-sm px-3 py-2 rounded-xl border transition-colors duration-150 border-conversation-100 text-white hover:border-[#07DA63] hover:bg-[#07DA63]/[0.06] cursor-pointer"
                       >
                         <span className="text-[#07DA63] font-bold">
                           {String.fromCharCode(65 + i)})
@@ -262,7 +289,7 @@ const Conversation = ({
                   const needed = step.quizCorrectIndices?.length ?? 2;
                   const locked = quizMultiSelected.length >= needed;
                   return (
-                    <div className="grid grid-cols-2 gap-2 px-2 md:px-4 mt-1 mb-2">
+                    <div className="flex flex-wrap gap-2 px-2 md:pr-4 md:pl-[52px] mt-1 mb-2">
                       {step.quizOptions.map((option, i) => {
                         const isSelected = quizMultiSelected.includes(i);
                         return (
@@ -271,7 +298,7 @@ const Conversation = ({
                             type="button"
                             disabled={locked}
                             onClick={() => onToggleMultiOption?.(i)}
-                            className={`text-left text-xs sm:text-sm px-3 py-2 rounded-xl border transition-colors duration-150 cursor-pointer ${
+                            className={`min-w-[130px] text-left text-xs sm:text-sm px-3 py-2 rounded-xl border transition-colors duration-150 cursor-pointer ${
                               isSelected
                                 ? 'border-[#07DA63] bg-[#07DA63]/[0.1] text-white'
                                 : 'border-conversation-100 text-white hover:border-[#07DA63] hover:bg-[#07DA63]/[0.06]'
@@ -344,9 +371,21 @@ const Conversation = ({
                     <div className="text-white text-sm px-2 md:px-4  flex-1 min-w-0 max-w-md break-words overflow-hidden">
                       {' '}
                       <div
+                        style={
+                          isTask && taskPulse && index === lastTaskIndex
+                            ? {
+                                boxShadow:
+                                  '0 0 0 2px #07DA63, 0 0 18px rgba(7, 218, 99, 0.6)',
+                              }
+                            : undefined
+                        }
                         className={
                           isTask
-                            ? 'border border-[#07DA63]/30 bg-[#07DA63]/[0.07] rounded-xl px-3 py-2.5'
+                            ? `border border-[#07DA63]/30 bg-[#07DA63]/[0.07] rounded-xl px-3 py-2.5 ${
+                                taskPulse && index === lastTaskIndex
+                                  ? 'animate-pulse'
+                                  : ''
+                              }`
                             : isPawny
                             ? // Pawny-jeve poruke idu u pravi "govorni oblacic" (nasa
                               // brend plava #11C6D1) - razlikuje se od Outposty-jevog
@@ -458,8 +497,8 @@ const Conversation = ({
         visible={!!chatLimitPaywallVisible}
         onClose={() => onCloseChatLimitPaywall?.()}
         defaultPlan="starter"
-        title="Outposty has more to say"
-        subtitle="Unlock unlimited chat with your AI coach"
+        title={tr('Outposty has more to say')}
+        subtitle={tr('Unlock unlimited chat with your AI coach')}
       />
     </>
   );
