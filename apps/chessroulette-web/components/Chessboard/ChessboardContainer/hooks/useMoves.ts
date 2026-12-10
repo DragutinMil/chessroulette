@@ -355,6 +355,9 @@ Props): MoveActions => {
     });
 
   const onPieceDrop = (from: Square, to: Square, pieceSan: PieceSan) => {
+    // spusteno na isto polje = tap sa malo pomerenim prstom - selekcija iz onPieceDrag ostaje
+    if (from === to) return false;
+
     const currentMoves = getCurrentMoves();
     const piece = pieceSanToPiece(pieceSan);
 

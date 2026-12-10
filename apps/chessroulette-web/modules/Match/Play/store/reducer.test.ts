@@ -1,3 +1,4 @@
+import { Chess } from 'chess.js';
 import { PlayActions } from './types';
 import { reducer as playReducer } from './reducer';
 import { Game, OngoingGame, createPendingGame } from '@app/modules/Game';
@@ -340,5 +341,66 @@ describe('Game Status: Ongoing > Completed', () => {
     expect(actual.status).toBe('complete');
     expect(actual.gameOverReason).toBe(GameOverReason['timeout']);
     expect(actual.winner).toBe('b');
+  });
+});
+
+describe('play:move - isti potez dvaput (movex: lokalno, pa posle potvrde servera)', () => {
+  const PGN =
+    '1. e3 c5 2. e4 d5 3. e5 c4 4. f4 Nc6 5. Bxc4 f6 6. Bxd5 f5 7. e6 Nd4 8. d3 Qa5+ 9. c3 Bxe6 10. Bxe6 Nxe6';
+  const move = { from: 'h2', to: 'h3' } as const;
+
+  test('Drugi put bez replay-a partije, a stanje isto osim vremena poteza', () => {
+    const game = createOngoingGame({ pgn: PGN, lastMoveAt: 1000 });
+    const local = playReducer(game, {
+      type: 'play:move',
+      payload: { ...move, moveAt: 1100 },
+    });
+
+    const loadPgn = jest.spyOn(Chess.prototype, 'loadPgn');
+    const master = playReducer(game, {
+      type: 'play:move',
+      payload: { ...move, moveAt: 1150 },
+    });
+    expect(loadPgn).not.toHaveBeenCalled();
+    loadPgn.mockRestore();
+
+    expect(master.pgn).toBe(`${PGN} 11. h3`);
+    expect(master.pgn).toBe(local.pgn);
+    expect(master.status).toBe(local.status);
+    expect(master.lastMoveAt).toBe(1150);
+  });
+
+  test('Kraj partije se racuna ponovo - isti potez, ali sa isteklim vremenom', () => {
+    const game = createOngoingGame({
+      pgn: PGN,
+      timeLeft: { b: 3, w: 5 },
+      lastMoveAt: 123,
+    });
+
+    const inTime = playReducer(game, {
+      type: 'play:move',
+      payload: { ...move, moveAt: 125 },
+    });
+    const late = playReducer(game, {
+      type: 'play:move',
+      payload: { ...move, moveAt: 170 },
+    });
+
+    expect(inTime.status).toBe('ongoing');
+    expect(late.status).toBe('complete');
+    expect(late.gameOverReason).toBe(GameOverReason['timeout']);
+  });
+
+  test('Nelegalan potez se ne pamti - odbijen je i drugi put', () => {
+    const game = createOngoingGame({ pgn: PGN });
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const illegal = {
+      type: 'play:move',
+      payload: { from: 'h2', to: 'h5', moveAt: 200 },
+    } as const;
+
+    expect(playReducer(game, illegal)).toBe(game);
+    expect(playReducer(game, illegal)).toBe(game);
+    errorSpy.mockRestore();
   });
 });
