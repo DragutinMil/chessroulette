@@ -29,6 +29,8 @@ type PuzzleDialogContainerProps = {
   newPuzzleRequest: () => void;
   onMessage: (message: Message) => void;
   isPro?: boolean;
+  // Next Puzzle zahtev u toku - dugme zakljucano
+  puzzleLoading?: boolean;
   //onQuickImport: PgnInputBoxProps['onChange'];
 };
 
@@ -41,7 +43,15 @@ export const PuzzleDialogContainer: React.FC<PuzzleDialogContainerProps> = ({
   canFreePlay,
   onPuzzleMove,
   isPro = false,
+  puzzleLoading = false,
 }) => {
+  // loader tek posle 500ms, da brz odgovor ne trepne
+  const [showPuzzleLoader, setShowPuzzleLoader] = useState(false);
+  useEffect(() => {
+    if (!puzzleLoading) return setShowPuzzleLoader(false);
+    const t = setTimeout(() => setShowPuzzleLoader(true), 500);
+    return () => clearTimeout(t);
+  }, [puzzleLoading]);
   const [removePopup, setRemovePopup] = useState(false);
   const [checkmate, setCheckmate] = useState(false);
   const [streakDays, setStreakDays] = useState<number | null>(null);
@@ -294,11 +304,19 @@ export const PuzzleDialogContainer: React.FC<PuzzleDialogContainerProps> = ({
             <ButtonGreen
               size="lg"
               className=" w-full text-[16px] h-[44px] rounded-[22px] "
+              disabled={puzzleLoading}
               onClick={() => {
                 newPuzzleRequest();
               }}
             >
-              ✅ Next Puzzle
+              {showPuzzleLoader ? (
+                <span className="flex items-center justify-center gap-2">
+                  <span className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
+                  Finding puzzle…
+                </span>
+              ) : (
+                '✅ Next Puzzle'
+              )}
             </ButtonGreen>
 
             <ButtonGreen

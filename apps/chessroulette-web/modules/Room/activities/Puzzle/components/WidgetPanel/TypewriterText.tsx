@@ -102,6 +102,14 @@ const TypewriterText: React.FC<TypewriterTextProps> = ({
               ) {
                 return false;
               }
+              // preko 2600 mat u 2 ima malo puzzli, pretraga traje predugo
+              if (
+                puzzleRating &&
+                puzzleRating > 2600 &&
+                category.value === 'Check Mate in 2'
+              ) {
+                return false;
+              }
               return true;
             })
             .map((category) => (
