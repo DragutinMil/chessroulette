@@ -13,6 +13,33 @@ import { Game, GameOffer, GameStateWinner } from '@app/modules/Game';
 import { ChessRouler } from 'util-kit/src/lib/ChessRouler';
 import { logsy } from '@app/lib/Logsy';
 
+type MovedGame = { chessRouler: ChessRouler; nextPgn: string };
+
+// movex isti potez pusti kroz reducer dvaput (lokalno, pa posle potvrde servera) - drugi put bez replay-a partije
+const movedGameCache = new Map<string, MovedGame>();
+const MOVED_GAME_CACHE_SIZE = 4;
+
+// instanca iz kesa se posle poteza samo cita (pgn, moveNumber, isGameOver) - ne sme da se pomera dalje
+const applyMove = (
+  pgn: string,
+  move: Parameters<typeof localChessMoveToChessLibraryMove>[0]
+): MovedGame => {
+  const key = `${pgn}|${move.from}${move.to}${move.promoteTo ?? ''}`;
+  const cached = movedGameCache.get(key);
+  if (cached) return cached;
+
+  const chessRouler = new ChessRouler({ pgn });
+  // nelegalan potez baca gresku i ne ulazi u kes
+  chessRouler.move(localChessMoveToChessLibraryMove(move));
+  const moved = { chessRouler, nextPgn: chessRouler.pgn() };
+
+  movedGameCache.set(key, moved);
+  if (movedGameCache.size > MOVED_GAME_CACHE_SIZE) {
+    movedGameCache.delete(movedGameCache.keys().next().value as string);
+  }
+  return moved;
+};
+
 export const reducer = (
   prev: Game = initialPlayState,
   action: PlayActions
@@ -42,10 +69,9 @@ export const reducer = (
     const { lastMoveBy, pgn } = prev;
     const { moveAt } = action.payload;
 
-    const chessRouler = new ChessRouler({ pgn });
-
+    let moved: MovedGame;
     try {
-      chessRouler.move(localChessMoveToChessLibraryMove(action.payload));
+      moved = applyMove(pgn, action.payload);
     } catch (error) {
       logsy.error('[Play Reducer] ActionError - "Invalid Move"', {
         action,
@@ -54,6 +80,7 @@ export const reducer = (
       });
       return prev;
     }
+    const { chessRouler, nextPgn } = moved;
 
     const nextLastMoveBy = swapColor(lastMoveBy);
 
@@ -64,7 +91,7 @@ export const reducer = (
     } as const;
 
     const commonNextGameProps = {
-      pgn: chessRouler.pgn(),
+      pgn: nextPgn,
       lastMoveBy: nextLastMoveBy,
       lastMoveAt: moveAt,
     } as const;
