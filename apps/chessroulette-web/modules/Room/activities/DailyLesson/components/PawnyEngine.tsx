@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Chess } from 'chess.js';
 import { ChessFEN } from '@xmatter/util-kit';
 import type { Lesson } from '../lessonDatabase';
+import { withValidCastling } from '../util';
 import {
   getStockfishWorker,
   withStockfishLock,
@@ -50,7 +51,9 @@ function legalMovesUci(fen: string): string[] {
       const promotion = m.promotion ?? (isPromotion ? 'q' : '');
       return `${m.from}${m.to}${promotion}`;
     });
-  } catch {
+  } catch (e) {
+    // bez poteza Pawny cuti - neka se bar vidi zasto
+    console.error('Pawny: chess.js moves() failed', fen, e);
     return [];
   }
 }
@@ -195,14 +198,18 @@ export const PawnyEngine = ({
     if (lastRepliedFenRef.current === fen) return;
 
     let cancelled = false;
-    const legal = legalMovesUci(fen);
+    // chess.js i Stockfish dobijaju FEN bez rokade koja vise ne vazi
+    const engineFen = withValidCastling(fen);
+    const legal = legalMovesUci(engineFen);
     if (legal.length === 0) return;
 
     // lastRepliedFenRef se postavlja tek kad potez STVARNO ode - ako cleanup
     // otkaze zakazan potez (rerender tokom "razmisljanja"), sledeci prolaz
     // efekta ga ponovo racuna umesto da tiho preskoci poziciju.
     const playAfterThinking = (picked: string | null) => {
-      const uci = guardQueen ? guardQueenMove(fen, picked, legal) : picked;
+      const uci = guardQueen
+        ? guardQueenMove(engineFen, picked, legal)
+        : picked;
       if (cancelled || !uci) return;
       thinkTimeoutRef.current = setTimeout(() => {
         lastRepliedFenRef.current = fen;
@@ -246,7 +253,7 @@ export const PawnyEngine = ({
             worker.addEventListener('message', onMessage);
 
             worker.postMessage('stop');
-            worker.postMessage(`position fen ${fen}`);
+            worker.postMessage(`position fen ${engineFen}`);
             worker.postMessage('go movetime 150');
           })
       );

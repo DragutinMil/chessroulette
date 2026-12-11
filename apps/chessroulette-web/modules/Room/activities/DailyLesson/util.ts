@@ -164,6 +164,25 @@ export async function getSubscribeInfo() {
   }
 }
 
+// Movex FEN zadrzava rokadu i kad kralj krene (ChessFENBoard je skida samo na rokadi); chess.js 1.4 tada puca u moves() kad je crni kralj na a8/b8
+export function withValidCastling(fen: string): string {
+  const parts = fen.split(' ');
+  if (parts.length < 3 || parts[2] === '-') return fen;
+  const rows = parts[0].split('/');
+  const rank = (i: number) =>
+    (rows[i] ?? '').replace(/\d/g, (d) => '.'.repeat(Number(d)));
+  const r8 = rank(0);
+  const r1 = rank(7);
+  const valid: Record<string, boolean> = {
+    K: r1[4] === 'K' && r1[7] === 'R',
+    Q: r1[4] === 'K' && r1[0] === 'R',
+    k: r8[4] === 'k' && r8[7] === 'r',
+    q: r8[4] === 'k' && r8[0] === 'r',
+  };
+  parts[2] = [...parts[2]].filter((c) => valid[c]).join('') || '-';
+  return parts.join(' ');
+}
+
 let movexUpdateQueue = Promise.resolve();
 
 /**
