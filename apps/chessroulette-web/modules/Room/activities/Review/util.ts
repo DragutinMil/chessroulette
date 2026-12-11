@@ -1,5 +1,7 @@
 import Cookies from 'js-cookie';
 import { Chess } from 'chess.js';
+import { FreeBoardHistory } from '@xmatter/util-kit';
+import { config } from '@app/config';
 
 export function uciLineToSan(line: string, fen: string): string {
   if (!line) return '';
@@ -392,15 +394,54 @@ export async function getUserInfo() {
   }
 }
 export async function getMovexRoom(roomId: string) {
+  // isti movex server na koji je app povezan (play -> mvx, chess -> movex)
+  const host = config.MOVEX_ENDPOINT_URL;
+  const protocol = /^(localhost|127\.|192\.168\.)/.test(host) ? 'http' : 'https';
   try {
     const response = await fetch(
-      // `http://localhost:3333/api/resources/room:${roomId}`
-      `https://movex.outpostchess.com/api/resources/room:${roomId}`
+      `${protocol}://${host}/api/resources/room:${roomId}`
     );
     if (!response.ok) throw new Error(`Error: ${response.status}`);
     return response.json();
   } catch (error) {
     console.error('Movex fetch error', error);
+    return null;
+  }
+}
+
+// Partija iz DailyLesson sobe: potezi se ponove kroz chess.js (SAN iz lekcije nema razlikovanje, npr. Rd1 umesto Rfd1)
+export function lessonGameFromRoom(activityState: any): {
+  pgn: string;
+  orientation: 'w' | 'b';
+} | null {
+  const chapter = activityState?.chaptersMap?.[activityState?.loadedChapterId];
+  const history = chapter?.notation?.history;
+  if (!history?.length) return null;
+  const linear = FreeBoardHistory.calculateLinearHistoryToIndex(
+    history,
+    FreeBoardHistory.getLastIndexInHistory(history)
+  );
+  try {
+    const chess = new Chess(chapter.notation.startingFen);
+    for (const m of linear as any[]) {
+      if (!m || m.isNonMove) continue;
+      chess.move({
+        from: m.from,
+        to: m.to,
+        promotion: m.promoteTo ? String(m.promoteTo).toLowerCase() : undefined,
+      });
+    }
+    // samo potezi, bez zaglavlja koja chess.js dodaje u pgn()
+    const sans = chess.history();
+    const parts: string[] = [];
+    sans.forEach((san, i) => {
+      if (i % 2 === 0) parts.push(`${i / 2 + 1}.`);
+      parts.push(san);
+    });
+    const pgn = parts.join(' ');
+    return pgn ? { pgn, orientation: chapter.orientation === 'b' ? 'b' : 'w' } : null;
+  } catch (e) {
+    console.error('lesson pgn error', e);
     return null;
   }
 }

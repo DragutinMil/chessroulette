@@ -26,7 +26,7 @@ import {
   EvaluationMove,
 } from './movex';
 
-import { getMatch, getMovexRoom } from './util';
+import { getMatch, getMovexRoom, lessonGameFromRoom } from './util';
 import { WidgetPanel } from './components/WidgetPanel';
 import { ReviewBoard } from './components/ReviewBoard';
 import { RIGHT_SIDE_SIZE_PX } from '../../constants';
@@ -163,6 +163,8 @@ export const ReviewActivity = ({
       setIsLoading(true);
       // Shared flag — whichever path fires gameReview first sets this to true
       const reviewCalled = { current: false };
+      // partija protiv bota iz lekcije - nema je u backend-u, ne pita se ponovo
+      const isLessonRoom = { current: false };
 
       // Fast path: movex (open API, no auth, usually instant)
       const getMovexInfo = async (): Promise<void> => {
@@ -172,8 +174,30 @@ export const ReviewActivity = ({
 
         const data = await getMovexRoom(matchId);
         if (!data) return;
+        const activity = data?.state?.[0]?.activity;
+        // DailyLesson soba: PGN iz notacije lekcije, protivnik iz URL-a
+        if (activity?.activityType === 'dailylesson') {
+          isLessonRoom.current = true;
+          const game = lessonGameFromRoom(activity.activityState);
+          if (!game || reviewCalled.current) return;
+          reviewCalled.current = true;
+          gameReview({
+            ...currentChapter.chessAiMode,
+            orientationChange: currentChapter.orientation === game.orientation,
+            mode: 'review',
+            fen: game.pgn,
+            originalPGN: game.pgn,
+            opponentName: url.searchParams.get('opponentName') ?? '',
+            opponentColor: game.orientation === 'w' ? 'black' : 'white',
+            responseId: '',
+            message: '',
+          });
+          setIsLoading(false);
+          setNewReview(false);
+          return;
+        }
         // Adjust this path to match the actual movex response envelope if needed
-        const state = data?.state[0].activity.activityState;
+        const state = activity.activityState;
 
         const lastGame = state.endedGames.length - 1;
         const pgn = state.endedGames[lastGame].pgn;
@@ -208,6 +232,7 @@ export const ReviewActivity = ({
         let data = null;
 
         for (let attempt = 1; attempt <= 5; attempt++) {
+          if (isLessonRoom.current) return;
           try {
             data = await getMatch(matchId);
           } catch (e) {
@@ -227,7 +252,7 @@ export const ReviewActivity = ({
           }
         }
 
-        if (!data) return;
+        if (!data?.results?.endedGames?.length || isLessonRoom.current) return;
 
         const lastGame = data.results.endedGames.length - 1;
         const pgn = data.results.endedGames[lastGame].pgn;
