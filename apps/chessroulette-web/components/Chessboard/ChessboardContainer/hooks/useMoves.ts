@@ -225,12 +225,14 @@ Props): MoveActions => {
       }
 
       if (currentMoves.preMove) {
-        // Cancel premove if clicking same square
+        // vec postoji ceo premove: moja figura zapocinje novi (kao lichess), bilo sta drugo ga ponistava
+        if (currentMoves.preMove.to) {
+          setPreMove(piece && isMyPiece ? { from: square, piece } : undefined);
+          return;
+        }
 
-        if (
-          currentMoves.preMove.from === square ||
-          (currentMoves.preMove.from && currentMoves.preMove.to)
-        ) {
+        // Cancel premove if clicking same square
+        if (currentMoves.preMove.from === square) {
           setPreMove(undefined);
           return;
         }
@@ -455,8 +457,17 @@ Props): MoveActions => {
       onClickOrDrag({ square, pieceSan });
     },
 
-    onPieceDrag: (square: Square, pieceSan: PieceSan) =>
-      onClickOrDrag({ square, pieceSan }),
+    onPieceDrag: (square: Square, pieceSan: PieceSan) => {
+      // premove prevlacenjem uvek krece ispocetka od ove figure - klik logika bi stari ponistila ili pogresno dopunila
+      if (!isMyTurn && allowsPremoves) {
+        const piece = pieceSanToPiece(pieceSan);
+        if (canMoveOpponentPieces || piece.color === playingColor) {
+          setPreMove({ from: square, piece });
+        }
+        return;
+      }
+      onClickOrDrag({ square, pieceSan });
+    },
     // react-chessboard 5.12 can now cancel a drag mid-gesture (e.g.
     // right-click while dragging). onPieceDrag already selected the piece
     // (set pendingMove) as if it were a click — without this, a cancelled
