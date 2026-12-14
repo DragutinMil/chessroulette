@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { defaultTheme, themes } from './defaultTheme';
 import { isOneOf } from '@xmatter/util-kit';
@@ -12,28 +13,31 @@ export const useTheme = () => {
   // const foundNeededTheme =
   const themeParam = params.get('theme') || '';
 
-  const baseTheme = {
-    ...defaultTheme,
-    ...(isOneOf(themeParam, objectKeys(themes)) && themes[themeParam]),
-  };
-
   const darkSquare = params.get('darkSquare') || undefined;
   const lightSquare = params.get('lightSquare') || undefined;
   const hoveredSquare = params.get('hoveredSquare') || undefined;
 
-  const kidsMode = themeParam.indexOf('kids') > -1;
+  // isti objekat dok se parametri ne promene - inace tabla preracunava stilove i crta sva polja na svaki render
+  return useMemo(() => {
+    const baseTheme = {
+      ...defaultTheme,
+      ...(isOneOf(themeParam, objectKeys(themes)) && themes[themeParam]),
+    };
 
-  // TODO: Validate colors
+    const kidsMode = themeParam.indexOf('kids') > -1;
 
-  return {
-    ...baseTheme,
-    kidsMode,
-    board: {
-      ...baseTheme.board,
-      ...(darkSquare && { darkSquare }),
-      ...(lightSquare && { lightSquare }),
-      ...(hoveredSquare && { hoveredSquare }),
+    // TODO: Validate colors
+
+    return {
+      ...baseTheme,
       kidsMode,
-    },
-  };
+      board: {
+        ...baseTheme.board,
+        ...(darkSquare && { darkSquare }),
+        ...(lightSquare && { lightSquare }),
+        ...(hoveredSquare && { hoveredSquare }),
+        kidsMode,
+      },
+    };
+  }, [themeParam, darkSquare, lightSquare, hoveredSquare]);
 };

@@ -9,22 +9,70 @@ import {
   getNewChessGame,
   ShortChessMove,
 } from '@xmatter/util-kit';
+import type { Move } from 'chess.js';
 import { GameDisplayState } from '../types';
 import type { CheckmateSquares } from '@app/components/Chessboard/ChessboardContainer/ChessboardDisplay';
 
-// chess.js replay-uje celu partiju - isti pgn trazi vise komponenti na svaki render, pa parsiramo jednom
-let pgnCache: { pgn: ChessPGN; history: FBHHistory; fen: ChessFEN } | undefined;
-const parsePgn = (pgn: ChessPGN) => {
-  if (pgnCache?.pgn !== pgn) {
-    const chess = getNewChessGame({ pgn });
-    pgnCache = {
+type ParsedPgn = {
+  pgn: ChessPGN;
+  history: FBHHistory;
+  fen: ChessFEN;
+  chess: ReturnType<typeof getNewChessGame>;
+  moves: Move[];
+};
+
+// broj poteza ('12.', '12...') i rezultat nisu potezi
+const PGN_NON_MOVE_TOKEN = /^(\d+\.+|1-0|0-1|1\/2-1\/2|\*)$/;
+
+// nov pgn = stari + novi potezi na kraju - odigraj samo njih umesto replay-a cele partije
+const extendParsedPgn = (
+  prev: ParsedPgn,
+  pgn: ChessPGN
+): ParsedPgn | undefined => {
+  if (!pgn.startsWith(prev.pgn)) return undefined;
+  const tail = pgn.slice(prev.pgn.length);
+  if (prev.pgn && !/^\s/.test(tail)) return undefined;
+
+  try {
+    const newMoves = tail
+      .trim()
+      .split(/\s+/)
+      .filter((t) => t && !PGN_NON_MOVE_TOKEN.test(t))
+      .map((san) => prev.chess.move(san));
+    const moves = [...prev.moves, ...newMoves];
+    return {
       pgn,
-      history: FreeBoardHistory.linearToTurnHistory(
-        chess.history({ verbose: true })
-      ),
-      fen: chess.fen(),
+      chess: prev.chess,
+      moves,
+      history: FreeBoardHistory.linearToTurnHistory(moves),
+      fen: prev.chess.fen(),
     };
+  } catch {
+    // instanca je mozda delimicno pomerena - parsePgn je odmah zamenjuje punim replay-om
+    return undefined;
   }
+};
+
+// chess.js replay-uje celu partiju - isti pgn trazi vise komponenti na svaki render, pa parsiramo jednom
+let pgnCache: ParsedPgn | undefined;
+const parsePgn = (pgn: ChessPGN): ParsedPgn => {
+  if (pgnCache?.pgn === pgn) return pgnCache;
+
+  const extended = pgnCache && extendParsedPgn(pgnCache, pgn);
+  if (extended) {
+    pgnCache = extended;
+    return pgnCache;
+  }
+
+  const chess = getNewChessGame({ pgn });
+  const moves = chess.history({ verbose: true });
+  pgnCache = {
+    pgn,
+    chess,
+    moves,
+    history: FreeBoardHistory.linearToTurnHistory(moves),
+    fen: chess.fen(),
+  };
   return pgnCache;
 };
 

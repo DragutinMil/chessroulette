@@ -4,6 +4,7 @@ import {
   getStockfishWorker,
   withStockfishLock,
 } from '@app/modules/ChessEngine/stockfishWorker.js';
+import { withValidCastling } from '../util';
 
 type Props = {
   fen: ChessFEN;
@@ -64,7 +65,9 @@ export const MateDefenseEngine = ({ fen, active, onMove, pickMove }: Props) => {
     let cancelled = false;
 
     // pickMove: potez po pravilu lekcije, sa kratkom pauzom da ne deluje robotski.
-    const scripted = pickMove?.(fen);
+    // FEN bez rokade koja vise ne vazi (vidi withValidCastling)
+    const engineFen = withValidCastling(fen);
+    const scripted = pickMove?.(engineFen);
     if (scripted) {
       const t = setTimeout(() => {
         if (cancelled) return;
@@ -106,7 +109,7 @@ export const MateDefenseEngine = ({ fen, active, onMove, pickMove }: Props) => {
           worker.addEventListener('message', onMessage);
 
           worker.postMessage('stop');
-          worker.postMessage(`position fen ${fen}`);
+          worker.postMessage(`position fen ${engineFen}`);
           // K+Q vs K je trivijalno za bilo koji engine i na plitkoj pretrazi,
           // ali 500ms daje malo vise sigurnosti (i prirodniju, ne-trenutnu
           // pauzu) bez da partija deluje spora.

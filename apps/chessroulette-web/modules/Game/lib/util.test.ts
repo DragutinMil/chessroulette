@@ -1,3 +1,4 @@
+import { Chess } from 'chess.js';
 import { FreeBoardHistory, pgnToFen } from '@xmatter/util-kit';
 import {
   getCheckmateSquares,
@@ -51,6 +52,45 @@ describe('PGN cache - same result as parsing without cache', () => {
       placementAndTurn(pgnToFen(PGNS.oneMove))
     );
     expect(actual.lastMove).toMatchObject({ from: 'e2', to: 'e4' });
+  });
+});
+
+describe('PGN cache - incremental (potez po potez kao u partiji)', () => {
+  // pgn posle svakog poteza, u istom obliku kao ChessRouler.pgn(): '1. e4', '1. e4 e5', '1. e4 e5 2. Nf3'
+  const growingPgns = (pgn: string) => {
+    const tokens = pgn.split(' ');
+    return tokens
+      .map((_, i) => tokens.slice(0, i + 1).join(' '))
+      .filter((p) => !p.endsWith('.'));
+  };
+
+  test.each(Object.entries(PGNS).filter(([, pgn]) => pgn))('%s', (_, pgn) => {
+    getFenFromPgn('');
+    for (const step of growingPgns(pgn)) {
+      // nov potez ne sme da pokrene replay cele partije
+      const loadPgn = jest.spyOn(Chess.prototype, 'loadPgn');
+      const actual = getGameDisplayState({ pgn: step });
+      expect(loadPgn).not.toHaveBeenCalled();
+      loadPgn.mockRestore();
+
+      expect(actual.history).toEqual(FreeBoardHistory.pgnToHistory(step));
+      expect(actual.fen).toBe(pgnToFen(step));
+    }
+  });
+
+  test('Takeback pa nov potez - posle kraceg pgn-a nastavlja ispravno', () => {
+    const steps = ['1. e4 e5 2. Nf3', '1. e4 e5', '1. e4 e5 2. d4', '1. e4 e5 2. d4 exd4'];
+    for (const [i, step] of steps.entries()) {
+      const loadPgn = jest.spyOn(Chess.prototype, 'loadPgn');
+      const actual = getGameDisplayState({ pgn: step });
+      // kraci pgn (takeback) ide punim replay-om, nastavak posle njega opet inkrementalno
+      if (i === 1) expect(loadPgn).toHaveBeenCalled();
+      if (i > 1) expect(loadPgn).not.toHaveBeenCalled();
+      loadPgn.mockRestore();
+
+      expect(actual.history).toEqual(FreeBoardHistory.pgnToHistory(step));
+      expect(getFenFromPgn(step)).toBe(pgnToFen(step));
+    }
   });
 });
 

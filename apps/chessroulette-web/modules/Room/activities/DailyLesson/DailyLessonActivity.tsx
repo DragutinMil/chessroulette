@@ -23,7 +23,6 @@ import { ArrowsMap } from '@app/components/Chessboard/types';
 import { useBoardTheme } from '@app/components/Chessboard/hooks/useBoardTheme';
 import { getProductLabel, isProSubscription } from '@app/modules/User';
 import { Paywall } from '@app/components/Paywall/Paywall';
-import { getRandomStr } from '@app/util';
 
 import { useDailyLessonActivitySettings } from './hooks/useDailyLessonActivitySettings';
 import {
@@ -4588,35 +4587,13 @@ export const DailyLessonActivity = ({
   const showNextLesson =
     subscriptionKnown && !isProSubscription(userData.subscriptionProduct);
 
-  /**
-   * endScreenButtons action:'review' (Day 14 "Your First Game") - otvara
-   * postojecu Game Review aktivnost u NOVOJ sobi, sa PGN-om ove partije.
-   * `startingPgn` je NOVI, odvojen query parametar (ReviewActivity.tsx) -
-   * postojeci `?pgn=` tamo je zapravo matchId za lookup u pravom Match-u
-   * (endedGames), partija protiv Pawny-ja nema takav zapis, pa se ide
-   * direktno sa gotovim PGN tekstom, bez mrezhog poziva.
-   */
+  // endScreenButtons action:'review' - kao Match: pgn=<id ove sobe>, review cita partiju sa movex-a (lessonGameFromRoom)
   const onGameReview = useCallback(() => {
-    const history = currentChapter.notation.history;
-    if (!history.length) return;
-    const linear = FreeBoardHistory.calculateLinearHistoryToIndex(
-      history,
-      FreeBoardHistory.getLastIndexInHistory(history)
-    );
-    const parts: string[] = [];
-    for (let i = 0; i < linear.length; i += 2) {
-      const white = linear[i];
-      const black = linear[i + 1];
-      parts.push(`${i / 2 + 1}.`);
-      if (white && !white.isNonMove) parts.push(white.san);
-      if (black && !black.isNonMove) parts.push(black.san);
-    }
-    const pgn = parts.join(' ');
-    if (!pgn) return;
+    if (!currentChapter.notation.history.length || !roomDetails?.roomId) return;
 
     const params = new URLSearchParams();
     params.set('activity', 'review');
-    params.set('startingPgn', pgn);
+    params.set('pgn', roomDetails.roomId);
     params.set('opponentName', lesson?.opponentName ?? 'Pawny');
     if (userData.user_id) params.set('userId', userData.user_id);
     const theme = new URLSearchParams(window.location.search).get('theme');
@@ -4625,7 +4602,7 @@ export const DailyLessonActivity = ({
     // odvojena 'review' soba izvedena iz ove (r<lessonRoomId>), pravi je
     // JoinOrCreateRoom preko /room/new. Direktan /room/a/review/<id> je
     // otvarao sobu koju niko nije napravio.
-    const reviewRoomId = `r${roomDetails?.roomId ?? getRandomStr()}`;
+    const reviewRoomId = `r${roomDetails.roomId}`;
     window.location.href = `/room/new/${reviewRoomId}?${params.toString()}`;
   }, [currentChapter.notation.history, userData.user_id, roomDetails?.roomId]);
 
