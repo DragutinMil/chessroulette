@@ -121,6 +121,7 @@ import { SendHintExplanation } from './components/WidgetPanel/SendHintExplanatio
 import { LessonProgressBar } from './components/LessonProgressBar';
 import { RIGHT_SIDE_SIZE_PX } from '../../constants';
 import { useRoomDetails } from '../../hooks/useRoomDetails';
+import { createSound } from '@app/lib/sound';
 
 const COACH = 'chatGPT123456';
 // Day 14 "Your First Game" - Pawny-jeve poruke idu pod SVOJIM participantId-em
@@ -190,16 +191,16 @@ export const DailyLessonActivity = ({
 
   const moveSoundRef = useRef<HTMLAudioElement | null>(null);
   if (!moveSoundRef.current) {
-    moveSoundRef.current = new Audio('/chessmove.mp3');
+    moveSoundRef.current = createSound('/chessmove.mp3');
   }
   const wrongMoveSoundRef = useRef<HTMLAudioElement | null>(null);
   if (!wrongMoveSoundRef.current) {
-    wrongMoveSoundRef.current = new Audio('/buzz.flac');
+    wrongMoveSoundRef.current = createSound('/buzz.flac');
     wrongMoveSoundRef.current.volume = 0.4;
   }
   const stepDoneSoundRef = useRef<HTMLAudioElement | null>(null);
   if (!stepDoneSoundRef.current) {
-    stepDoneSoundRef.current = new Audio('/good.wav');
+    stepDoneSoundRef.current = createSound('/good.wav');
     stepDoneSoundRef.current.volume = 0.5;
   }
 
@@ -461,9 +462,7 @@ export const DailyLessonActivity = ({
   const earlyMoveStepRef = useRef<number | null>(null);
   const pendingEarlyMoveRef = useRef<ShortChessMove | null>(null);
   // quizClearArrowsOnMove: strelice iz ovog polja se ne crtaju (figura je otisla), do odgovora crnog.
-  const [arrowsHiddenFrom, setArrowsHiddenFrom] = useState<string | null>(
-    null
-  );
+  const [arrowsHiddenFrom, setArrowsHiddenFrom] = useState<string | null>(null);
   // Za Game Review sobu (r<id ove sobe>) - vidi onGameReview.
   const roomDetails = useRoomDetails();
   // Intro samo za lekciju koja jos nije pocela - poruke zive u Movex-u, pa
@@ -1066,7 +1065,11 @@ export const DailyLessonActivity = ({
       enqueueMovexUpdate(() =>
         dispatch({
           type: 'loadedChapter:writeMessage',
-          payload: { content: tr(content), participantId: PAWNY, idResponse: '' },
+          payload: {
+            content: tr(content),
+            participantId: PAWNY,
+            idResponse: '',
+          },
         })
       ),
     [dispatch]

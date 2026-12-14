@@ -1,5 +1,6 @@
 import { Text } from '@app/components/Text';
 import { useEffect, useRef } from 'react';
+import { isSoundMuted } from '@app/lib/sound';
 
 export type SmartCountdownDisplayProps = {
   timeLeft: number;
@@ -36,7 +37,9 @@ export const SmartCountdownDisplay = ({
     // Reprodukuj zvuk samo ako nije već reprodukovan u ovom ciklusu
     if (shouldRing && !hasPlayedSoundInThisCycleRef.current) {
       const audio =
-        typeof window !== 'undefined' ? new Audio('/warning.mp3') : null;
+        typeof window !== 'undefined' && !isSoundMuted()
+          ? new Audio('/warning.mp3')
+          : null;
       if (audio) {
         audio.currentTime = 0; // reset
         audio.play().catch(() => {});

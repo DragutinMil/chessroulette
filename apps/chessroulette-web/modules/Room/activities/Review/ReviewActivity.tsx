@@ -34,6 +34,7 @@ import inputReducer, { initialInputState } from './reducers/inputReducer';
 import socketUtil from '../../../../socketUtil';
 import { ButtonGreen } from '@app/components/Button/ButtonGreen';
 import type { ImportedInput } from '@app/components/PgnInputBox/PgnInputBox';
+import { createSound } from '@app/lib/sound';
 
 type Props = {
   remoteState: ReviewActivityState['activityState'];
@@ -49,7 +50,7 @@ export const ReviewActivity = ({
 }: Props) => {
   const moveSoundRef = useRef<HTMLAudioElement | null>(null);
   if (!moveSoundRef.current) {
-    moveSoundRef.current = new Audio('/chessmove.mp3');
+    moveSoundRef.current = createSound('/chessmove.mp3');
   }
   const dispatch = optionalDispatch || noop;
   const [newReview, setNewReview] = useState(true);
