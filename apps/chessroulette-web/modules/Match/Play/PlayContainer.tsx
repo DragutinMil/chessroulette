@@ -6,6 +6,7 @@ import {
   GameBoardContainerProps,
 } from '@app/modules/Game/GameBoardContainer';
 import { enqueueMovexUpdatePlay } from '../utils';
+import { createSound } from '@app/lib/sound';
 
 const lastMoveWasPromotionCallbacks = new Set<(value: boolean) => void>();
 export type PlayerContainerProps = DistributiveOmit<
@@ -31,7 +32,7 @@ export const PlayContainer = (
   const moveAudioRef = useRef<HTMLAudioElement | null>(null);
   const [lastMoveWasPromotion, setLastMoveWasPromotion] = useState(false);
   useEffect(() => {
-    moveAudioRef.current = new Audio('/chessmove.mp3');
+    moveAudioRef.current = createSound('/chessmove.mp3');
   }, []);
   useEffect(() => {
     lastMoveWasPromotionCallbacks.forEach((callback) => {

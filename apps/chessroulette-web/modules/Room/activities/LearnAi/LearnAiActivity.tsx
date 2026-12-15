@@ -31,6 +31,7 @@ import { ArrowsMap } from '@app/components/Chessboard/types';
 import { FreeBoardHistory } from '@xmatter/util-kit';
 import { useIsTablet } from '@app/hooks/useIsTablet';
 import { EvalBar } from '@app/modules/ChessEngine/components/EvalBar';
+import { createSound } from '@app/lib/sound';
 
 // import { InstructorBoard } from './components/InstructorBoard';
 
@@ -56,11 +57,11 @@ export const LearnAiActivity = ({
 }: Props) => {
   const moveSoundRef = useRef<HTMLAudioElement | null>(null);
   if (!moveSoundRef.current) {
-    moveSoundRef.current = new Audio('/chessmove.mp3');
+    moveSoundRef.current = createSound('/chessmove.mp3');
   }
   const wrongMoveSoundRef = useRef<HTMLAudioElement | null>(null);
   if (!wrongMoveSoundRef.current) {
-    wrongMoveSoundRef.current = new Audio('/buzz.flac');
+    wrongMoveSoundRef.current = createSound('/buzz.flac');
     wrongMoveSoundRef.current.volume = 0.4;
   }
   const dispatch = optionalDispatch || noop;
