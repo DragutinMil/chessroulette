@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 // EEA + UK + Switzerland — countries where Google's "European regulations"
 // consent message applies. Ads are skipped entirely for these visitors.
-const EEA_COUNTRY_CODES = new Set([
+export const EEA_COUNTRY_CODES = new Set([
   'AT',
   'BE',
   'BG',

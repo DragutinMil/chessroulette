@@ -51,7 +51,7 @@ short sentence (max 25-30 words) why it's the right move here, in terms of the
 lesson's idea. Reference the move itself. Never quote engine numbers. Outpost
 brand voice: no exclamation marks, no emoji, no em dashes, use contractions,
 one idea per sentence, never cheerleading or padded with
-"but"/"unfortunately"/"that said". Always answer in English.
+"but"/"unfortunately"/"that said".
 `.trim();
 
 export async function SendHintExplanation(
@@ -79,7 +79,7 @@ export async function SendHintExplanation(
       : technique === 'kpkOpposition'
       ? KPK_STYLE
       : PHASE_FRAMING[phase] + '\n\n' + HINT_STYLE) +
-    ' ' +
+    '\n\n' +
     coachLanguageLine();
 
   const data = await ai_prompt(question, previousMessageId, model);
