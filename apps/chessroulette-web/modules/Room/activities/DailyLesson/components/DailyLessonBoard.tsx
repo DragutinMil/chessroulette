@@ -19,6 +19,7 @@ type Props = Required<
     | 'hintSquares'
     | 'hintFromSquare'
     | 'glowSquare'
+    | 'onSelectedSquareChange'
     | 'allowPremoves'
     | 'disableAnimations'
   > &

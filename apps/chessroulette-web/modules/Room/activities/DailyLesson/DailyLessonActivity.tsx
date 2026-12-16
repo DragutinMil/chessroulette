@@ -455,6 +455,8 @@ export const DailyLessonActivity = ({
   const wrongMoveHintTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
+  // Nivo 1 (0-600) - klik na figuru pokazuje iste tackice kao wrongMoveHint
+  const [selectedSquare, setSelectedSquare] = useState<Square | undefined>();
   // Blokira tablu dok traje protivnicki odgovor ili prelazak na sledeci korak.
   const [isBusy, setIsBusy] = useState(false);
   // advanceAfterDemo: posle odgovora crnog tabla prima potez za sledeci korak (njegov indeks), obradi se kad se ucita.
@@ -4692,6 +4694,16 @@ export const DailyLessonActivity = ({
       opponentToMove ||
       earlyMoveStep !== null);
 
+  // Selektovana figura ima prednost nad wrongMoveHint tackicama dok je selektovana
+  const selectedTargets =
+    lesson?.level === 1 && canPlay && selectedSquare
+      ? (pieceLegalTargets(
+          freePlayOptimisticFen ?? currentChapter.displayFen,
+          selectedSquare
+        ) as Square[])
+      : undefined;
+  const moveDotTargets = selectedTargets ?? wrongMoveHint?.targets;
+
   // Mat na tabli: matirani kralj pada na bok (ista animacija kao u partijama, animate-kingFall).
   // Pat na tabli: preko table oznaka STALEMATE i 1/2-1/2.
   const isStalemateOnBoard = (() => {
@@ -5092,6 +5104,7 @@ export const DailyLessonActivity = ({
                     | undefined
                 }
                 glowSquare={glowSquare ?? undefined}
+                onSelectedSquareChange={setSelectedSquare}
                 canPlay={canPlay}
                 // freePlay (Day 14/18) MORA da ima premove kao i Match (korisnik
                 // povuce figuru dok Pawny "razmislja", potez se "opali" sam cim
@@ -5315,7 +5328,7 @@ export const DailyLessonActivity = ({
                   // Kruzic za "ovde top moze da ode" ide PREKO figure (ne kao
                   // pozadina polja) - inace se ne vidi kad je meta polje zauzeto
                   // pesakom koji treba pojesti.
-                  if (wrongMoveHint?.targets?.includes(square as Square)) {
+                  if (moveDotTargets?.includes(square as Square)) {
                     return (
                       <div
                         style={{

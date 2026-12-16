@@ -75,6 +75,8 @@ export type ChessboardContainerProps = Omit<
   // Kratak "gold glow" na polju - npr. DailyLesson-ov skakac koji preskace
   // figuru (Knight lekcija, Primer 2 "Jump over pieces").
   glowSquare?: Square;
+  // Javlja polje figure koju je korisnik selektovao klikom/vucenjem (undefined kad nema selekcije)
+  onSelectedSquareChange?: (square: Square | undefined) => void;
   /**
    * Default true (nepromenjeno ponasanje svuda). Postavi na false da
    * ONEMOGUCIS premove (potez odigran dok NIJE korisnikov red se tiho
@@ -146,6 +148,7 @@ export const ChessboardContainer: React.FC<ChessboardContainerProps> = ({
   hintSquares,
   hintFromSquare,
   glowSquare,
+  onSelectedSquareChange,
   allowPremoves = true,
   ...props
 }) => {
@@ -212,6 +215,16 @@ export const ChessboardContainer: React.FC<ChessboardContainerProps> = ({
     // Event to reset the circles and arrows when any square is clicked or dragged
     // onSquareClickOrDrag: resetArrowsAndCircles,
   });
+
+  const selectedSquare = pendingMove?.to
+    ? undefined
+    : pendingMove?.from ?? (preMove && !preMove.to ? preMove.from : undefined);
+  const onSelectedSquareChangeRef = useRef(onSelectedSquareChange);
+  onSelectedSquareChangeRef.current = onSelectedSquareChange;
+  useEffect(() => {
+    onSelectedSquareChangeRef.current?.(selectedSquare);
+  }, [selectedSquare]);
+  useEffect(() => () => onSelectedSquareChangeRef.current?.(undefined), []);
 
   const [premoveJustExecuted, setPremoveJustExecuted] = useState(false);
   const hadCompletePremoveRef = useRef(false);
