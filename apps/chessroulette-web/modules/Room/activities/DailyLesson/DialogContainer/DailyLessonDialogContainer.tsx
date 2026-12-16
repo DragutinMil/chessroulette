@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
+import { defaultPieces } from 'react-chessboard';
 import type { GameOutcome } from '../util';
 import Image from 'next/image';
 import { Dialog } from '@app/components/Dialog';
@@ -642,13 +643,16 @@ const CASTLE_CELL = 32;
  * animirano odigraju rokadu - isti vizuelni jezik kao PieceIntroAnimation
  * iznad, samo horizontalna traka umesto 4x4 table jer rokada zivi na jednom redu.
  */
-const FEN_GLYPHS: Record<string, string> = {
-  k: '♚',
-  q: '♛',
-  r: '♜',
-  b: '♝',
-  n: '♞',
-  p: '♟',
+// Iste SVG figure kao na glavnoj tabli (react-chessboard) - ranije Unicode glifovi (♟), koje neki
+// telefoni crtaju kao emoji uvek crne boje, pa su beli pesaci kod korisnika ispadali crni.
+const DiagramPiece = ({ fenChar, cell }: { fenChar: string; cell: number }) => {
+  const key =
+    (fenChar === fenChar.toUpperCase() ? 'w' : 'b') + fenChar.toUpperCase();
+  const render = defaultPieces[key];
+  if (!render) return null;
+  return (
+    <div style={{ width: cell * 0.9, height: cell * 0.9 }}>{render()}</div>
+  );
 };
 const FEN_CELL = 26;
 
@@ -737,7 +741,6 @@ const FenDiagram = ({
               style={{
                 width: cell,
                 height: cell,
-                fontSize: marksProp ? 29 : 21,
                 background: highlighted
                   ? dark
                     ? 'rgb(96, 170, 98)'
@@ -745,12 +748,6 @@ const FenDiagram = ({
                   : dark
                   ? 'rgb(181, 136, 99)'
                   : 'rgb(240, 217, 181)',
-                color:
-                  piece && piece === piece.toUpperCase() ? '#fff' : '#14181F',
-                textShadow:
-                  piece && piece === piece.toUpperCase()
-                    ? '0 0 2px #14181F, 0 0 1px #14181F'
-                    : 'none',
               }}
             >
               {mark && (
@@ -760,7 +757,7 @@ const FenDiagram = ({
                 />
               )}
               <span className="relative">
-                {piece ? FEN_GLYPHS[piece.toLowerCase()] : ''}
+                {piece ? <DiagramPiece fenChar={piece} cell={cell} /> : null}
               </span>
             </div>
           );
@@ -776,16 +773,9 @@ const FenDiagram = ({
             top: moverPos.y - cell / 2,
             transition:
               phase === 'start' ? 'none' : 'left 0.7s ease, top 0.7s ease',
-            fontSize: marksProp ? 29 : 21,
-            color:
-              movingPiece === movingPiece.toUpperCase() ? '#fff' : '#14181F',
-            textShadow:
-              movingPiece === movingPiece.toUpperCase()
-                ? '0 0 2px #14181F, 0 0 1px #14181F'
-                : 'none',
           }}
         >
-          {FEN_GLYPHS[movingPiece.toLowerCase()]}
+          <DiagramPiece fenChar={movingPiece} cell={cell} />
         </div>
       )}
       {!!marks?.arrows?.length && (
