@@ -1,8 +1,10 @@
 // Movex server sa brisanjem starih soba i cuvanjem soba kroz restart - zamena za .movex/runner.js koji pravi `movex build`
 // pokretanje: yarn build-movex-chessroulette && node movex-runner.js (port iz env `port`, default 3333)
 const fs = require('fs');
+const http = require('http');
 const path = require('path');
 const { movexServer } = require('movex-server');
+const { createLiveGames } = require('./movex-live-games');
 // movex-store je unutar movex-server-a - ista verzija koju server koristi
 const movexStoreDir = path.dirname(
   require.resolve('movex-store/package.json', {
@@ -126,6 +128,13 @@ const touch = (item) => {
 store.onCreated(touch);
 store.onUpdated(touch);
 
+const liveGames = createLiveGames({
+  getRoom: (rid) => store.local.room && store.local.room[rid],
+  getAllRooms: () => Object.values((store.local && store.local.room) || {}),
+});
+store.onCreated(liveGames.update);
+store.onUpdated(liveGames.update);
+
 // store.local je interno polje store-a, ali snimanje pri gasenju mora biti sinhrono, a store.all() nije
 const saveSnapshot = (reason) => {
   try {
@@ -193,6 +202,20 @@ process.on('exit', () => {
   if (!stopping) saveSnapshot('exit');
 });
 
-movexServer({ movexStore: store }, definition.default);
+// movexServer kaci express i socket.io na 'request'; /live-games se obradjuje pre njih, inace bi ga express zatvorio sa 404
+const httpServer = http.createServer();
+const addListener = httpServer.on.bind(httpServer);
+httpServer.on = (event, listener) =>
+  addListener(
+    event,
+    event === 'request'
+      ? (req, res) =>
+          liveGames.handleRequest(req, res) || listener.call(httpServer, req, res)
+      : listener
+  );
+httpServer.on('upgrade', liveGames.onUpgrade);
+
+movexServer({ httpServer, movexStore: store }, definition.default);
+liveGames.start();
 setInterval(cleanup, CLEANUP_EVERY);
 setInterval(() => dirty && saveSnapshot('interval'), SNAPSHOT_EVERY);
