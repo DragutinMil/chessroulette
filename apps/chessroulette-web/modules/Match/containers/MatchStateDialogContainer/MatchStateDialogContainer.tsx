@@ -516,6 +516,11 @@ export const MatchStateDialogContainer: React.FC<Props> = ({
                 <Text className="text-xl font-semibold">
                   {match.winner === null ? (
                     <span></span>
+                  ) : match.winner === myRole ? (
+                    <span>
+                      You Won{` `}
+                      <span>🏆</span>
+                    </span>
                   ) : (match.winner == 'challenger' &&
                       match.challenger.id == activeBot?.id) ||
                     (match.winner == 'challengee' &&
@@ -747,7 +752,9 @@ export const MatchStateDialogContainer: React.FC<Props> = ({
       }
 
       const playerDisplay =
-        match[winnerByRole].displayName || match[winnerByRole].id;
+        winnerByRole === myRole
+          ? 'You'
+          : match[winnerByRole].displayName || match[winnerByRole].id;
 
       return (
         <Text className="capitalize font-semibold">{playerDisplay} Won!</Text>

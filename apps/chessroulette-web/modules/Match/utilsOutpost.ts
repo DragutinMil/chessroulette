@@ -1,5 +1,6 @@
 import Cookies from 'js-cookie';
 import { decodeJwt } from 'jose';
+import { getUserInfo } from './utils';
 
 export async function checkUser(userId: string | undefined) {
   //  console.log('userId', userId);
@@ -22,6 +23,12 @@ export async function checkUser(userId: string | undefined) {
     if (webToken) {
       const data = safeDecode(webToken);
       if (data) {
+        // token iz quiz signup-a (mejl nije potvrdjen) nema user_id claim - pitaj backend ko je ulogovan
+        if (!data.user_id) {
+          const info = await getUserInfo();
+          if (!info?.user_id) return false;
+          return info.user_id === userId;
+        }
         if (data?.user_id !== userId) {
           console.log('outWeb');
           return false;
