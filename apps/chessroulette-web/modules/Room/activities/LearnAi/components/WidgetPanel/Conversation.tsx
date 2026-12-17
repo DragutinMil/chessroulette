@@ -9,6 +9,7 @@ import React from 'react';
 import { FreeBoardNotationProps } from '@app/components/FreeBoardNotation';
 import type { OpeningBranchMove } from '../../openingDatabase';
 import { Paywall } from '@app/components/Paywall/Paywall';
+import { useStickToBottom } from '@app/hooks/useStickToBottom';
 
 function renderMarkdownInline(text: string): React.ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
@@ -89,7 +90,12 @@ const Conversation = ({
   chatLimitPaywallVisible,
   onCloseChatLimitPaywall,
 }: Props) => {
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const {
+    ref: scrollRef,
+    onScroll,
+    scrollToBottom,
+    isStuckToBottom,
+  } = useStickToBottom<HTMLDivElement>();
   const branchSectionRef = useRef<HTMLDivElement>(null);
   const [typingDone, setTypingDone] = useState(false);
   const restoreTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -112,41 +118,36 @@ const Conversation = ({
     }
   };
 
+  // dugmad grana se pojave posle kucanja - spusti chat do njih samo ako korisnik nije skrolovao gore
   useEffect(() => {
     if (!typingDone) return;
     requestAnimationFrame(() => {
-      branchSectionRef.current?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
-      });
+      if (isStuckToBottom()) scrollToBottom();
     });
   }, [typingDone]);
 
+  const messagesCount = currentChapterState.messages.length;
+  const lastMessageContent =
+    currentChapterState.messages[messagesCount - 1]?.content;
+
+  // nova poruka uvek spusti na dno; kucanje (TypewriterText) prati dno samo ako korisnik nije skrolovao gore
   useEffect(() => {
-    requestAnimationFrame(() => {
-      if (scrollRef.current) {
-        scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-      }
-    });
-  }, [currentChapterState.messages, pulseDot]);
+    requestAnimationFrame(() => scrollToBottom(true));
+  }, [messagesCount, lastMessageContent, pulseDot]);
 
   const [lockedOpeningClicked, setLockedOpeningClicked] = useState<
     string | null
   >(null);
 
-  const scrollToBottom = () => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  };
   return (
     <>
       <div
         ref={scrollRef}
+        onScroll={onScroll}
         // Fills whatever space its flex parent gives it (mobile: the rest of
         // the screen below the buttons row; desktop: fixed height) and
         // scrolls internally — the parent no longer scrolls as a page.
-        className="min-w-0 max-w-full overflow-y-auto overflow-x-hidden rounded-lg scroll-smooth no-scrollbar h-full min-h-0 md:h-[560px] md:flex-1 pt-2"
+        className="min-w-0 max-w-full overflow-y-auto overflow-x-hidden rounded-lg no-scrollbar h-full min-h-0 md:h-[560px] md:flex-1 pt-2"
       >
         {currentChapterState.messages.map((msg, index) => {
           const participant = msg.participantId;

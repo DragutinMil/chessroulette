@@ -217,6 +217,9 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
 
     // Mobile's real scroll container is now mobileScrollRef, not
     // ConversationReview's own box — mirror its scroll-to-bottom here.
+    const messagesCount = currentChapterState.messages.length;
+    const lastMessageContent =
+      currentChapterState.messages[messagesCount - 1]?.content;
     useEffect(() => {
       if (!isMobile || !mobileScrollRef.current) return;
       const el = mobileScrollRef.current;
@@ -229,7 +232,7 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
       scrollToBottom();
       const raf = requestAnimationFrame(scrollToBottom);
       return () => cancelAnimationFrame(raf);
-    }, [isMobile, currentChapterState.messages, pulseDot]);
+    }, [isMobile, messagesCount, lastMessageContent, pulseDot]);
 
     const [newRatingEngine, setRatingBotEngine] = useState(
       isMobile ? 1999 : 2099
@@ -425,9 +428,14 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
       }
     };
 
+    // pitanje korisnika (kucano ili predefinisano) ide u njegov oblacic - sve sto sadrzi 'chatGPT123456' crta se kao coach
+    const getUserParticipantId = () =>
+      new URL(window.location.href).searchParams.get('userId') ||
+      userData.user_id ||
+      'user';
+
     const addQuestion = async (question: string) => {
-      const url = new URL(window.location.href);
-      const userId = url.searchParams.get('userId');
+      const userId = getUserParticipantId();
       const lastIdResponse =
         currentChapterState.messages.length > 0
           ? currentChapterState.messages[
@@ -698,7 +706,7 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
     const analizeWorstMove = async () => {
       onMessage({
         content: 'My bad move?',
-        participantId: 'chatGPT123456',
+        participantId: getUserParticipantId(),
         idResponse: '',
       });
       setQuestion('');
@@ -719,7 +727,7 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
     const checkOpening = async () => {
       onMessage({
         content: 'How was my opening?',
-        participantId: 'chatGPT123456',
+        participantId: getUserParticipantId(),
         idResponse: '',
       });
       setQuestion('');
@@ -987,7 +995,7 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
                 // Mobile: flex-col scrollable so nothing gets clipped; desktop: overflow-scroll with flex constraints
                 <div
                   ref={mobileScrollRef}
-                  className={`flex flex-col md:flex-1 gap-2 min-h-0 w-full overflow-y-auto md:overflow-scroll no-scrollbar md:pb-0 max-width-[100%] ${
+                  className={`flex flex-col md:flex-1 gap-2 min-h-0 w-full overflow-y-auto overscroll-contain md:overflow-scroll no-scrollbar md:pb-0 max-width-[100%] ${
                     isOutpostWebViewAndroid
                       ? 'pb-4'
                       : isOutpostWebViewIos
