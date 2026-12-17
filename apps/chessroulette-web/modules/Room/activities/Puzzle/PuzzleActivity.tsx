@@ -36,6 +36,7 @@ import { InstructorBoard } from './components/InstructorBoard';
 import { Square } from 'chess.js';
 import { boolean, number } from 'zod';
 import { he } from 'date-fns/locale';
+import { createSound } from '@app/lib/sound';
 
 type Props = {
   remoteState: PuzzleActivityState['activityState'];
@@ -51,11 +52,11 @@ export const PuzzleActivity = ({
 }: Props) => {
   const moveSoundRef = useRef<HTMLAudioElement | null>(null);
   if (!moveSoundRef.current) {
-    moveSoundRef.current = new Audio('/chessmove.mp3');
+    moveSoundRef.current = createSound('/chessmove.mp3');
   }
   const wrongMoveSoundRef = useRef<HTMLAudioElement | null>(null);
   if (!wrongMoveSoundRef.current) {
-    wrongMoveSoundRef.current = new Audio('/buzz.flac');
+    wrongMoveSoundRef.current = createSound('/buzz.flac');
     wrongMoveSoundRef.current.volume = 0.4;
   }
   const dispatch = optionalDispatch || noop;

@@ -7,13 +7,14 @@ import { useEffect } from 'react';
 export function AdsScript() {
   useEffect(() => {
     const isEEA = document.cookie.includes('is-eea=true');
-    if (isEEA) return;
 
     const script = document.createElement('script');
     script.async = true;
-    script.src =
-      'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8003586277876347';
-    script.crossOrigin = 'anonymous';
+    // EEA dobija samo Google CMP bez oglasa - bez njega consent ostaje denied i GA4 ne meri nikad
+    script.src = isEEA
+      ? 'https://fundingchoicesmessages.google.com/i/pub-8003586277876347?ers=1'
+      : 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8003586277876347';
+    if (!isEEA) script.crossOrigin = 'anonymous';
     document.head.appendChild(script);
   }, []);
 

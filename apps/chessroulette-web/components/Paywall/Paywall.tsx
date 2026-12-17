@@ -19,6 +19,7 @@ const FEATURES: Record<Plan, string[]> = {
     'Analysis Mode, upload your games',
     'Interactive chat with Outposty your AI coach',
     'Openings AI, learn new openings and variants',
+    'Lessons, daily chess lessons from 0 to 1600',
   ],
 };
 

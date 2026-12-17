@@ -8,6 +8,7 @@ import GithubLogo from './assets/github-mark-white.svg';
 import DiscordLogo from './assets/discord-icon-svgrepo-com.svg';
 import { useRouter } from 'next/navigation';
 import { HeaderUserActions } from './HeaderUserActions';
+import { SoundToggle } from './SoundToggle';
 import { lessonsReturnUrl } from '@app/modules/Room/activities/Puzzle/util';
 // import { useEffect } from 'react';
 // import Cookies from 'js-cookie';
@@ -53,6 +54,8 @@ export default (props: Props) => {
       </div>
 
       <div className="flex gap-6 items-center justify-end">
+        {props.showConnectionStatus && <SoundToggle />}
+
         {props.showConnectionStatus && <ConnectionStatus />}
 
         {props.showUserActions && <HeaderUserActions />}

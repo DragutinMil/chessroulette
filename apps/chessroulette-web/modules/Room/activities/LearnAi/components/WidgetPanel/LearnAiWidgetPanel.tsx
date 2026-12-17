@@ -1789,7 +1789,7 @@ Unlock Unlimited Puzzles, Unlimited Game Reviews, and Unlimited AI Chat for just
             </div>
 
             {/* Conversation: order-2 on mobile (below buttons), order-1 on desktop */}
-            <div className="order-2 md:order-1 min-w-0 flex-1 min-h-0 flex flex-col">
+            <div className="order-2 md:order-1 min-w-0 flex-1 min-h-0 flex flex-col pb-2">
               <Conversation
                 showColorChoice={showColorChoice}
                 onSelectColor={handleSelectColor}

@@ -121,6 +121,7 @@ import { SendHintExplanation } from './components/WidgetPanel/SendHintExplanatio
 import { LessonProgressBar } from './components/LessonProgressBar';
 import { RIGHT_SIDE_SIZE_PX } from '../../constants';
 import { useRoomDetails } from '../../hooks/useRoomDetails';
+import { createSound } from '@app/lib/sound';
 
 const COACH = 'chatGPT123456';
 // Day 14 "Your First Game" - Pawny-jeve poruke idu pod SVOJIM participantId-em
@@ -190,16 +191,16 @@ export const DailyLessonActivity = ({
 
   const moveSoundRef = useRef<HTMLAudioElement | null>(null);
   if (!moveSoundRef.current) {
-    moveSoundRef.current = new Audio('/chessmove.mp3');
+    moveSoundRef.current = createSound('/chessmove.mp3');
   }
   const wrongMoveSoundRef = useRef<HTMLAudioElement | null>(null);
   if (!wrongMoveSoundRef.current) {
-    wrongMoveSoundRef.current = new Audio('/buzz.flac');
+    wrongMoveSoundRef.current = createSound('/buzz.flac');
     wrongMoveSoundRef.current.volume = 0.4;
   }
   const stepDoneSoundRef = useRef<HTMLAudioElement | null>(null);
   if (!stepDoneSoundRef.current) {
-    stepDoneSoundRef.current = new Audio('/good.wav');
+    stepDoneSoundRef.current = createSound('/good.wav');
     stepDoneSoundRef.current.volume = 0.5;
   }
 
@@ -454,6 +455,8 @@ export const DailyLessonActivity = ({
   const wrongMoveHintTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
+  // Nivo 1 (0-600) - klik na figuru pokazuje iste tackice kao wrongMoveHint
+  const [selectedSquare, setSelectedSquare] = useState<Square | undefined>();
   // Blokira tablu dok traje protivnicki odgovor ili prelazak na sledeci korak.
   const [isBusy, setIsBusy] = useState(false);
   // advanceAfterDemo: posle odgovora crnog tabla prima potez za sledeci korak (njegov indeks), obradi se kad se ucita.
@@ -461,9 +464,7 @@ export const DailyLessonActivity = ({
   const earlyMoveStepRef = useRef<number | null>(null);
   const pendingEarlyMoveRef = useRef<ShortChessMove | null>(null);
   // quizClearArrowsOnMove: strelice iz ovog polja se ne crtaju (figura je otisla), do odgovora crnog.
-  const [arrowsHiddenFrom, setArrowsHiddenFrom] = useState<string | null>(
-    null
-  );
+  const [arrowsHiddenFrom, setArrowsHiddenFrom] = useState<string | null>(null);
   // Za Game Review sobu (r<id ove sobe>) - vidi onGameReview.
   const roomDetails = useRoomDetails();
   // Intro samo za lekciju koja jos nije pocela - poruke zive u Movex-u, pa
@@ -1066,7 +1067,11 @@ export const DailyLessonActivity = ({
       enqueueMovexUpdate(() =>
         dispatch({
           type: 'loadedChapter:writeMessage',
-          payload: { content: tr(content), participantId: PAWNY, idResponse: '' },
+          payload: {
+            content: tr(content),
+            participantId: PAWNY,
+            idResponse: '',
+          },
         })
       ),
     [dispatch]
@@ -4689,6 +4694,16 @@ export const DailyLessonActivity = ({
       opponentToMove ||
       earlyMoveStep !== null);
 
+  // Selektovana figura ima prednost nad wrongMoveHint tackicama dok je selektovana
+  const selectedTargets =
+    lesson?.level === 1 && canPlay && selectedSquare
+      ? (pieceLegalTargets(
+          freePlayOptimisticFen ?? currentChapter.displayFen,
+          selectedSquare
+        ) as Square[])
+      : undefined;
+  const moveDotTargets = selectedTargets ?? wrongMoveHint?.targets;
+
   // Mat na tabli: matirani kralj pada na bok (ista animacija kao u partijama, animate-kingFall).
   // Pat na tabli: preko table oznaka STALEMATE i 1/2-1/2.
   const isStalemateOnBoard = (() => {
@@ -5089,6 +5104,7 @@ export const DailyLessonActivity = ({
                     | undefined
                 }
                 glowSquare={glowSquare ?? undefined}
+                onSelectedSquareChange={setSelectedSquare}
                 canPlay={canPlay}
                 // freePlay (Day 14/18) MORA da ima premove kao i Match (korisnik
                 // povuce figuru dok Pawny "razmislja", potez se "opali" sam cim
@@ -5312,7 +5328,7 @@ export const DailyLessonActivity = ({
                   // Kruzic za "ovde top moze da ode" ide PREKO figure (ne kao
                   // pozadina polja) - inace se ne vidi kad je meta polje zauzeto
                   // pesakom koji treba pojesti.
-                  if (wrongMoveHint?.targets?.includes(square as Square)) {
+                  if (moveDotTargets?.includes(square as Square)) {
                     return (
                       <div
                         style={{

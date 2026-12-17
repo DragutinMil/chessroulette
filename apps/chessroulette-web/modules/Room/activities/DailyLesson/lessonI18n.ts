@@ -324,7 +324,30 @@ export function illegalMoveText(
   return activePack()?.illegalMove(reason, pieceType, to, hasLegalTargets) ?? null;
 }
 
-// Uputstvo AI treneru na kom jeziku odgovara.
+const LANG_NAMES: Record<LessonLang, string> = {
+  en: 'English',
+  pt: 'Brazilian Portuguese',
+  es: 'Spanish',
+  fr: 'French',
+  de: 'German',
+};
+
+// Jezik koji je korisnik izabrao (web/app ?lang= -> kolacic); null ako nista nije podeseno.
+function chosenLang(): LessonLang | null {
+  if (typeof document === 'undefined') return null;
+  const raw = /(?:^|;\s*)lang=(\w+)/.exec(document.cookie)?.[1];
+  return raw && parseLang(raw) === raw ? (raw as LessonLang) : null;
+}
+
+const COACH_LANGUAGE_RULE =
+  'LANGUAGE RULE: if a LANGUAGE line is sent above, answer only in that language, even if the question or earlier answers are in another language. If no LANGUAGE line is sent, answer in English.';
+
+// Uputstvo AI treneru na kom jeziku odgovara: izabrani jezik i kad lekcija nema prevod, bez izbora engleski.
 export function coachLanguageLine(): string {
-  return activePack()?.coachLine ?? 'Always answer in English.';
+  const lang = chosenLang();
+  if (!lang) return COACH_LANGUAGE_RULE;
+  const detail =
+    (lang !== 'en' && packs[lang]?.coachLine) ||
+    `Always answer in ${LANG_NAMES[lang]}.`;
+  return `LANGUAGE: ${lang} (${LANG_NAMES[lang]})\n${detail}\n${COACH_LANGUAGE_RULE}`;
 }
