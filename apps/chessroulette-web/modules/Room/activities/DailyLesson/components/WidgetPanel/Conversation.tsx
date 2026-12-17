@@ -6,6 +6,7 @@ import Image from 'next/image';
 import React from 'react';
 import { Paywall } from '@app/components/Paywall/Paywall';
 import { tr } from '../../lessonI18n';
+import { useStickToBottom } from '@app/hooks/useStickToBottom';
 
 // Naglasak u AI chat-u: bold + nasa plava (#11C6D1) za kljucne reci unutar
 // teksta. IZUZETAK - naslov taska (prompt+introText poruka, uvek pocinje
@@ -131,7 +132,11 @@ const Conversation = ({
     (acc, m, i) => ((m as { kind?: string }).kind === 'task' ? i : acc),
     -1
   );
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const {
+    ref: scrollRef,
+    onScroll,
+    scrollToBottom,
+  } = useStickToBottom<HTMLDivElement>();
   const [typingDone, setTypingDone] = useState(false);
   const restoreTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -146,28 +151,19 @@ const Conversation = ({
     }
   };
 
-  useEffect(() => {
-    requestAnimationFrame(() => {
-      if (scrollRef.current) {
-        scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-      }
-    });
-  }, [currentChapterState.messages, pulseDot]);
+  const messagesCount = currentChapterState.messages.length;
+  const lastMessageContent =
+    currentChapterState.messages[messagesCount - 1]?.content;
 
-  // Dugmad ispod poruke se pojave tek kad kucanje zavrsi - i tada spusti chat na dno.
+  // nova poruka, izbor u kvizu ili novi korak uvek spuste na dno; kucanje (TypewriterText) prati dno samo ako korisnik nije skrolovao gore
   useEffect(() => {
-    requestAnimationFrame(() => {
-      if (scrollRef.current) {
-        scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-      }
-    });
-  }, [typingDone, quizSelectedIndex, step?.id]);
+    requestAnimationFrame(() => scrollToBottom(true));
+  }, [messagesCount, lastMessageContent, pulseDot, quizSelectedIndex, step?.id]);
 
-  const scrollToBottom = () => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  };
+  // Dugmad ispod poruke se pojave tek kad kucanje zavrsi - spusti chat do njih samo ako korisnik nije skrolovao gore.
+  useEffect(() => {
+    requestAnimationFrame(() => scrollToBottom());
+  }, [typingDone]);
 
   // Kviz pitanje SA ponudjenim odgovorima (zadnja 'task' poruka) ostaje
   // ZALEPLJENO gore dok se skroluje kroz odgovore/objasnjenje - sve dok ne
@@ -211,10 +207,11 @@ const Conversation = ({
       `}</style>
       <div
         ref={scrollRef}
+        onScroll={onScroll}
         // Fills whatever space its flex parent gives it (mobile: the rest of
         // the screen below the buttons row; desktop: fixed height) and
         // scrolls internally — the parent no longer scrolls as a page.
-        className="min-w-0 max-w-full overflow-y-auto overflow-x-hidden rounded-lg scroll-smooth no-scrollbar h-full min-h-0 md:h-[560px] md:flex-1 pt-2"
+        className="min-w-0 max-w-full overflow-y-auto overflow-x-hidden rounded-lg no-scrollbar h-full min-h-0 md:h-[560px] md:flex-1 pt-2"
       >
         {currentChapterState.messages.map((msg, index) => {
           const participant = msg.participantId;

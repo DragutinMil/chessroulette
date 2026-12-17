@@ -97,11 +97,17 @@ const ConversationReview = ({
         scrollRef.current.scrollHeight - scrollRef.current.clientHeight;
     }
   };
+  const messagesCount = currentChapterState.messages.length;
+  const lastMessageContent =
+    currentChapterState.messages[messagesCount - 1]?.content;
+  // na mobilnom skroluje spoljni wrapper u ReviewWidgetPanel, ovaj box nije skrol kontejner
+  // zavisi od broja/sadrzaja poruka, ne od reference niza - novi niz istih poruka ne sme da vrati skrol na dno
   useEffect(() => {
+    if (isMobile) return;
     scrollToBottom();
     const raf = requestAnimationFrame(scrollToBottom);
     return () => cancelAnimationFrame(raf);
-  }, [currentChapterState.messages, pulseDot]);
+  }, [messagesCount, lastMessageContent, pulseDot, isMobile]);
   useEffect(() => {
     if (currentChapterState.chessAiMode.review.length == 0) {
       return;
@@ -200,8 +206,11 @@ const ConversationReview = ({
   return (
     <div
       ref={scrollRef}
+      // mobilni: bez overflow-a - ugnjezdeni skrol kontejner na iOS-u "uhvati" prst pa razgovor deluje zamrznut
       className={`
-  flex-1 overflow-y-auto rounded-lg no-scrollbar scroll-smooth
+  flex-1 rounded-lg no-scrollbar ${
+    isMobile ? 'overflow-visible' : 'overflow-y-auto scroll-smooth'
+  }
   ${
     isTablet
       ? 'h-full'
