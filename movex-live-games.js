@@ -1,5 +1,5 @@
 // Aktivne partije uzivo iz Movex store-a: GET /live-games (trenutno stanje) i GET /live-games/stream (SSE izmene)
-// aktivna = partija u toku, odigrali su i beli i crni, a igracu na potezu nije isteklo vreme
+// aktivna = partija dva prava igraca u toku, odigrali su i beli i crni, a igracu na potezu nije isteklo vreme
 const { URL } = require('url');
 const { Chess } = require('chess.js');
 
@@ -23,51 +23,60 @@ const GAME_OVER_REASONS = [
   'drawAwardedForInsufficientMaterial',
 ];
 
-// botovi se ne povezuju na Movex (potez im igra klijent protivnika), pa ime ne stize iz handshake-a - spisak iz modules/Match/utils.ts chatBotList
-const BOT_NAMES = {
-  _TjQM58i13jmm000: 'Obbina',
-  zldVhT0HMLRc1000: 'Yuki',
-  '9yzBb59_POb9L000': 'Viola',
-  '9aEXYS0xwZS21000': 'Stella',
-  fH0667J9nJ1Ez000: 'Margareta',
-  '-BihTlRZ-SKTL000': 'Laura',
-  Pjdw8gu5kpiRk000: 'Damian',
-  '8WCVE7ljCQJTW020': 'Botsworth',
-  NaNuXa7Ew8Kac002: 'Botvik',
-  O8kiLgwcKJWy9005: 'Botelia',
-  KdydnDHbBU1JY008: 'Botaraj',
-  vpHH6Jf7rYKwN010: 'Botxiang',
-};
-// isto pravilo kao BackToGameButton.vue: id bota ima 16 znakova
-const isBot = (id) => typeof id === 'string' && id.length === 16;
-
 const createLiveGames = ({ getRoom, getAllRooms }) => {
   const players = new Map(); // id -> { name, rating } iz clientInfo pri povezivanju na Movex
+  // bot se nikad ne pretplati na sobu (potez mu salje klijent protivnika), pa je partija prava tek kad su oba igraca bila u sobi
+  const seen = new Map(); // rid -> id-jevi koji su bili pretplaceni na sobu meca
   const live = new Map(); // rid -> sazetak aktivne partije
   const positions = new Map(); // rid -> FEN i poslednji potez, racuna se samo kad se promeni PGN
   const streams = new Set();
 
-  const send = (res, event, data) =>
-    res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
-  const broadcast = (event, data) =>
-    streams.forEach((res) => send(res, event, { serverNow: Date.now(), ...data }));
+  const message = (event, data) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+  const send = (res, event, data) => res.write(message(event, data));
+  // poruka se pravi jednom za sve gledaoce
+  const broadcast = (event, data) => {
+    if (!streams.size) return;
+    const text = message(event, { serverNow: Date.now(), ...data });
+    streams.forEach((res) => res.write(text));
+  };
 
+  const RESULT_TOKEN = /^(1-0|0-1|1\/2-1\/2|\*)$/;
+  const sanTokens = (pgn) =>
+    pgn
+      .replace(/\[[^\]]*\]|\{[^}]*\}/g, ' ')
+      .replace(/\d+\.+/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter((t) => t && !RESULT_TOKEN.test(t));
+  const toLastMove = (m) => (m ? { from: m.from, to: m.to, san: m.san } : null);
+
+  // novi potez se dodaje na postojecu poziciju (0.1ms); ceo PGN (7.5ms za dugu partiju) samo prvi put i posle takeback-a
   const position = (rid, pgn) => {
     const cached = positions.get(rid);
     if (cached && cached.pgn === pgn) return cached;
-    const chess = new Chess();
-    chess.loadPgn(pgn);
-    const history = chess.history({ verbose: true });
-    const last = history[history.length - 1];
-    const next = {
-      pgn,
-      fen: chess.fen(),
-      turn: chess.turn(),
-      plies: history.length,
-      lastMove: last ? { from: last.from, to: last.to, san: last.san } : null,
-    };
-    positions.set(rid, next);
-    return next;
+    let next = null;
+    if (cached && pgn.startsWith(cached.pgn)) {
+      try {
+        const added = sanTokens(pgn.slice(cached.pgn.length));
+        let last = null;
+        added.forEach((san) => (last = cached.chess.move(san)));
+        if (last)
+          next = { chess: cached.chess, plies: cached.plies + added.length, lastMove: toLastMove(last) };
+      } catch (e) {
+        next = null;
+      }
+    }
+    if (!next) {
+      const chess = new Chess();
+      chess.loadPgn(pgn);
+      // poslednji potez kroz undo/move umesto history() koji ponovo odigra celu partiju
+      const last = chess.undo();
+      if (last) chess.move(last.san);
+      next = { chess, plies: sanTokens(pgn).length, lastMove: toLastMove(last) };
+    }
+    const result = { ...next, pgn, fen: next.chess.fen(), turn: next.chess.turn() };
+    positions.set(rid, result);
+    return result;
   };
 
   // vreme koje je igracu na potezu ostalo sada - u store-u je timeLeft upisan u trenutku lastUpdatedAt
@@ -78,19 +87,34 @@ const createLiveGames = ({ getRoom, getAllRooms }) => {
     const info = players.get(id);
     return {
       id,
-      name: BOT_NAMES[id] || (info && info.name) || null,
+      name: (info && info.name) || null,
       rating: (info && info.rating) || null,
-      isBot: isBot(id),
-      online: isBot(id) ? null : !!subscribers[id],
+      online: !!subscribers[id],
     };
+  };
+
+  // pamti ko je bio u sobi meca; zavrsen ili prekinut mec se zaboravlja
+  const track = (item, match) => {
+    if (match.status === 'complete' || match.status === 'aborted') return seen.delete(item.rid);
+    const ids = Object.keys(item.subscribers || {});
+    if (!ids.length) return;
+    const set = seen.get(item.rid) || new Set();
+    ids.forEach((id) => set.add(id));
+    seen.set(item.rid, set);
   };
 
   const summarize = (item, now) => {
     const activity = item.state && item.state[0] && item.state[0].activity;
-    if (!activity || activity.activityType !== 'match') return null;
-    const game = activity.activityState && activity.activityState.gameInPlay;
+    if (!activity || activity.activityType !== 'match' || !activity.activityState) return null;
+    track(item, activity.activityState);
+    const game = activity.activityState.gameInPlay;
     if (!game || game.status !== 'ongoing' || !game.pgn || !game.timeLeft || !game.players)
       return null;
+    // partija protiv bota (96% meceva) se ne obradjuje dalje
+    const inRoom = seen.get(item.rid);
+    if (!inRoom || !inRoom.has(game.players.w) || !inRoom.has(game.players.b)) return null;
+    // sat pre sahovske pozicije: napustene partije (vecina "ongoing" u store-u) se ne ucitavaju
+    if (clockLeft(game, game.lastMoveBy === 'w' ? 'b' : 'w', now) <= 0) return null;
     let pos;
     try {
       pos = position(item.rid, game.pgn);
@@ -166,6 +190,8 @@ const createLiveGames = ({ getRoom, getAllRooms }) => {
       positions.delete(rid);
       broadcast('remove', { rid, reason: 'removed', winner: null });
     });
+    // sobe koje je cleanup obrisao ne salju izmenu, pa se ovde brisu i iz spiska ko je bio u sobi
+    seen.forEach((_, rid) => !getRoom(rid) && seen.delete(rid));
   };
 
   // ime i rejting iz websocket handshake-a (?clientId=...&clientInfo={"displayName","rating"})
