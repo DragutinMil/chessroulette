@@ -49,6 +49,7 @@ yalc.lock
 
 # Movex
 .movex
+.movex-store.json*
 
 .env*
 .env
