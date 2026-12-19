@@ -159,6 +159,29 @@ export const reviewAnalitics = (moves: EvaluationMove[]) => {
   return result;
 };
 
+// najgori potez igraca u partiji (isti pragovi kao statistika), null ako nema loseg poteza
+export const getWorstMove = (
+  moves: EvaluationMove[],
+  opponentColor: string
+): EvaluationMove | null => {
+  if (opponentColor !== 'white' && opponentColor !== 'black') return null;
+  let worst: EvaluationMove | null = null;
+  let worstDiff = -MOVE_THRESHOLDS.badMove;
+
+  moves.forEach((m) => {
+    if (m.moveCalc <= OPENING_PLIES) return;
+    const isWhite = m.moveCalc % 2 !== 0;
+    if (isWhite !== (opponentColor === 'black')) return;
+    const diff = isWhite ? Number(m.diff) : -Number(m.diff);
+    if (diff <= worstDiff) {
+      worst = m;
+      worstDiff = diff;
+    }
+  });
+
+  return worst;
+};
+
 export const getLayoutSizes = (
   containerDimensions: ContainerDimensions,
   ratios: Ratios

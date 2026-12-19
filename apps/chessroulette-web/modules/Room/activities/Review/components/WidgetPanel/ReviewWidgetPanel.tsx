@@ -56,6 +56,7 @@ import { EvalBar } from '@app/modules/ChessEngine/components/EvalBar';
 
 import {
   reviewAnalitics,
+  getWorstMove,
   getReview24h,
   getCompletedGames,
   uciLineToSan,
@@ -119,6 +120,11 @@ type Props = {
   | 'currentLoadedChapterId'
 >;
 
+// paywall na kraju besplatnog review-a: kad igrac prodje partiju do kraja, ili najkasnije posle ovoliko
+const REVIEW_PAYWALL_DELAY_MS = 90_000;
+// koliko pozicija mora da pogleda da bi povratak na poslednji potez znacio "prosao partiju"
+const REVIEW_PAYWALL_MIN_STEPS = 5;
+
 export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
   (
     {
@@ -172,6 +178,11 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
     >(null);
     const lessonPopupTimerRef = useRef<ReturnType<typeof setTimeout>>();
     useEffect(() => () => clearTimeout(lessonPopupTimerRef.current), []);
+    // Pro paywall ceka kraj besplatnog review-a: waiting = gleda partiju, due = moze da se prikaze
+    const [reviewPaywallPhase, setReviewPaywallPhase] = useState<
+      'idle' | 'waiting' | 'due'
+    >('idle');
+    const reviewStepsRef = useRef(0);
     const [isOutpostWebViewAndroid, setIsOutpostWebViewAndroid] =
       useState(false);
     const [isOutpostWebViewIos, setIsOutpostWebViewIos] = useState(false);
@@ -884,8 +895,75 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
         });
         // lekcije broje review tek kad review_metrics zavrsi
         reviewMetrics().then(checkLessonGate);
+        // sa lekcija ide "Next lesson unlocked", tu ne dodajemo paywall
+        if (!hasSubscription && !pgnOverride && lessonGateCohort() === null) {
+          reviewStepsRef.current = 0;
+          setReviewPaywallPhase('waiting');
+        }
       }
     };
+
+    useEffect(() => {
+      if (reviewPaywallPhase !== 'waiting') return;
+      const timer = setTimeout(
+        () => setReviewPaywallPhase('due'),
+        REVIEW_PAYWALL_DELAY_MS
+      );
+      return () => clearTimeout(timer);
+    }, [reviewPaywallPhase]);
+
+    const focusedIndexKey = JSON.stringify(
+      currentChapterState.notation.focusedIndex
+    );
+    useEffect(() => {
+      if (reviewPaywallPhase !== 'waiting') return;
+      reviewStepsRef.current++;
+      const { history, focusedIndex } = currentChapterState.notation;
+      const isOnLastMove =
+        focusedIndex[2] == null &&
+        focusedIndex[0] === history.length - 1 &&
+        focusedIndex[1] === (history[history.length - 1]?.length ?? 0) - 1;
+      if (isOnLastMove && reviewStepsRef.current > REVIEW_PAYWALL_MIN_STEPS) {
+        setReviewPaywallPhase('due');
+      }
+    }, [focusedIndexKey, reviewPaywallPhase]);
+
+    useEffect(() => {
+      if (reviewPaywallPhase !== 'due') return;
+      const hasSubscription =
+        !!userData.product_name && userData.ends_at !== null;
+      // pretplata se ucitala u medjuvremenu, ili je vec video drugi paywall (limit poruka)
+      if (hasSubscription || gameReviewPaywallVisible) {
+        setReviewPaywallPhase('idle');
+        return;
+      }
+      // ne prekidaj ga dok pise pitanje ili ceka odgovor coach-a
+      if (pulseDot || isFocusedInput || question) return;
+
+      const worstMove = getWorstMove(
+        currentChapterState.chessAiMode.review,
+        currentChapterState.chessAiMode.opponentColor
+      );
+      setGameReviewPaywallConfig({
+        defaultPlan: 'pro',
+        title: worstMove
+          ? `Move ${worstMove.moveNum}, ${worstMove.move}`
+          : 'Game reviewed',
+        subtitle: worstMove
+          ? 'Your worst move this game. Pro trains you daily at your level.'
+          : 'Pro trains you daily at your level.',
+      });
+      setGameReviewPaywallVisible(true);
+      setReviewPaywallPhase('idle');
+    }, [
+      reviewPaywallPhase,
+      pulseDot,
+      isFocusedInput,
+      question,
+      gameReviewPaywallVisible,
+      userData.product_name,
+      userData.ends_at,
+    ]);
     // When the room is opened with ?pgn=... and lands directly in 'review'
     // mode, auto-start the Game Review instead of waiting for the user to
     // click the button in Conversation — same eligibility as that button
