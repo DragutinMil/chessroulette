@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { defaultPieces } from 'react-chessboard';
-import type { GameOutcome } from '../util';
+import { lessonErrorCount, type GameOutcome } from '../util';
 import Image from 'next/image';
 import { Dialog } from '@app/components/Dialog';
 import { ButtonGreen } from '@app/components/Button/ButtonGreen';
@@ -1358,10 +1358,12 @@ export const DailyLessonDialogContainer = ({
   // "Piece Values") zadrzavaju totalErrors - tamo vise pokusaja po koraku
   // JESU dozvoljeni, pa su "koliko si puta pogresio" i "koliko pitanja je
   // ikad bilo pogresno" namerno razliciti brojevi.
-  const errorCount =
-    lesson?.flatProgressSegments && !lesson?.scoreSummary
-      ? wrongQuizSteps?.size ?? 0
-      : lessonState.totalErrors;
+  // isti broj ide u lesson_done za zvezdice
+  const errorCount = lessonErrorCount(
+    lesson,
+    wrongQuizSteps,
+    lessonState.totalErrors
+  );
 
   // Lesson.graduationTest (Day 30/31 "Graduation Test") - zavrsni ekran ima
   // DVE do TRI varijante (naslov/tekst/dugmad) zavisno od lessonState.score

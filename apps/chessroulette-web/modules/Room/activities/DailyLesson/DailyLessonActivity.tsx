@@ -30,6 +30,7 @@ import {
   getLessonProgress,
   getSubscribeInfo,
   illegalMoveMessage,
+  lessonErrorCount,
   savedStepFor,
   postLessonDone,
   postLessonStep,
@@ -543,22 +544,53 @@ export const DailyLessonActivity = ({
   chapterRef.current = currentChapter;
 
   // Zavrsena lekcija u bazi (lesson_done) otvara sledecu na stranici Lessons:
-  // jednom po lekciji, tek kad stigne pretplata (is_pro)
+  // jednom po prolazu, tek kad stigne pretplata (is_pro); Repeat posle poslatog prolaza salje ponovo (zvezdice)
   const lessonDoneSentRef = useRef<string | null>(null);
+  // Repeat-ovi pre poslatog prolaza (izgubljena partija pa Play again) - prolaz dobija 1 zvezdicu
+  const repeatsRef = useRef(0);
+  // completed prezivi reload (Movex), a wrongQuizSteps ne - rezultat se salje samo za zavrsetak u ovoj poseti
+  const sawIncompleteRef = useRef(false);
+  if (!lessonState.completed) sawIncompleteRef.current = true;
   useEffect(() => {
     if (!lessonState.completed || !lesson || !userData.user_id) return;
     if (lessonDoneSentRef.current === lesson.id) return;
     // Partija protiv bota otvara sledecu lekciju samo pobedom.
     if (lesson.opponentName && gameOutcome?.result !== 'win') return;
     lessonDoneSentRef.current = lesson.id;
-    postLessonDone(lesson, isProSubscription(userData.subscriptionProduct));
+    postLessonDone(
+      lesson,
+      isProSubscription(userData.subscriptionProduct),
+      sawIncompleteRef.current
+        ? {
+            hints: lessonState.totalHints,
+            errors: lessonErrorCount(
+              lesson,
+              wrongQuizSteps,
+              lessonState.totalErrors
+            ),
+            repeats: repeatsRef.current,
+          }
+        : null
+    );
   }, [
     lessonState.completed,
+    lessonState.totalHints,
+    lessonState.totalErrors,
+    wrongQuizSteps,
     lesson,
     gameOutcome,
     userData.user_id,
     userData.subscriptionProduct,
   ]);
+  // Repeat posle poslatog prolaza je nov pokusaj (moze da popravi zvezdice), inace se broji kao ponavljanje
+  const countRepeat = useCallback(() => {
+    if (lesson && lessonDoneSentRef.current === lesson.id) {
+      lessonDoneSentRef.current = null;
+      repeatsRef.current = 0;
+    } else {
+      repeatsRef.current += 1;
+    }
+  }, [lesson]);
 
   // Sacuvan korak (lesson_step_save) za nastavak; Start lesson ga ceka (vidi onStartLesson)
   const resumeStepRef = useRef<Promise<number>>(Promise.resolve(0));
@@ -4532,6 +4564,7 @@ export const DailyLessonActivity = ({
 
   /** Repeat uvek vraca celu lekciju na prvi korak, ne samo tekuci. */
   const onRepeatLesson = useCallback(() => {
+    countRepeat();
     setWrongQuizSteps(new Set());
     setPawnyRating(rollPawnyRating(lesson));
     // Lesson.shuffleStepsFrom (Day 22) - forsira re-roll na svaki Repeat
@@ -4555,7 +4588,7 @@ export const DailyLessonActivity = ({
       score: 0,
       completed: false,
     });
-  }, [loadStep, lesson]);
+  }, [loadStep, lesson, countRepeat]);
 
   /**
    * Lesson.testStepId (Day 28 "My First Opening with White — London") -
@@ -4567,6 +4600,7 @@ export const DailyLessonActivity = ({
     if (!lesson?.testStepId) return;
     const index = steps.findIndex((s) => s.id === lesson.testStepId);
     if (index < 0) return;
+    countRepeat();
     setWrongQuizSteps(new Set());
     return loadStep(index, {
       errors: 0,
@@ -4576,7 +4610,7 @@ export const DailyLessonActivity = ({
       score: 0,
       completed: false,
     });
-  }, [lesson, steps, loadStep]);
+  }, [lesson, steps, loadStep, countRepeat]);
 
   const onDismissCelebration = useCallback(
     () =>
