@@ -1440,6 +1440,15 @@ export const DailyLessonDialogContainer = ({
                   : lesson?.endScreenText ?? step.doneText
               )}
             </p>
+            {gameEnd && gameOutcome?.result !== 'win' && (
+              <p className="mt-2 text-[#11C6D1] text-sm text-center leading-relaxed">
+                {renderMarkdownInline(
+                  tr(
+                    '**Win to unlock the next lesson.** Play again as many times as you want today.'
+                  )
+                )}
+              </p>
+            )}
             {scoreTier && (
               <div className="mt-3 w-full border border-[#07DA63]/30 bg-[#07DA63]/[0.07] rounded-xl px-3 py-2.5 text-center">
                 <p className="text-[#07DA63] text-xs font-bold tracking-wide uppercase">
@@ -1509,7 +1518,13 @@ export const DailyLessonDialogContainer = ({
                 }[]
               )
                 // Next Lesson samo bez PRO-a (paywall); sledecu lekciju inace otvara spisak lekcija
-                .filter((btn) => btn.action !== 'nextLesson' || !!onNextLesson)
+                // partija protiv bota: sledeca lekcija tek posle pobede
+                .filter(
+                  (btn) =>
+                    btn.action !== 'nextLesson' ||
+                    (!!onNextLesson &&
+                      !(gameEnd && gameOutcome?.result !== 'win'))
+                )
                 .map((btn, i) => (
                   <ButtonGreen
                     key={btn.label}

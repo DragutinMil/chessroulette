@@ -337,7 +337,6 @@ export function illegalMoveMessage(
   return `${text[reason]}${dots}`;
 }
 
-
 /**
  * Zakljucavanje lekcija. Dok lekcije pravimo i proveravamo, sve su otvorene
  * svima; pre produkcije prebaciti na false.
@@ -510,6 +509,15 @@ export function getLessonAccess(
         : progress.fresh && status === 'next');
     return { day, status, canOpen };
   });
+}
+
+/** Rejting bota za prikaz: fiksni iz pawnyRating ili opseg iz "Rated a–b" (kohorta 1). */
+export function opponentRatingLabel(lesson: Lesson | null): string | null {
+  if (!lesson?.opponentName) return null;
+  const fixed = lesson.pawnyRating?.fixed;
+  if (fixed != null) return String(fixed);
+  const m = lesson.piece.subBannerText?.match(/(\d+)\s*[–-]\s*(\d+)/);
+  return m ? `${m[1]}–${m[2]}` : null;
 }
 
 /** Lesson.pawnyRating - rejting T za jednu partiju, ravnomerno u [min, max]. */

@@ -7454,6 +7454,8 @@ const L2_DAY_2_BACK_RANK_MATE: Lesson = {
 
 // Kvadrat belog pesaka ka strani kralja; nepomeren pesak se broji od 3. reda.
 const L2_SQUARE_CORNER = 'rgba(7, 218, 99, 0.55)';
+const L2_SQUARE_KING = 'rgba(242, 53, 141, 0.45)';
+const L2_SQUARE_ARROW = 'rgba(7, 218, 99, 0.85)';
 function l2PawnSquare(pawn: string, towardFile: string) {
   const f = pawn.charCodeAt(0) - 97;
   const r = Math.max(+pawn[1], 3);
@@ -7518,15 +7520,25 @@ const L2_DAY_3_RULE_OF_SQUARE: Lesson = {
       orientation: 'w',
       solution: ['quiz'],
       prompt: 'Black to move',
+      // prvi primer: kvadrat nacrtan i oznacen odmah, pa pitanje
       introText:
-        'Black to move. Does the king **catch this pawn**, or does it **queen**?',
+        "**This is the pawn's square.** Diagonal from h5 to e8, down to e5. Black to move. **Is the king inside it?** Does he catch the pawn, or does it queen?",
       quizOptions: ['King catches it', 'Pawn queens'],
       quizCorrectIndex: 1,
       quizExplanation:
-        "Right. That king's **nowhere close**. The pawn walks home.",
+        "Right. The king on a8 is **outside the square** and can't step in. The pawn walks home.",
       quizExplanationWrong:
-        "Draw the square from **h5 to h8** (e8 and e5). The king on a8 isn't anywhere near it, even moving first. **The pawn queens.**",
-      quizBoardHighlight: l2PawnSquare('h5', 'a'),
+        'Look at the box: **e5 to h8**. The king on a8 is nowhere near it, even moving first. **The pawn queens.**',
+      quizBoardHighlightUpfront: true,
+      quizBoardHighlight: {
+        squares: [
+          ...l2PawnSquare('h5', 'a').squares.map((s) =>
+            s.square === 'f7' ? { ...s, label: 'SQUARE' } : s
+          ),
+          { square: 'a8', color: L2_SQUARE_KING, fill: true, label: 'KING' },
+        ],
+        arrows: [{ from: 'h5', to: 'e8', color: L2_SQUARE_ARROW }],
+      },
       doneText: 'Next one.',
       hintText: '',
     },
