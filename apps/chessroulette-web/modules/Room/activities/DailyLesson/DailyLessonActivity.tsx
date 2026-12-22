@@ -548,11 +548,14 @@ export const DailyLessonActivity = ({
   useEffect(() => {
     if (!lessonState.completed || !lesson || !userData.user_id) return;
     if (lessonDoneSentRef.current === lesson.id) return;
+    // Partija protiv bota otvara sledecu lekciju samo pobedom.
+    if (lesson.opponentName && gameOutcome?.result !== 'win') return;
     lessonDoneSentRef.current = lesson.id;
     postLessonDone(lesson, isProSubscription(userData.subscriptionProduct));
   }, [
     lessonState.completed,
     lesson,
+    gameOutcome,
     userData.user_id,
     userData.subscriptionProduct,
   ]);

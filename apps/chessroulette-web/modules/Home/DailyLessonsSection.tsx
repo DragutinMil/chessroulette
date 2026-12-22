@@ -1,7 +1,14 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import Link from 'next/link';
+import Cookies from 'js-cookie';
 import { Chessboard as ReactChessboard } from 'react-chessboard';
 import { toLongChessColor } from '@xmatter/util-kit';
 import { Paywall } from '@app/components/Paywall/Paywall';
@@ -19,11 +26,9 @@ import {
   getLessonProgress,
   getSubscribeInfo,
   lessonProgressFor,
+  opponentRatingLabel,
 } from '../Room/activities/DailyLesson/util';
-import {
-  LessonLang,
-  trList,
-} from '../Room/activities/DailyLesson/lessonI18n';
+import { LessonLang, trList } from '../Room/activities/DailyLesson/lessonI18n';
 
 const DAYS_PER_WEEK = 7;
 
@@ -118,6 +123,26 @@ const isGraduation = (row: Row) => !!row.lesson.graduationTest;
 // Lessons 2 partije protiv Mia/Alex/Leo - portret umesto broja i katanca.
 const isOpponent = (row: Row) =>
   !!row.lesson.opponentName && !!row.lesson.pawnyAvatar;
+// Rating pilula, ista kao na kartici protivnika u partiji.
+const RatingPill: React.FC<{ row: Row; size?: 'sm' | 'md' }> = ({
+  row,
+  size = 'sm',
+}) => {
+  const label = opponentRatingLabel(row.lesson);
+  if (!label) return null;
+  return (
+    <span
+      className={`shrink-0 inline-flex items-center rounded-full bg-[#11C6D1] font-extrabold text-[#001008] tabular-nums leading-none ${
+        size === 'md'
+          ? 'px-2 py-[3px] text-[11px]'
+          : 'px-1.5 py-[3px] text-[10px]'
+      }`}
+    >
+      {label}
+    </span>
+  );
+};
+
 const OPP_RING =
   'linear-gradient(135deg, #11C6D1 0%, #3FE0E8 45%, #07DA63 100%)';
 
@@ -182,6 +207,156 @@ const NextRipple: React.FC<{ radius: number; className?: string }> = ({
     style={{ borderRadius: radius }}
   />
 );
+
+// Marker igraca: profilna slika kao pin iznad Up next kartice.
+const PIN_CSS = `
+.op-pin-float{animation:opPinFloat 2s ease-in-out infinite}
+@keyframes opPinFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.op-pin-glow{animation:opPinGlow 1s ease-out 2}
+@keyframes opPinGlow{0%{box-shadow:0 0 0 0 rgba(100,215,113,0.95),0 0 0 0 rgba(17,198,209,0.7)}100%{box-shadow:0 0 0 16px rgba(100,215,113,0),0 0 26px 12px rgba(17,198,209,0)}}
+@media (prefers-reduced-motion:reduce){.op-pin-float,.op-pin-glow{animation:none}}
+`;
+const PIN_TAIL = 7;
+const PIN_JUMP_DELAY = 550;
+const PIN_JUMP_MS = 600;
+
+type PinUser = { photo?: string } | null;
+// Kad prava profilna slika ne moze da se dobije (gost, bez slike, greska).
+const PIN_DEFAULT_PHOTO = '/header/user-default.png';
+
+const PathMarker: React.FC<{
+  containerRef: React.RefObject<HTMLElement>;
+  targetIndex: number;
+  fromIndex: number | null;
+  user: PinUser;
+  size: number;
+  // telefon: pin stoji na liniji putanje, ne na sredini kartice
+  anchorX?: number;
+  // koliko rep ulazi u karticu (desktop: mali razmak izmedju nedelja)
+  overlap?: number;
+}> = ({
+  containerRef,
+  targetIndex,
+  fromIndex,
+  user,
+  size,
+  anchorX,
+  overlap = 3,
+}) => {
+  const outerRef = useRef<HTMLDivElement>(null);
+  const jumpedRef = useRef(false);
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const [glow, setGlow] = useState(false);
+
+  const anchorOf = useCallback(
+    (i: number) => {
+      const c = containerRef.current;
+      const el = c?.querySelector(`[data-path-idx="${i}"]`);
+      if (!c || !el) return null;
+      const cr = c.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      if (!r.width) return null;
+      return {
+        x: anchorX ?? r.left - cr.left + r.width / 2,
+        y: r.top - cr.top,
+      };
+    },
+    [containerRef, anchorX]
+  );
+
+  useEffect(() => {
+    const update = () => setPos(anchorOf(targetIndex));
+    update();
+    const c = containerRef.current;
+    if (!c || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(update);
+    ro.observe(c);
+    return () => ro.disconnect();
+  }, [anchorOf, containerRef, targetIndex]);
+
+  // Skok sa prethodne kartice: luk nagore pa dole, kao skakac.
+  useEffect(() => {
+    if (jumpedRef.current || !pos || fromIndex === null) return;
+    if (fromIndex === targetIndex) return;
+    const from = anchorOf(fromIndex);
+    const el = outerRef.current;
+    if (!from || !el) return;
+    jumpedRef.current = true;
+    const weekJump =
+      Math.floor(fromIndex / DAYS_PER_WEEK) !==
+      Math.floor(targetIndex / DAYS_PER_WEEK);
+    const reduce = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    if (reduce || typeof el.animate !== 'function') {
+      if (weekJump) setGlow(true);
+      return;
+    }
+    const p0 = { x: from.x - pos.x, y: from.y - pos.y };
+    const ctrl = { x: p0.x / 2, y: Math.min(p0.y, 0) - 56 };
+    const frames = Array.from({ length: 11 }, (_, k) => {
+      const s = k / 10;
+      const x = (1 - s) * (1 - s) * p0.x + 2 * (1 - s) * s * ctrl.x;
+      const y = (1 - s) * (1 - s) * p0.y + 2 * (1 - s) * s * ctrl.y;
+      return { transform: `translate(${x}px, ${y}px)` };
+    });
+    const anim = el.animate(frames, {
+      duration: PIN_JUMP_MS,
+      delay: PIN_JUMP_DELAY,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      fill: 'backwards',
+    });
+    anim.onfinish = () => {
+      if (weekJump) setGlow(true);
+    };
+  }, [pos, fromIndex, targetIndex, anchorOf]);
+
+  if (!pos) return null;
+  return (
+    <div
+      ref={outerRef}
+      aria-hidden="true"
+      className="absolute z-[5] pointer-events-none"
+      style={{ left: pos.x - size / 2, top: pos.y - size - PIN_TAIL + overlap }}
+    >
+      <div className="op-pin-float flex flex-col items-center">
+        <span
+          className={`block rounded-full p-[2px] bg-white ${
+            glow ? 'op-pin-glow' : ''
+          }`}
+          style={{
+            width: size,
+            height: size,
+            boxShadow: glow ? undefined : '0 6px 14px rgba(0,0,0,0.45)',
+          }}
+          onAnimationEnd={() => setGlow(false)}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={user?.photo || PIN_DEFAULT_PHOTO}
+            alt=""
+            className="w-full h-full rounded-full object-cover bg-[#0B1A12]"
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (!img.src.endsWith(PIN_DEFAULT_PHOTO))
+                img.src = PIN_DEFAULT_PHOTO;
+            }}
+          />
+        </span>
+        <span
+          className="block -mt-px"
+          style={{
+            width: 0,
+            height: 0,
+            borderLeft: '6px solid transparent',
+            borderRight: '6px solid transparent',
+            borderTop: `${PIN_TAIL}px solid #FFFFFF`,
+          }}
+        />
+      </div>
+    </div>
+  );
+};
 
 const QueenWatermark: React.FC<{ className: string }> = ({ className }) => (
   <span
@@ -288,6 +463,11 @@ export const DailyLessonsSection: React.FC<Props> = ({
   const [isDesktop, setIsDesktop] = useState(false);
   const currentPathItemRef = useRef<HTMLLIElement>(null);
   const stickyTopRef = useRef<HTMLDivElement>(null);
+  const desktopGridRef = useRef<HTMLDivElement>(null);
+  const mobilePathRef = useRef<HTMLOListElement>(null);
+  const [pinUser, setPinUser] = useState<PinUser | undefined>(undefined);
+  const [markerFrom, setMarkerFrom] = useState<number | null>(null);
+  const [markerReady, setMarkerReady] = useState(false);
 
   // kohorta stranice (/lessons = 1, /lesson_2 = 2); napredak iz baze (GET lesson_progress)
   const level = lessons[0]?.level ?? 1;
@@ -345,6 +525,55 @@ export const DailyLessonsSection: React.FC<Props> = ({
   const current: Row | undefined =
     rows[allDone ? rows.length - 1 : currentIndex];
   const showProLock = !unlockAll && effectivePro === false;
+  const markerIndex = allDone ? rows.length - 1 : currentIndex;
+
+  // Profilna slika kao u headeru (current_user_info); bez nje podrazumevana slika.
+  useEffect(() => {
+    const token = Cookies.get('sessionToken');
+    if (!token) {
+      setPinUser(null);
+      return;
+    }
+    fetch(process.env.NEXT_PUBLIC_API_WEB + 'current_user_info', {
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .catch(() => null)
+      .then((u) => {
+        if (!u || typeof u !== 'object' || Array.isArray(u)) {
+          setPinUser(null);
+          return;
+        }
+        setPinUser({ photo: u.profile?.file_url });
+      });
+  }, []);
+
+  // Marker pamti gde je bio; ako je igrac u medjuvremenu zavrsio lekciju, skace dalje.
+  useEffect(() => {
+    if (!progressLoaded || markerIndex < 0) return;
+    const key = `op-path-marker-${level}`;
+    let prev: number | null = null;
+    try {
+      const v = window.localStorage.getItem(key);
+      prev = v === null ? null : parseInt(v, 10);
+    } catch {
+      prev = null;
+    }
+    setMarkerFrom(
+      prev !== null && !isNaN(prev) && prev >= 0 && prev < markerIndex
+        ? prev
+        : null
+    );
+    try {
+      window.localStorage.setItem(key, String(markerIndex));
+    } catch {
+      // bez storage-a marker samo stoji na Up next kartici
+    }
+    setMarkerReady(true);
+  }, [progressLoaded, markerIndex, level]);
 
   // Na telefonu je Up next lekcija centrirana u delu ispod zakucane Continue kartice.
   useEffect(() => {
@@ -449,7 +678,7 @@ export const DailyLessonsSection: React.FC<Props> = ({
 
   return (
     <main className="flex flex-1 justify-center text-white">
-      <style>{NEXT_BEACON_CSS}</style>
+      <style>{NEXT_BEACON_CSS + PIN_CSS}</style>
       <LessonsBackground />
       <div className="flex flex-col gap-8 w-full max-w-[1200px] px-4 md:px-8 pt-2 md:pt-6 pb-10 md:pb-24">
         {/* Naslov + Continue kartica; na telefonu zakucani na vrhu dok putanja skroluje.
@@ -561,7 +790,20 @@ export const DailyLessonsSection: React.FC<Props> = ({
         </div>
 
         {/* Desktop: kalendar, red = nedelja, 7 kolona = 7 dana */}
-        <div className="hidden md:flex flex-col gap-[22px]">
+        <div
+          ref={desktopGridRef}
+          className="relative hidden md:flex flex-col gap-[22px]"
+        >
+          {markerReady && isDesktop && pinUser !== undefined && (
+            <PathMarker
+              containerRef={desktopGridRef}
+              targetIndex={markerIndex}
+              fromIndex={markerFrom}
+              user={pinUser}
+              size={36}
+              overlap={16}
+            />
+          )}
           {weeks.map((weekRows, w) => {
             const doneCount = weekRows.filter(
               (r) => r.status === 'done'
@@ -590,7 +832,11 @@ export const DailyLessonsSection: React.FC<Props> = ({
                 </div>
                 <ol className="flex-[1_1_600px] min-w-0 list-none m-0 p-0 grid grid-cols-7 gap-2.5">
                   {weekRows.map((r) => (
-                    <li key={r.lesson.id} className="flex">
+                    <li
+                      key={r.lesson.id}
+                      className="flex"
+                      data-path-idx={r.index}
+                    >
                       <CalendarTile
                         row={r}
                         currentIndex={currentIndex}
@@ -606,9 +852,20 @@ export const DailyLessonsSection: React.FC<Props> = ({
 
         {/* Mobilni: putanja odozdo nagore, zavrsene ispod, zakljucane iznad */}
         <ol
+          ref={mobilePathRef}
           aria-label="Lesson path"
-          className="md:hidden list-none m-0 -mx-4 pt-6 pb-10 flex flex-col"
+          className="relative md:hidden list-none m-0 -mx-4 pt-6 pb-10 flex flex-col"
         >
+          {markerReady && !isDesktop && pinUser !== undefined && (
+            <PathMarker
+              containerRef={mobilePathRef}
+              targetIndex={markerIndex}
+              fromIndex={markerFrom}
+              user={pinUser}
+              size={32}
+              anchorX={54}
+            />
+          )}
           {[...rows].reverse().map((r) => {
             const distance = Math.abs(r.index - Math.max(currentIndex, 0));
             const opacity =
@@ -616,7 +873,7 @@ export const DailyLessonsSection: React.FC<Props> = ({
             if (r.index === current.index && !allDone) {
               return (
                 <li key={r.lesson.id} ref={currentPathItemRef} className="px-3">
-                  <div className="relative">
+                  <div className="relative" data-path-idx={r.index}>
                     <NextRipple radius={18} />
                     <div
                       className={`op-next-breath relative overflow-hidden flex items-center gap-3.5 p-3.5 rounded-[18px] ${
@@ -648,14 +905,15 @@ export const DailyLessonsSection: React.FC<Props> = ({
                         </span>
                         <span className="text-[17px] font-extrabold leading-[1.2]">
                           {r.lesson.title}
+                          {isOpponent(r) && (
+                            <span className="ml-2 inline-block align-[2px]">
+                              <RatingPill row={r} size="md" />
+                            </span>
+                          )}
                         </span>
                         <span className="text-[12px] font-semibold text-[#11C6D1]">
                           {isOpponent(r)
-                            ? `${t('Game · Day {day}', { day: r.lesson.day })}${
-                                r.lesson.pawnyRating?.fixed
-                                  ? ` · ${r.lesson.pawnyRating.fixed}`
-                                  : ''
-                              }`
+                            ? t('Game · Day {day}', { day: r.lesson.day })
                             : t('Lesson {day}', { day: r.lesson.day })}
                         </span>
                       </span>
@@ -679,74 +937,82 @@ export const DailyLessonsSection: React.FC<Props> = ({
                     className="my-1.5 ml-[51px] w-0.5 h-3.5 bg-[#64D771]"
                   />
                 )}
-                <LessonLink
-                  row={r}
-                  className={
-                    grad
-                      ? 'relative overflow-hidden flex items-center gap-4 min-h-[60px] mx-3 pl-[18px] pr-4 py-2.5 rounded-[16px] border-[1.5px] border-[#11C6D1] bg-[linear-gradient(160deg,#0C4248,#06252A)] text-white'
-                      : 'flex items-center gap-4 min-h-[48px] pl-8 pr-4 text-white'
-                  }
-                  style={grad ? { boxShadow: GRAD_GLOW } : undefined}
-                >
-                  {grad && (
-                    <QueenWatermark className="right-3 -bottom-4 text-[72px] opacity-[0.18]" />
-                  )}
-                  {isGraduation(r) ? (
-                    <span
-                      className="relative shrink-0 w-10 h-10 rounded-[10px] p-[2px]"
-                      style={{ background: GRAD_BORDER, boxShadow: GRAD_GLOW }}
-                    >
-                      <span className="w-full h-full rounded-[8px] bg-[#0B3A3F] flex items-center justify-center text-[22px] leading-none text-[#BFF6F9]">
-                        ♛
-                      </span>
-                      {isDone && (
-                        <span className="absolute -right-1.5 -top-1.5 w-[18px] h-[18px] rounded-full bg-[#64D771] flex items-center justify-center">
-                          <CheckIcon size={11} />
+                <div data-path-idx={r.index}>
+                  <LessonLink
+                    row={r}
+                    className={
+                      grad
+                        ? 'relative overflow-hidden flex items-center gap-4 min-h-[60px] mx-3 pl-[18px] pr-4 py-2.5 rounded-[16px] border-[1.5px] border-[#11C6D1] bg-[linear-gradient(160deg,#0C4248,#06252A)] text-white'
+                        : 'flex items-center gap-4 min-h-[48px] pl-8 pr-4 text-white'
+                    }
+                    style={grad ? { boxShadow: GRAD_GLOW } : undefined}
+                  >
+                    {grad && (
+                      <QueenWatermark className="right-3 -bottom-4 text-[72px] opacity-[0.18]" />
+                    )}
+                    {isGraduation(r) ? (
+                      <span
+                        className="relative shrink-0 w-10 h-10 rounded-[10px] p-[2px]"
+                        style={{
+                          background: GRAD_BORDER,
+                          boxShadow: GRAD_GLOW,
+                        }}
+                      >
+                        <span className="w-full h-full rounded-[8px] bg-[#0B3A3F] flex items-center justify-center text-[22px] leading-none text-[#BFF6F9]">
+                          ♛
                         </span>
-                      )}
+                        {isDone && (
+                          <span className="absolute -right-1.5 -top-1.5 w-[18px] h-[18px] rounded-full bg-[#64D771] flex items-center justify-center">
+                            <CheckIcon size={11} />
+                          </span>
+                        )}
+                      </span>
+                    ) : isOpponent(r) ? (
+                      <OpponentAvatar
+                        row={r}
+                        size={42}
+                        isDone={isDone}
+                        locked={!isDone}
+                      />
+                    ) : isDone ? (
+                      <span className="shrink-0 w-10 h-10 rounded-[10px] bg-[#64D771] flex items-center justify-center">
+                        <CheckIcon size={18} />
+                      </span>
+                    ) : (
+                      <span className="shrink-0 w-10 h-10 rounded-[10px] border-[1.5px] border-white/[0.22] bg-[#0A1A10] flex items-center justify-center">
+                        <LockIcon size={16} />
+                      </span>
+                    )}
+                    <span className="flex flex-col gap-0.5 min-w-0">
+                      <span className="flex items-center gap-2 min-w-0">
+                        <span
+                          className="text-[15px] font-bold truncate"
+                          style={grad ? { color: '#E8FDFE' } : undefined}
+                        >
+                          {r.lesson.title}
+                        </span>
+                        {isOpponent(r) && <RatingPill row={r} />}
+                      </span>
+                      <span
+                        className="text-[12px] font-semibold"
+                        style={{
+                          color: isDone
+                            ? '#64D771'
+                            : isGraduation(r)
+                            ? '#8FEFF4'
+                            : '#B5C4BA',
+                        }}
+                      >
+                        {isGraduation(r)
+                          ? t('Graduation test')
+                          : isOpponent(r)
+                          ? t('Game')
+                          : t('Lesson')}{' '}
+                        {r.lesson.day} · {isDone ? t('Done') : t('Locked')}
+                      </span>
                     </span>
-                  ) : isOpponent(r) ? (
-                    <OpponentAvatar
-                      row={r}
-                      size={42}
-                      isDone={isDone}
-                      locked={!isDone}
-                    />
-                  ) : isDone ? (
-                    <span className="shrink-0 w-10 h-10 rounded-[10px] bg-[#64D771] flex items-center justify-center">
-                      <CheckIcon size={18} />
-                    </span>
-                  ) : (
-                    <span className="shrink-0 w-10 h-10 rounded-[10px] border-[1.5px] border-white/[0.22] bg-[#0A1A10] flex items-center justify-center">
-                      <LockIcon size={16} />
-                    </span>
-                  )}
-                  <span className="flex flex-col gap-0.5 min-w-0">
-                    <span
-                      className="text-[15px] font-bold truncate"
-                      style={grad ? { color: '#E8FDFE' } : undefined}
-                    >
-                      {r.lesson.title}
-                    </span>
-                    <span
-                      className="text-[12px] font-semibold"
-                      style={{
-                        color: isDone
-                          ? '#64D771'
-                          : isGraduation(r)
-                          ? '#8FEFF4'
-                          : '#B5C4BA',
-                      }}
-                    >
-                      {isGraduation(r)
-                        ? t('Graduation test')
-                        : isOpponent(r)
-                        ? t('Game')
-                        : t('Lesson')}{' '}
-                      {r.lesson.day} · {isDone ? t('Done') : t('Locked')}
-                    </span>
-                  </span>
-                </LessonLink>
+                  </LessonLink>
+                </div>
                 {!isDone && (
                   <span
                     aria-hidden="true"
@@ -916,18 +1182,17 @@ const CalendarTile: React.FC<{
               >
                 <LockIcon size={12} />
               </span>
-            ) : row.lesson.pawnyRating?.fixed ? (
-              <span className="rounded-full bg-[#11C6D1] px-1.5 py-0.5 text-[10px] font-extrabold text-[#001008]">
-                {row.lesson.pawnyRating.fixed}
-              </span>
             ) : null}
           </span>
           <span className="relative p-2.5 pt-0 flex flex-col">
             <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#3FE0E8]">
               {trList(lang, isCurrent ? 'Up next · Game' : 'Game vs')}
             </span>
-            <span className="text-[17px] font-extrabold leading-tight text-white">
-              {row.lesson.opponentName}
+            <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+              <span className="text-[17px] font-extrabold leading-tight text-white">
+                {row.lesson.opponentName}
+              </span>
+              <RatingPill row={row} />
             </span>
           </span>
         </span>
