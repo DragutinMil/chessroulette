@@ -27,6 +27,12 @@ export const RoomTemplate = (props: Props) => {
       className={`
     flex
     h-screen w-screen
+    ${
+      // lekcija: vidljiva visina (100vh je na iOS Safari-ju visi od ekrana, dno chata ode ispod trake)
+      props.activity === 'dailylesson'
+        ? 'supports-[height:100dvh]:h-[100dvh]'
+        : ''
+    }
     ${props.activity === 'match' ? 'fixed top-0 left-0' : 'fixed top-0 left-0'}
   `}
       style={{

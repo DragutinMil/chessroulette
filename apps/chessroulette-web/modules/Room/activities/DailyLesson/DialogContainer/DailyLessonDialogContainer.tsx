@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { defaultPieces } from 'react-chessboard';
 import { lessonErrorCount, type GameOutcome } from '../util';
@@ -695,6 +695,20 @@ const FenDiagram = ({
     run();
     return () => clearTimeout(timer);
   }, [animateMove]);
+  // Telefon: popup ima ~266px za sadrzaj, a tabla sa oznakama 8 * 36 = 288px - viri desno umesto da je centrirana.
+  // Polje se smanji na dostupnu sirinu; strelice, natpisi i animacija racunaju se iz cell pa se skaliraju zajedno.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const measure = () => setRoom(el.clientWidth);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const moveFrom = animateMove?.slice(0, 2);
   const moveTo = animateMove?.slice(2, 4);
   const marks =
@@ -709,7 +723,8 @@ const FenDiagram = ({
         .split('')
         .flatMap((c) => (/\d/.test(c) ? Array(Number(c)).fill('') : [c]))
     );
-  const cell = marksProp ? FEN_CELL_MARKED : FEN_CELL;
+  const baseCell = marksProp ? FEN_CELL_MARKED : FEN_CELL;
+  const cell = room ? Math.min(baseCell, Math.floor(room / 8)) : baseCell;
   const size = cell * 8;
   const movingPiece = moveFrom
     ? rows[8 - Number(moveFrom[1])]?.[FILES.indexOf(moveFrom[0])]
@@ -718,144 +733,146 @@ const FenDiagram = ({
     ? squareCenter(phase === 'start' ? moveFrom : moveTo!, cell)
     : null;
   return (
-    <div
-      className="relative mx-auto my-3 rounded-md overflow-hidden grid grid-cols-8"
-      style={{ width: size }}
-    >
-      {rows.map((row, r) =>
-        row.map((rawPiece: string, f: number) => {
-          const sq = `${FILES[f]}${8 - r}`;
-          const piece =
-            sq === moveFrom || (sq === moveTo && phase !== 'start')
-              ? ''
-              : rawPiece;
-          const dark = (r + f) % 2 === 1;
-          const highlighted = highlightRank === 8 - r;
-          const mark = marks?.squares?.find(
-            (m) => m.square === `${FILES[f]}${8 - r}`
-          );
-          return (
-            <div
-              key={`${r}-${f}`}
-              className="relative flex items-center justify-center leading-none"
-              style={{
-                width: cell,
-                height: cell,
-                background: highlighted
-                  ? dark
-                    ? 'rgb(96, 170, 98)'
-                    : 'rgb(150, 210, 140)'
-                  : dark
-                  ? 'rgb(181, 136, 99)'
-                  : 'rgb(240, 217, 181)',
-              }}
-            >
-              {mark && (
-                <div
-                  className="absolute inset-0"
-                  style={{ background: mark.color }}
-                />
-              )}
-              <span className="relative">
-                {piece ? <DiagramPiece fenChar={piece} cell={cell} /> : null}
-              </span>
-            </div>
-          );
-        })
-      )}
-      {movingPiece && moverPos && (
-        <div
-          className="absolute flex items-center justify-center leading-none pointer-events-none"
-          style={{
-            width: cell,
-            height: cell,
-            left: moverPos.x - cell / 2,
-            top: moverPos.y - cell / 2,
-            transition:
-              phase === 'start' ? 'none' : 'left 0.7s ease, top 0.7s ease',
-          }}
-        >
-          <DiagramPiece fenChar={movingPiece} cell={cell} />
-        </div>
-      )}
-      {!!marks?.arrows?.length && (
-        <svg
-          className="absolute inset-0 pointer-events-none"
-          width={size}
-          height={size}
-          viewBox={`0 0 ${size} ${size}`}
-        >
-          {marks.arrows.map((a, i) => {
-            const from = squareCenter(a.from, cell);
-            const to = squareCenter(a.to, cell);
-            const len = Math.hypot(to.x - from.x, to.y - from.y);
-            // Vrh strelice malo pre centra ciljnog polja.
-            const k = (len - cell * 0.3) / len;
-            const end = {
-              x: from.x + (to.x - from.x) * k,
-              y: from.y + (to.y - from.y) * k,
-            };
-            const angle = Math.atan2(to.y - from.y, to.x - from.x);
-            const head = 9;
-            const p1 = {
-              x: end.x - head * Math.cos(angle - 0.5),
-              y: end.y - head * Math.sin(angle - 0.5),
-            };
-            const p2 = {
-              x: end.x - head * Math.cos(angle + 0.5),
-              y: end.y - head * Math.sin(angle + 0.5),
-            };
+    <div ref={wrapRef} className="w-full">
+      <div
+        className="relative mx-auto my-3 rounded-md overflow-hidden grid grid-cols-8"
+        style={{ width: size }}
+      >
+        {rows.map((row, r) =>
+          row.map((rawPiece: string, f: number) => {
+            const sq = `${FILES[f]}${8 - r}`;
+            const piece =
+              sq === moveFrom || (sq === moveTo && phase !== 'start')
+                ? ''
+                : rawPiece;
+            const dark = (r + f) % 2 === 1;
+            const highlighted = highlightRank === 8 - r;
+            const mark = marks?.squares?.find(
+              (m) => m.square === `${FILES[f]}${8 - r}`
+            );
             return (
-              <g key={i}>
-                <line
-                  x1={from.x}
-                  y1={from.y}
-                  x2={end.x - 3 * Math.cos(angle)}
-                  y2={end.y - 3 * Math.sin(angle)}
-                  stroke={a.color}
-                  strokeWidth={5}
-                  strokeLinecap="round"
-                />
-                <polygon
-                  points={`${end.x},${end.y} ${p1.x},${p1.y} ${p2.x},${p2.y}`}
-                  fill={a.color}
-                />
-              </g>
+              <div
+                key={`${r}-${f}`}
+                className="relative flex items-center justify-center leading-none"
+                style={{
+                  width: cell,
+                  height: cell,
+                  background: highlighted
+                    ? dark
+                      ? 'rgb(96, 170, 98)'
+                      : 'rgb(150, 210, 140)'
+                    : dark
+                    ? 'rgb(181, 136, 99)'
+                    : 'rgb(240, 217, 181)',
+                }}
+              >
+                {mark && (
+                  <div
+                    className="absolute inset-0"
+                    style={{ background: mark.color }}
+                  />
+                )}
+                <span className="relative">
+                  {piece ? <DiagramPiece fenChar={piece} cell={cell} /> : null}
+                </span>
+              </div>
+            );
+          })
+        )}
+        {movingPiece && moverPos && (
+          <div
+            className="absolute flex items-center justify-center leading-none pointer-events-none"
+            style={{
+              width: cell,
+              height: cell,
+              left: moverPos.x - cell / 2,
+              top: moverPos.y - cell / 2,
+              transition:
+                phase === 'start' ? 'none' : 'left 0.7s ease, top 0.7s ease',
+            }}
+          >
+            <DiagramPiece fenChar={movingPiece} cell={cell} />
+          </div>
+        )}
+        {!!marks?.arrows?.length && (
+          <svg
+            className="absolute inset-0 pointer-events-none"
+            width={size}
+            height={size}
+            viewBox={`0 0 ${size} ${size}`}
+          >
+            {marks.arrows.map((a, i) => {
+              const from = squareCenter(a.from, cell);
+              const to = squareCenter(a.to, cell);
+              const len = Math.hypot(to.x - from.x, to.y - from.y);
+              // Vrh strelice malo pre centra ciljnog polja.
+              const k = (len - cell * 0.3) / len;
+              const end = {
+                x: from.x + (to.x - from.x) * k,
+                y: from.y + (to.y - from.y) * k,
+              };
+              const angle = Math.atan2(to.y - from.y, to.x - from.x);
+              const head = 9;
+              const p1 = {
+                x: end.x - head * Math.cos(angle - 0.5),
+                y: end.y - head * Math.sin(angle - 0.5),
+              };
+              const p2 = {
+                x: end.x - head * Math.cos(angle + 0.5),
+                y: end.y - head * Math.sin(angle + 0.5),
+              };
+              return (
+                <g key={i}>
+                  <line
+                    x1={from.x}
+                    y1={from.y}
+                    x2={end.x - 3 * Math.cos(angle)}
+                    y2={end.y - 3 * Math.sin(angle)}
+                    stroke={a.color}
+                    strokeWidth={5}
+                    strokeLinecap="round"
+                  />
+                  <polygon
+                    points={`${end.x},${end.y} ${p1.x},${p1.y} ${p2.x},${p2.y}`}
+                    fill={a.color}
+                  />
+                </g>
+              );
+            })}
+          </svg>
+        )}
+        {marks?.squares
+          ?.filter((m) => m.label)
+          .map((m) => {
+            const c = squareCenter(m.square, cell);
+            // Gruba procena sirine natpisa, da ne ispadne preko ivice table.
+            const half = ((m.label?.length ?? 0) * 5.5 + 8) / 2;
+            const x = Math.min(Math.max(c.x, half + 1), size - half - 1);
+            return (
+              <div
+                key={`label-${m.square}`}
+                className="absolute pointer-events-none"
+                style={{
+                  left: x,
+                  top: c.y - cell / 2 + 1,
+                  transform: 'translateX(-50%)',
+                  padding: '0 4px',
+                  borderRadius: 9999,
+                  background: m.color.replace(/[\d.]+\)$/, '0.95)'),
+                  color: '#000',
+                  fontSize: 8,
+                  lineHeight: '11px',
+                  fontWeight: 800,
+                  letterSpacing: '0.04em',
+                  whiteSpace: 'nowrap',
+                  boxShadow: '0 1px 4px rgba(0,0,0,0.45)',
+                }}
+              >
+                {m.label}
+              </div>
             );
           })}
-        </svg>
-      )}
-      {marks?.squares
-        ?.filter((m) => m.label)
-        .map((m) => {
-          const c = squareCenter(m.square, cell);
-          // Gruba procena sirine natpisa, da ne ispadne preko ivice table.
-          const half = ((m.label?.length ?? 0) * 5.5 + 8) / 2;
-          const x = Math.min(Math.max(c.x, half + 1), size - half - 1);
-          return (
-            <div
-              key={`label-${m.square}`}
-              className="absolute pointer-events-none"
-              style={{
-                left: x,
-                top: c.y - cell / 2 + 1,
-                transform: 'translateX(-50%)',
-                padding: '0 4px',
-                borderRadius: 9999,
-                background: m.color.replace(/[\d.]+\)$/, '0.95)'),
-                color: '#000',
-                fontSize: 8,
-                lineHeight: '11px',
-                fontWeight: 800,
-                letterSpacing: '0.04em',
-                whiteSpace: 'nowrap',
-                boxShadow: '0 1px 4px rgba(0,0,0,0.45)',
-              }}
-            >
-              {m.label}
-            </div>
-          );
-        })}
+      </div>
     </div>
   );
 };

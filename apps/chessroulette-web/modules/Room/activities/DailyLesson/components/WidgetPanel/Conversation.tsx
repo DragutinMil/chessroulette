@@ -211,7 +211,8 @@ const Conversation = ({
         // Fills whatever space its flex parent gives it (mobile: the rest of
         // the screen below the buttons row; desktop: fixed height) and
         // scrolls internally — the parent no longer scrolls as a page.
-        className="min-w-0 max-w-full overflow-y-auto overflow-x-hidden rounded-lg no-scrollbar h-full min-h-0 md:h-[560px] md:flex-1 pt-2"
+        // overscroll-contain: na kraju chata skrol ne prelazi na stranu (iOS je vukao header i tablu)
+        className="min-w-0 max-w-full overflow-y-auto overflow-x-hidden overscroll-contain rounded-lg no-scrollbar h-full min-h-0 md:h-[560px] md:flex-1 pt-2"
       >
         {currentChapterState.messages.map((msg, index) => {
           const participant = msg.participantId;
