@@ -40,8 +40,6 @@ const UI_FR: Record<string, string> = {
     'Sans indice, sans erreur.',
   'Done with hints or mistakes.':
     'Terminée avec indices ou erreurs.',
-  'Done after a restart.':
-    'Terminée après un recommencement.',
   'Replay the lesson to raise your stars. Your best run counts.':
     'Refais la leçon pour gagner des étoiles. Ton meilleur essai compte.',
   "Didn't catch that. **Right-click** the squares you think are right (long-press on mobile). Stuck? Tap **Hint**.":
