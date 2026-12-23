@@ -1098,6 +1098,119 @@ function buildGameEnd(o: GameOutcome, name: string) {
   };
 }
 
+// Zvezdice prolaza (kao server): 3 bez hintova i gresaka, 2 uz njih, 1 posle ponavljanja
+export function runStars(hints: number, errors: number, repeats: number) {
+  if (repeats > 0) return 1;
+  return hints > 0 || errors > 0 ? 2 : 3;
+}
+
+const STAR_PATH =
+  'M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z';
+
+const STAR_RULES: [number, string][] = [
+  [3, 'No hints, no mistakes.'],
+  [2, 'Done with hints or mistakes.'],
+  [1, 'Done after a restart.'],
+];
+
+const StarIcons = ({ n, size }: { n: number; size: number }) => (
+  <span className="inline-flex gap-[2px]">
+    {[0, 1, 2].map((i) => (
+      <svg key={i} width={size} height={size} viewBox="0 0 24 24">
+        <path
+          d={STAR_PATH}
+          fill={i < n ? '#FFC83D' : 'rgba(255,255,255,0.12)'}
+        />
+      </svg>
+    ))}
+  </span>
+);
+
+// Zvezdice na kraju lekcije: pune se jedna po jedna, objasnjenje na hover (tap na telefonu)
+const LessonStars = ({ stars }: { stars: number }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <span
+      className="relative inline-flex items-center"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onClick={() => setOpen((o) => !o)}
+      role="img"
+      aria-label={`${stars}/3`}
+    >
+      <style>{`
+        @keyframes dl-star-pop {
+          0% { transform: scale(0) rotate(-35deg); opacity: 0; }
+          55% { transform: scale(1.45) rotate(8deg); opacity: 1; }
+          100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+        @keyframes dl-star-ring {
+          0% { transform: scale(.4); opacity: .9; }
+          100% { transform: scale(2.1); opacity: 0; }
+        }
+        .dl-star-fill { animation: dl-star-pop .55s cubic-bezier(.34,1.56,.64,1) both; transform-origin: 50% 55%; }
+        .dl-star-ring { animation: dl-star-ring .6s ease-out both; }
+        @media (prefers-reduced-motion: reduce) {
+          .dl-star-fill, .dl-star-ring { animation: none; }
+        }
+      `}</style>
+      <span className="inline-flex gap-1 cursor-help">
+        {[0, 1, 2].map((i) => (
+          <span key={i} className="relative inline-block h-5 w-5">
+            <svg className="absolute inset-0" viewBox="0 0 24 24">
+              <path
+                d={STAR_PATH}
+                fill="rgba(255,255,255,0.08)"
+                stroke="rgba(255,255,255,0.28)"
+                strokeWidth="1.2"
+              />
+            </svg>
+            {i < stars && (
+              <>
+                <span
+                  className="dl-star-ring absolute inset-0 rounded-full border-2 border-[#FFC83D]"
+                  style={{ animationDelay: `${0.5 + i * 0.32}s` }}
+                />
+                <svg
+                  className="dl-star-fill absolute inset-0"
+                  viewBox="0 0 24 24"
+                  style={{
+                    animationDelay: `${0.5 + i * 0.32}s`,
+                    filter: 'drop-shadow(0 0 5px rgba(255,200,61,.8))',
+                  }}
+                >
+                  <path d={STAR_PATH} fill="#FFC83D" />
+                </svg>
+              </>
+            )}
+          </span>
+        ))}
+      </span>
+      {open && (
+        <span className="absolute bottom-full left-1/2 z-20 mb-2 w-[230px] -translate-x-1/2 rounded-xl border border-[#FFC83D]/30 bg-[#0c1a12] px-3 py-2.5 text-left shadow-xl">
+          <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-[#FFC83D]">
+            {tr('How stars work')}
+          </span>
+          {STAR_RULES.map(([n, text]) => (
+            <span
+              key={n}
+              className={`flex items-center gap-2 py-0.5 text-[12px] ${
+                n === stars ? 'text-white' : 'text-slate-400'
+              }`}
+            >
+              <StarIcons n={n} size={12} />
+              {tr(text)}
+            </span>
+          ))}
+          <span className="mt-1.5 block text-[11px] text-slate-300">
+            {tr('Replay the lesson to raise your stars. Your best run counts.')}
+          </span>
+        </span>
+      )}
+    </span>
+  );
+};
+
 const GameEndBadge = ({ outcome }: { outcome: GameOutcome }) => {
   const r = outcome.result;
   const score = r === 'win' ? '1-0' : r === 'loss' ? '0-1' : '½-½';
@@ -1149,6 +1262,8 @@ export type DailyLessonDialogContainerProps = {
   wrongQuizSteps?: Set<number>;
   /** Rezultat partije protiv bota: zavrsni popup bira ton (pobeda/poraz/remi). */
   gameOutcome?: GameOutcome | null;
+  /** Repeat-ovi pre ovog prolaza: zvezdice na kraju (isto pravilo kao server). */
+  repeats?: number;
 };
 
 export const DailyLessonDialogContainer = ({
@@ -1168,6 +1283,7 @@ export const DailyLessonDialogContainer = ({
   onDismissPreStepIntro,
   wrongQuizSteps,
   gameOutcome,
+  repeats = 0,
 }: DailyLessonDialogContainerProps) => {
   const firedForRef = useRef<string | null>(null);
   // Visestepeni uvodni popup (lesson.introSteps) - lokalni UI-only indeks,
@@ -1493,15 +1609,22 @@ export const DailyLessonDialogContainer = ({
             )}
             <div
               className={`mt-3 items-center gap-4 text-xs text-slate-400 ${
-                gameEnd ? 'hidden' : 'flex'
+                gameEnd && gameOutcome?.result !== 'win' ? 'hidden' : 'flex'
               }`}
             >
-              <span className="flex items-center gap-1">
+              <LessonStars
+                stars={runStars(lessonState.totalHints, errorCount, repeats)}
+              />
+              <span
+                className={`items-center gap-1 ${gameEnd ? 'hidden' : 'flex'}`}
+              >
                 <Icon name="LightBulbIcon" kind="outline" className="h-4 w-4" />
                 {lessonState.totalHints}{' '}
                 {tr(lessonState.totalHints !== 1 ? 'hints' : 'hint')}
               </span>
-              <span className="flex items-center gap-1">
+              <span
+                className={`items-center gap-1 ${gameEnd ? 'hidden' : 'flex'}`}
+              >
                 <Icon name="XMarkIcon" kind="outline" className="h-4 w-4" />
                 {errorCount} {tr(errorCount !== 1 ? 'errors' : 'error')}
               </span>

@@ -4821,6 +4821,7 @@ export const DailyLessonActivity = ({
         onDismissPreStepIntro={onDismissPreStepIntro}
         wrongQuizSteps={wrongQuizSteps}
         gameOutcome={gameOutcome}
+        repeats={repeatsRef.current}
       />
     </>
   );

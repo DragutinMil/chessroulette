@@ -15817,8 +15817,16 @@ const L3_DAY_2_BODENS_MATE: Lesson = {
       kind: 'puzzle',
       fen: 'r2qk2r/pp1n1ppp/4b3/2B1R3/8/3B4/P4PPP/R2Q2K1 w kq - 0 1',
       orientation: 'w',
-      // Glavna linija fxe6: Qh5+ g6 (jedini), Bxg6+ hxg6 (jedini), Qxg6#.
+      // Glavna linija fxe6: Qh5+ g6 (jedini), Bxg6+ hxg6 (jedini), Qxg6#. Isto radi Qxg6+ hxg6 Bxg6#.
       solution: ['e5e6', 'f7e6', 'd1h5', 'g7g6', 'd3g6', 'h7g6', 'h5g6'],
+      altMoves: { 4: ['h5g6'], 6: ['d3g6'] },
+      altSolutions: [
+        {
+          uci: 'd3g6',
+          doneText:
+            '**Bxg6#.** Rook, then queen, given up to open the king. **Every Black move was forced.**',
+        },
+      ],
       moveGlyphs: { 0: '!', 4: '!', 6: '#' },
       mateHighlight: true,
       excludeFromProgress: true,
@@ -15855,18 +15863,21 @@ const L3_DAY_2_BODENS_MATE: Lesson = {
           replyText: 'g6. **His only move.**',
         },
         4: {
-          hintText: '**Your d3 bishop takes on g6, with check.**',
-          missTexts: ['Not that. **Bishop takes g6.**', '**Bxg6+.**'],
+          hintText: '**Take on g6, with check.**',
+          missTexts: ['Not that. **Take on g6.**', '**Bxg6+.**'],
           replyText: 'hxg6. **Forced again.**',
         },
         6: {
           hintText: '**Mate on g6.**',
-          missTexts: ['Not that. **Queen takes g6.**', '**Qxg6#.**'],
+          missTexts: [
+            'Not that. **Take back on g6.**',
+            '**Your other piece aimed at g6 takes it. Mate.**',
+          ],
         },
       },
       moveExplanations: {
         0: '**Rxe6+.** Every reply loses by force.',
-        4: '**Bxg6+.** The bishop gives itself up to rip the king open.',
+        4: '**Sacrifice on g6, with check.** The king loses its last cover.',
       },
       doneText:
         '**Qxg6#.** Rook, then bishop, given up to open the king. **Every Black move was forced.**',
