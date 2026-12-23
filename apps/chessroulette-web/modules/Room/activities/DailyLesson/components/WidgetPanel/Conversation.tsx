@@ -239,7 +239,9 @@ const Conversation = ({
             !!step.quizOptions &&
             step.quizOptions.length > 1 &&
             !disableStickyQuizQuestion &&
-            index === lastTaskMessageIndex;
+            index === lastTaskMessageIndex &&
+            // telefon: dok se Next puni pitanje se odlepi - nema mesta za oba, a odgovor (z-95, iznad zatamnjenja) se crtao preko kartice
+            !(isMobile && nextReady);
           // Day 14 "Your First Game" - Pawny-jeve poruke (vidi
           // sendPawnyMessage u DailyLessonActivity.tsx) idu u ISTOJ "bot"
           // bubbli kao Coach, samo sa sopstvenim avatarom/animacijom.
@@ -320,7 +322,10 @@ const Conversation = ({
               <div
                 className={`mb-1 pt-1 text-[15px] md:pt-2 md:mb-2 ${
                   isStickyQuizQuestion
-                    ? 'sticky top-0 z-20 bg-op-widget pb-2'
+                    ? // desktop: dok se Next puni zalepljeno pitanje ide iznad odgovora (z-95), da se tekst ne crta preko kartice
+                      `sticky top-0 ${
+                        nextReady ? 'z-[96]' : 'z-20'
+                      } bg-op-widget pb-2`
                     : isLastMessage && nextReady
                     ? 'relative z-[95]'
                     : ''

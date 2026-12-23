@@ -4888,7 +4888,8 @@ export const DailyLessonActivity = ({
   const widgetPanelColumn = (
     <div className="flex flex-col gap-2 h-full w-full flex-1 min-h-0 pb-4 md:pb-0">
       {lesson && (
-        <div className="flex items-baseline justify-between gap-2 px-1">
+        // -mb-1: na telefonu naslov blize traci (gap-2 kolone ostaje izmedju trake i chata)
+        <div className="flex items-baseline justify-between gap-2 px-1 -mb-2 md:mb-0">
           <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
             {tr('Day')} {lesson.day} · {lesson.title}
           </p>
