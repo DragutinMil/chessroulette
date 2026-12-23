@@ -39,8 +39,6 @@ const UI_DE: Record<string, string> = {
     'Ohne Tipps, ohne Fehler.',
   'Done with hints or mistakes.':
     'Geschafft, mit Tipps oder Fehlern.',
-  'Done after a restart.':
-    'Geschafft nach einem Neustart.',
   'Replay the lesson to raise your stars. Your best run counts.':
     'Wiederhole die Lektion, um mehr Sterne zu holen. Dein bester Versuch zählt.',
   "Didn't catch that. **Right-click** the squares you think are right (long-press on mobile). Stuck? Tap **Hint**.":

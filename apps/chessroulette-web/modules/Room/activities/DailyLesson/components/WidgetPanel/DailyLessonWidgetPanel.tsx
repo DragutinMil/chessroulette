@@ -10,6 +10,7 @@ import type { Lesson, LessonStep } from '../../lessonDatabase';
 import { MAX_HINTS_PER_STEP } from '../../lessonDatabase';
 import { tr } from '../../lessonI18n';
 import Conversation from './Conversation';
+import { AiChatFab } from './AiChatFab';
 import {
   SendQuestionCoach,
   buildLessonContext,
@@ -467,7 +468,10 @@ export const DailyLessonWidgetPanel = ({
     <div
       className={
         buttonsBesideProgress
-          ? `flex gap-2 relative shrink-0 ${nextReady ? 'z-[95]' : ''}`
+          ? // h-8 = visina progress trake pored (LessonProgressBar na telefonu)
+            `flex gap-2 relative shrink-0 [&>button]:h-8 ${
+              nextReady ? 'z-[95]' : ''
+            }`
           : `flex order-1 md:order-2 gap-3 flex-shrink-0 pt-2 pb-2 md:my-[20px] justify-around sticky top-[-4px] ${
               nextReady ? 'z-[95]' : 'z-10 bg-op-widget'
             }`
@@ -483,9 +487,14 @@ export const DailyLessonWidgetPanel = ({
             onClick={onHint}
             icon="LightBulbIcon"
             iconKind="outline"
+            // sijalica je uska ikonica, pa malo veca da deluje kao strelica na Next
+            iconClassName="!h-[18px] !w-[18px] shrink-0"
             size="md"
             className="md:max-w-[110px] max-w-[110px] px-4"
-            style={{ maxWidth: smallMobile ? '76px' : '' }}
+            // pored trake bez 76px limita (kao Next) - u 76px se sijalica stiskala po sirini
+            style={{
+              maxWidth: smallMobile && !buttonsBesideProgress ? '76px' : '',
+            }}
             disabled={
               isBusy ||
               isStepComplete ||
@@ -568,7 +577,7 @@ export const DailyLessonWidgetPanel = ({
           }
           icon="ArrowRightIcon"
           iconKind="outline"
-          iconClassName="relative z-10"
+          iconClassName="relative z-10 !h-[18px] !w-[18px]"
           size="md"
           // Pored progress trake (mobilni) dugme se siri koliko tekst trazi
           // (npr. Day 13 'London System'), traka uzima ostatak reda.
@@ -756,17 +765,12 @@ export const DailyLessonWidgetPanel = ({
                 </div>
               )}
               {isMobile && !showMobileChatInput && (
-                <ButtonGreen
+                <AiChatFab
                   onClick={() => {
                     setShowMobileChatInput(true);
                     prepareEngineContext(currentChapterState);
                   }}
-                  aria-label="Open chat"
-                  size="lg"
-                  icon="ChatBubbleOvalLeftEllipsisIcon"
-                  iconKind="outline"
-                  iconClassName="!h-7 !w-7 text-black"
-                  className="!fixed !bottom-4 !right-4 !z-30 !h-14 !w-14 !rounded-full !bg-[#07DA63] shadow-lg active:scale-95 transition-transform"
+                  label="Open chat"
                 />
               )}
             </div>

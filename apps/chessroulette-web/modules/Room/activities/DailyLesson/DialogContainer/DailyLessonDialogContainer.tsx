@@ -1098,9 +1098,8 @@ function buildGameEnd(o: GameOutcome, name: string) {
   };
 }
 
-// Zvezdice prolaza (kao server): 3 bez hintova i gresaka, 2 uz njih, 1 posle ponavljanja
-export function runStars(hints: number, errors: number, repeats: number) {
-  if (repeats > 0) return 1;
+// Zvezdice prolaza (kao server): 3 bez hintova i gresaka, 2 uz njih; restart je samo nov prolaz
+export function runStars(hints: number, errors: number) {
   return hints > 0 || errors > 0 ? 2 : 3;
 }
 
@@ -1110,7 +1109,6 @@ const STAR_PATH =
 const STAR_RULES: [number, string][] = [
   [3, 'No hints, no mistakes.'],
   [2, 'Done with hints or mistakes.'],
-  [1, 'Done after a restart.'],
 ];
 
 const StarIcons = ({ n, size }: { n: number; size: number }) => (
@@ -1186,8 +1184,9 @@ const LessonStars = ({ stars }: { stars: number }) => {
           </span>
         ))}
       </span>
+      {/* telefon: zvezdice su levo u redu (pored hint/greske), centriran oblacic je bezao preko leve ivice - krece malo levo od zvezdica */}
       {open && (
-        <span className="absolute bottom-full left-1/2 z-20 mb-2 w-[230px] -translate-x-1/2 rounded-xl border border-[#FFC83D]/30 bg-[#0c1a12] px-3 py-2.5 text-left shadow-xl">
+        <span className="absolute bottom-full -left-4 md:left-1/2 z-20 mb-2 w-[230px] max-w-[calc(100vw-1.5rem)] md:-translate-x-1/2 rounded-xl border border-[#FFC83D]/30 bg-[#0c1a12] px-3 py-2.5 text-left shadow-xl">
           <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-[#FFC83D]">
             {tr('How stars work')}
           </span>
@@ -1262,8 +1261,6 @@ export type DailyLessonDialogContainerProps = {
   wrongQuizSteps?: Set<number>;
   /** Rezultat partije protiv bota: zavrsni popup bira ton (pobeda/poraz/remi). */
   gameOutcome?: GameOutcome | null;
-  /** Repeat-ovi pre ovog prolaza: zvezdice na kraju (isto pravilo kao server). */
-  repeats?: number;
 };
 
 export const DailyLessonDialogContainer = ({
@@ -1283,7 +1280,6 @@ export const DailyLessonDialogContainer = ({
   onDismissPreStepIntro,
   wrongQuizSteps,
   gameOutcome,
-  repeats = 0,
 }: DailyLessonDialogContainerProps) => {
   const firedForRef = useRef<string | null>(null);
   // Visestepeni uvodni popup (lesson.introSteps) - lokalni UI-only indeks,
@@ -1613,7 +1609,7 @@ export const DailyLessonDialogContainer = ({
               }`}
             >
               <LessonStars
-                stars={runStars(lessonState.totalHints, errorCount, repeats)}
+                stars={runStars(lessonState.totalHints, errorCount)}
               />
               <span
                 className={`items-center gap-1 ${gameEnd ? 'hidden' : 'flex'}`}

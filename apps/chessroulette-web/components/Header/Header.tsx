@@ -16,6 +16,7 @@ import { goBackToApp } from './backToApp';
 type Props = {
   themeName?: string;
   showConnectionStatus?: boolean;
+  showSoundToggle?: boolean;
   showOnboarding?: boolean;
   session?: CustomSession;
   /** Vatrica, zvonce i profil (linkovi ka Web App-u), za sada samo na listi lekcija. */
@@ -57,7 +58,7 @@ export default (props: Props) => {
       </div>
 
       <div className="flex gap-6 items-center justify-end">
-        {props.showConnectionStatus && <SoundToggle />}
+        {props.showSoundToggle && <SoundToggle />}
 
         {props.showConnectionStatus && <ConnectionStatus />}
 

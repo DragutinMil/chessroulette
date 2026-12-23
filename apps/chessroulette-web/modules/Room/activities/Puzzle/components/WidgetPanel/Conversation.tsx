@@ -56,7 +56,8 @@ const Conversation = ({
         // Fills whatever space its flex parent gives it, on every
         // breakpoint, instead of a fixed px cap that could starve the
         // input below it on shorter desktop screens.
-        className="overflow-y-auto rounded-lg no-scrollbar h-full min-h-0"
+        // overscroll-contain: na kraju chata skrol ne prelazi na stranu (iOS je vukao header i tablu)
+        className="overflow-y-auto overscroll-contain rounded-lg no-scrollbar h-full min-h-0"
         style={{
           marginTop: isMobile ? '15px' : '',
           marginBottom: isMobile ? '15px' : '',
