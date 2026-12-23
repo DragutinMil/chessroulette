@@ -34,6 +34,16 @@ const UI_PT: Record<string, string> = {
   hints: 'dicas',
   error: 'erro',
   errors: 'erros',
+  'How stars work':
+    'Como funcionam as estrelas',
+  'No hints, no mistakes.':
+    'Sem dicas, sem erros.',
+  'Done with hints or mistakes.':
+    'Concluída com dicas ou erros.',
+  'Done after a restart.':
+    'Concluída depois de recomeçar.',
+  'Replay the lesson to raise your stars. Your best run counts.':
+    'Refaça a lição para subir suas estrelas. Vale sua melhor tentativa.',
   "Didn't catch that. **Right-click** the squares you think are right (long-press on mobile). Stuck? Tap **Hint**.":
     'Não entendi. **Clique com o botão direito** nas casas que você acha certas (no celular, toque e segure). Travou? Toque em **Dica**.',
   'Got it': 'Entendi',
@@ -5560,20 +5570,26 @@ const LESSONS_PT: Record<string, Record<string, string>> = {
     'Not that. **Queen check.**': 'Não é isso. **Xeque de dama.**',
     '**Qh5+.**': '**Qh5+.**',
     'g6. **His only move.**': 'g6. **O único lance dele.**',
-    '**Your d3 bishop takes on g6, with check.**':
-      '**Seu bispo de d3 captura em g6, com xeque.**',
-    'Not that. **Bishop takes g6.**': 'Não é isso. **Bispo captura g6.**',
+    '**Take on g6, with check.**':
+      '**Capture em g6, com xeque.**',
+    'Not that. **Take on g6.**':
+      'Não é isso. **Capture em g6.**',
     '**Bxg6+.**': '**Bxg6+.**',
     'hxg6. **Forced again.**': 'hxg6. **Forçado de novo.**',
     '**Mate on g6.**': '**Mate em g6.**',
-    'Not that. **Queen takes g6.**': 'Não é isso. **Dama captura g6.**',
+    'Not that. **Take back on g6.**':
+      'Não é isso. **Recapture em g6.**',
     '**Qxg6#.**': '**Qxg6#.**',
     '**Rxe6+.** Every reply loses by force.':
       '**Rxe6+.** Toda resposta perde à força.',
-    '**Bxg6+.** The bishop gives itself up to rip the king open.':
-      '**Bxg6+.** O bispo se entrega para abrir o rei.',
+    '**Sacrifice on g6, with check.** The king loses its last cover.':
+      '**Sacrifício em g6, com xeque.** O rei perde a última proteção.',
     '**Qxg6#.** Rook, then bishop, given up to open the king. **Every Black move was forced.**':
       '**Qxg6#.** Torre e depois bispo, entregues para abrir o rei. **Todo lance das pretas foi forçado.**',
+    '**Your other piece aimed at g6 takes it. Mate.**':
+      '**Sua outra peça que mira g6 captura. Mate.**',
+    '**Bxg6#.** Rook, then queen, given up to open the king. **Every Black move was forced.**':
+      '**Bxg6#.** Torre e depois dama, entregues para abrir o rei. **Todo lance das pretas foi forçado.**',
   },
   'l3-d3-lucena': {
     'Lucena Position': 'Posição de Lucena',

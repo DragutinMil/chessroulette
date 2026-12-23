@@ -33,6 +33,16 @@ const UI_DE: Record<string, string> = {
   hints: 'Tipps',
   error: 'Fehler',
   errors: 'Fehler',
+  'How stars work':
+    'So funktionieren Sterne',
+  'No hints, no mistakes.':
+    'Ohne Tipps, ohne Fehler.',
+  'Done with hints or mistakes.':
+    'Geschafft, mit Tipps oder Fehlern.',
+  'Done after a restart.':
+    'Geschafft nach einem Neustart.',
+  'Replay the lesson to raise your stars. Your best run counts.':
+    'Wiederhole die Lektion, um mehr Sterne zu holen. Dein bester Versuch zählt.',
   "Didn't catch that. **Right-click** the squares you think are right (long-press on mobile). Stuck? Tap **Hint**.":
     'Das habe ich nicht verstanden. Mach einen **Rechtsklick** auf die Felder, die du für richtig hältst (am Handy lange drücken). Kommst du nicht weiter? Tippe auf **Tipp**.',
   'Got it': 'Verstanden',
@@ -5226,21 +5236,26 @@ const LESSONS_DE: Record<string, Record<string, string>> = {
     'Not that. **Queen check.**': 'Nicht das. **Damenschach.**',
     '**Qh5+.**': '**Qh5+.**',
     'g6. **His only move.**': 'g6. **Sein einziger Zug.**',
-    '**Your d3 bishop takes on g6, with check.**':
-      '**Dein d3-Läufer schlägt auf g6, mit Schach.**',
-    'Not that. **Bishop takes g6.**':
-      'Nicht das. **Der Läufer schlägt auf g6.**',
+    '**Take on g6, with check.**':
+      '**Schlag auf g6, mit Schach.**',
+    'Not that. **Take on g6.**':
+      'Nicht das. **Schlag auf g6.**',
     '**Bxg6+.**': '**Bxg6+.**',
     'hxg6. **Forced again.**': 'hxg6. **Wieder erzwungen.**',
     '**Mate on g6.**': '**Matt auf g6.**',
-    'Not that. **Queen takes g6.**': 'Nicht das. **Die Dame schlägt auf g6.**',
+    'Not that. **Take back on g6.**':
+      'Nicht das. **Schlag zurück auf g6.**',
     '**Qxg6#.**': '**Qxg6#.**',
     '**Rxe6+.** Every reply loses by force.':
       '**Rxe6+.** Jede Antwort verliert zwangsläufig.',
-    '**Bxg6+.** The bishop gives itself up to rip the king open.':
-      '**Bxg6+.** Der Läufer opfert sich, um den König aufzureißen.',
+    '**Sacrifice on g6, with check.** The king loses its last cover.':
+      '**Opfer auf g6, mit Schach.** Der König verliert seinen letzten Schutz.',
     '**Qxg6#.** Rook, then bishop, given up to open the king. **Every Black move was forced.**':
       '**Qxg6#.** Erst der Turm, dann der Läufer, geopfert, um den König aufzureißen. **Jeder schwarze Zug war erzwungen.**',
+    '**Your other piece aimed at g6 takes it. Mate.**':
+      '**Deine andere Figur, die auf g6 zielt, schlägt. Matt.**',
+    '**Bxg6#.** Rook, then queen, given up to open the king. **Every Black move was forced.**':
+      '**Bxg6#.** Erst der Turm, dann die Dame, geopfert, um den König aufzureißen. **Jeder schwarze Zug war erzwungen.**',
   },
   'l3-d3-lucena': {
     'Lucena Position': 'Die Lucena-Stellung',
