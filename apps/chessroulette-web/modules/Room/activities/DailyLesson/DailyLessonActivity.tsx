@@ -539,6 +539,14 @@ export const DailyLessonActivity = ({
     () => withPawnyRating(lesson, pawnyRating),
     [lesson, pawnyRating]
   );
+  // iOS (Safari i app WebView): prevlacenje van chata ne pomera celu stranu, header i tabla stoje
+  useEffect(() => {
+    const roots = [document.documentElement, document.body];
+    const prev = roots.map((el) => el.style.overscrollBehavior);
+    roots.forEach((el) => (el.style.overscrollBehavior = 'none'));
+    return () =>
+      roots.forEach((el, i) => (el.style.overscrollBehavior = prev[i]));
+  }, []);
   // Sveze stanje table za loadStep (LessonStep.continuesGame).
   const chapterRef = useRef(currentChapter);
   chapterRef.current = currentChapter;
@@ -4876,8 +4884,9 @@ export const DailyLessonActivity = ({
     </div>
   );
 
+  // Telefon: kolona popunjava prostor ispod table (ne fiksnih 360px), pa naslov, traka i dugmad stoje, a skroluje samo chat
   const widgetPanelColumn = (
-    <div className="flex flex-col gap-2 h-[360px] md:h-full w-full flex-1 md:min-h-0 pb-4 md:pb-0">
+    <div className="flex flex-col gap-2 h-full w-full flex-1 min-h-0 pb-4 md:pb-0">
       {lesson && (
         <div className="flex items-baseline justify-between gap-2 px-1">
           <p className="text-xs font-bold uppercase tracking-wide text-slate-500">

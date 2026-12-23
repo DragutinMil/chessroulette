@@ -8526,6 +8526,6 @@ export const PT: LangPack = {
   ui: UI_PT,
   lessons: LESSONS_PT,
   coachLine:
-    'Always answer in Brazilian Portuguese, even if the question is in English. The buttons are labeled Dica (Hint), Repetir (Repeat) and Próximo (Next).',
+    'The app is in Portuguese: the buttons are labeled Dica (Hint), Repetir (Repeat) and Próximo (Next). When you reply in Portuguese, use Brazilian Portuguese.',
   illegalMove: illegalMoveMessagePt,
 };

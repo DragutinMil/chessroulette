@@ -8308,6 +8308,6 @@ export const FR: LangPack = {
   ui: UI_FR,
   lessons: LESSONS_FR,
   coachLine:
-    'Always answer in French from France (address the user as "tu"), even if the question is in English. Use French chess terms (échec, échec et mat, pat, nulle, fou, roque, case). The buttons are labeled Indice (Hint), Recommencer (Repeat) and Suivant (Next).',
+    'The app is in French: the buttons are labeled Indice (Hint), Recommencer (Repeat) and Suivant (Next). When you reply in French, use French from France (address the user as "tu") and French chess terms (échec, échec et mat, pat, nulle, fou, roque, case).',
   illegalMove: illegalMoveMessageFr,
 };

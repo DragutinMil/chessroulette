@@ -8380,6 +8380,6 @@ export const ES: LangPack = {
   ui: UI_ES,
   lessons: LESSONS_ES,
   coachLine:
-    'Always answer in Spanish from Spain (Castilian, address the user as "tú"), even if the question is in English. Use Spanish chess terms (jaque, jaque mate, tablas, alfil, enroque, casilla). The buttons are labeled Pista (Hint), Repetir (Repeat) and Siguiente (Next).',
+    'The app is in Spanish: the buttons are labeled Pista (Hint), Repetir (Repeat) and Siguiente (Next). When you reply in Spanish, use Spanish from Spain (Castilian, address the user as "tú") and Spanish chess terms (jaque, jaque mate, tablas, alfil, enroque, casilla).',
   illegalMove: illegalMoveMessageEs,
 };

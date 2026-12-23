@@ -308,7 +308,7 @@ export const DailyLessonWidgetPanel = ({
   const [isListening, setIsListening] = useState(false);
   const [chatLimitPaywallVisible, setChatLimitPaywallVisible] = useState(false);
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
-  const extraBottomGap = useExtraBottomGap();
+  const extraBottomGap = useExtraBottomGap({ rootUsesDvh: true });
 
   // Next dugme samo puni "pilulicu" AUTO_ADVANCE_MS i onda samo ucita sledeci
   // primer ako user ne klikne pre toga - vazi samo dok je nextReady (korak

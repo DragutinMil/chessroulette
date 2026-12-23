@@ -8218,6 +8218,6 @@ export const DE: LangPack = {
   ui: UI_DE,
   lessons: LESSONS_DE,
   coachLine:
-    'Always answer in German (Germany, address the user informally as "du"), even if the question is in English. Use German chess terms (Schach, Schachmatt, Patt, Remis, Läufer, Springer, Rochade, Feld). The buttons are labeled Tipp (Hint), Wiederholen (Repeat) and Weiter (Next).',
+    'The app is in German: the buttons are labeled Tipp (Hint), Wiederholen (Repeat) and Weiter (Next). When you reply in German, use German from Germany (address the user informally as "du") and German chess terms (Schach, Schachmatt, Patt, Remis, Läufer, Springer, Rochade, Feld).',
   illegalMove: illegalMoveMessageDe,
 };
