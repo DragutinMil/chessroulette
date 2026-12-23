@@ -3,6 +3,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { Metadata } from 'next';
 import { Sora } from 'next/font/google';
 import { AdsScript } from '../components/AdsScript';
+import { RECORD_ENTRY_FROM_APP_SCRIPT } from '../components/Header/backToApp';
 import { EEA_COUNTRY_CODES } from '../middleware';
 import '../styles.css';
 
@@ -62,6 +63,9 @@ export default function RootLayout({
         />
         <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: FC_BUTTON_ONCE_SCRIPT }} />
+        <script
+          dangerouslySetInnerHTML={{ __html: RECORD_ENTRY_FROM_APP_SCRIPT }}
+        />
         <AdsScript />
       </head>
       <body>

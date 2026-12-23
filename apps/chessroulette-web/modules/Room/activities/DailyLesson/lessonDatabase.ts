@@ -7454,6 +7454,8 @@ const L2_DAY_2_BACK_RANK_MATE: Lesson = {
 
 // Kvadrat belog pesaka ka strani kralja; nepomeren pesak se broji od 3. reda.
 const L2_SQUARE_CORNER = 'rgba(7, 218, 99, 0.55)';
+const L2_SQUARE_KING = 'rgba(242, 53, 141, 0.45)';
+const L2_SQUARE_ARROW = 'rgba(7, 218, 99, 0.85)';
 function l2PawnSquare(pawn: string, towardFile: string) {
   const f = pawn.charCodeAt(0) - 97;
   const r = Math.max(+pawn[1], 3);
@@ -7518,15 +7520,25 @@ const L2_DAY_3_RULE_OF_SQUARE: Lesson = {
       orientation: 'w',
       solution: ['quiz'],
       prompt: 'Black to move',
+      // prvi primer: kvadrat nacrtan i oznacen odmah, pa pitanje
       introText:
-        'Black to move. Does the king **catch this pawn**, or does it **queen**?',
+        "**This is the pawn's square.** Diagonal from h5 to e8, down to e5. Black to move. **Is the king inside it?** Does he catch the pawn, or does it queen?",
       quizOptions: ['King catches it', 'Pawn queens'],
       quizCorrectIndex: 1,
       quizExplanation:
-        "Right. That king's **nowhere close**. The pawn walks home.",
+        "Right. The king on a8 is **outside the square** and can't step in. The pawn walks home.",
       quizExplanationWrong:
-        "Draw the square from **h5 to h8** (e8 and e5). The king on a8 isn't anywhere near it, even moving first. **The pawn queens.**",
-      quizBoardHighlight: l2PawnSquare('h5', 'a'),
+        'Look at the box: **e5 to h8**. The king on a8 is nowhere near it, even moving first. **The pawn queens.**',
+      quizBoardHighlightUpfront: true,
+      quizBoardHighlight: {
+        squares: [
+          ...l2PawnSquare('h5', 'a').squares.map((s) =>
+            s.square === 'f7' ? { ...s, label: 'SQUARE' } : s
+          ),
+          { square: 'a8', color: L2_SQUARE_KING, fill: true, label: 'KING' },
+        ],
+        arrows: [{ from: 'h5', to: 'e8', color: L2_SQUARE_ARROW }],
+      },
       doneText: 'Next one.',
       hintText: '',
     },
@@ -15805,8 +15817,16 @@ const L3_DAY_2_BODENS_MATE: Lesson = {
       kind: 'puzzle',
       fen: 'r2qk2r/pp1n1ppp/4b3/2B1R3/8/3B4/P4PPP/R2Q2K1 w kq - 0 1',
       orientation: 'w',
-      // Glavna linija fxe6: Qh5+ g6 (jedini), Bxg6+ hxg6 (jedini), Qxg6#.
+      // Glavna linija fxe6: Qh5+ g6 (jedini), Bxg6+ hxg6 (jedini), Qxg6#. Isto radi Qxg6+ hxg6 Bxg6#.
       solution: ['e5e6', 'f7e6', 'd1h5', 'g7g6', 'd3g6', 'h7g6', 'h5g6'],
+      altMoves: { 4: ['h5g6'], 6: ['d3g6'] },
+      altSolutions: [
+        {
+          uci: 'd3g6',
+          doneText:
+            '**Bxg6#.** Rook, then queen, given up to open the king. **Every Black move was forced.**',
+        },
+      ],
       moveGlyphs: { 0: '!', 4: '!', 6: '#' },
       mateHighlight: true,
       excludeFromProgress: true,
@@ -15843,18 +15863,21 @@ const L3_DAY_2_BODENS_MATE: Lesson = {
           replyText: 'g6. **His only move.**',
         },
         4: {
-          hintText: '**Your d3 bishop takes on g6, with check.**',
-          missTexts: ['Not that. **Bishop takes g6.**', '**Bxg6+.**'],
+          hintText: '**Take on g6, with check.**',
+          missTexts: ['Not that. **Take on g6.**', '**Bxg6+.**'],
           replyText: 'hxg6. **Forced again.**',
         },
         6: {
           hintText: '**Mate on g6.**',
-          missTexts: ['Not that. **Queen takes g6.**', '**Qxg6#.**'],
+          missTexts: [
+            'Not that. **Take back on g6.**',
+            '**Your other piece aimed at g6 takes it. Mate.**',
+          ],
         },
       },
       moveExplanations: {
         0: '**Rxe6+.** Every reply loses by force.',
-        4: '**Bxg6+.** The bishop gives itself up to rip the king open.',
+        4: '**Sacrifice on g6, with check.** The king loses its last cover.',
       },
       doneText:
         '**Qxg6#.** Rook, then bishop, given up to open the king. **Every Black move was forced.**',

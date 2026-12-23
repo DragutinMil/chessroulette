@@ -339,15 +339,14 @@ function chosenLang(): LessonLang | null {
   return raw && parseLang(raw) === raw ? (raw as LessonLang) : null;
 }
 
-const COACH_LANGUAGE_RULE =
-  'LANGUAGE RULE: if a LANGUAGE line is sent above, answer only in that language, even if the question or earlier answers are in another language. If no LANGUAGE line is sent, answer in English.';
-
-// Uputstvo AI treneru na kom jeziku odgovara: izabrani jezik i kad lekcija nema prevod, bez izbora engleski.
-export function coachLanguageLine(): string {
-  const lang = chosenLang();
-  if (!lang) return COACH_LANGUAGE_RULE;
-  const detail =
-    (lang !== 'en' && packs[lang]?.coachLine) ||
-    `Always answer in ${LANG_NAMES[lang]}.`;
-  return `LANGUAGE: ${lang} (${LANG_NAMES[lang]})\n${detail}\n${COACH_LANGUAGE_RULE}`;
+// Uputstvo AI treneru na kom jeziku odgovara: jezik pitanja, kao u promptu agenta. Jezik app-a (kolacic) je samo rezerva
+// kad se iz pitanja ne vidi jezik; hasQuestion=false je objasnjenje predlozenog poteza, bez pitanja.
+export function coachLanguageLine(hasQuestion = true): string {
+  const fallback = LANG_NAMES[chosenLang() ?? 'en'];
+  const rule = hasQuestion
+    ? `LANGUAGE: reply in the language the QUESTION above is written in, even if earlier messages, the lesson text or the app are in another language. Only if the question has no clear language (just a move, a square, a symbol, "ok"), use the language of the user's previous question, and if there is none, ${fallback}.`
+    : `LANGUAGE: there is no question in this message. Reply in the language of the user's most recent question in this conversation. If the user hasn't asked anything yet, reply in ${fallback}.`;
+  // nazivi dugmadi i saha na jeziku otvorene lekcije (dugmad prevodi tr samo kad lekcija ima prevod)
+  const ui = activePack()?.coachLine;
+  return ui ? `${rule}\n${ui}` : rule;
 }

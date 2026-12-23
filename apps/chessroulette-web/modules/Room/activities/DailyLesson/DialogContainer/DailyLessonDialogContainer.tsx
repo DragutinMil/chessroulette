@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { defaultPieces } from 'react-chessboard';
-import type { GameOutcome } from '../util';
+import { lessonErrorCount, type GameOutcome } from '../util';
 import Image from 'next/image';
 import { Dialog } from '@app/components/Dialog';
 import { ButtonGreen } from '@app/components/Button/ButtonGreen';
@@ -695,6 +695,20 @@ const FenDiagram = ({
     run();
     return () => clearTimeout(timer);
   }, [animateMove]);
+  // Telefon: popup ima ~266px za sadrzaj, a tabla sa oznakama 8 * 36 = 288px - viri desno umesto da je centrirana.
+  // Polje se smanji na dostupnu sirinu; strelice, natpisi i animacija racunaju se iz cell pa se skaliraju zajedno.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const measure = () => setRoom(el.clientWidth);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const moveFrom = animateMove?.slice(0, 2);
   const moveTo = animateMove?.slice(2, 4);
   const marks =
@@ -709,7 +723,8 @@ const FenDiagram = ({
         .split('')
         .flatMap((c) => (/\d/.test(c) ? Array(Number(c)).fill('') : [c]))
     );
-  const cell = marksProp ? FEN_CELL_MARKED : FEN_CELL;
+  const baseCell = marksProp ? FEN_CELL_MARKED : FEN_CELL;
+  const cell = room ? Math.min(baseCell, Math.floor(room / 8)) : baseCell;
   const size = cell * 8;
   const movingPiece = moveFrom
     ? rows[8 - Number(moveFrom[1])]?.[FILES.indexOf(moveFrom[0])]
@@ -718,144 +733,146 @@ const FenDiagram = ({
     ? squareCenter(phase === 'start' ? moveFrom : moveTo!, cell)
     : null;
   return (
-    <div
-      className="relative mx-auto my-3 rounded-md overflow-hidden grid grid-cols-8"
-      style={{ width: size }}
-    >
-      {rows.map((row, r) =>
-        row.map((rawPiece: string, f: number) => {
-          const sq = `${FILES[f]}${8 - r}`;
-          const piece =
-            sq === moveFrom || (sq === moveTo && phase !== 'start')
-              ? ''
-              : rawPiece;
-          const dark = (r + f) % 2 === 1;
-          const highlighted = highlightRank === 8 - r;
-          const mark = marks?.squares?.find(
-            (m) => m.square === `${FILES[f]}${8 - r}`
-          );
-          return (
-            <div
-              key={`${r}-${f}`}
-              className="relative flex items-center justify-center leading-none"
-              style={{
-                width: cell,
-                height: cell,
-                background: highlighted
-                  ? dark
-                    ? 'rgb(96, 170, 98)'
-                    : 'rgb(150, 210, 140)'
-                  : dark
-                  ? 'rgb(181, 136, 99)'
-                  : 'rgb(240, 217, 181)',
-              }}
-            >
-              {mark && (
-                <div
-                  className="absolute inset-0"
-                  style={{ background: mark.color }}
-                />
-              )}
-              <span className="relative">
-                {piece ? <DiagramPiece fenChar={piece} cell={cell} /> : null}
-              </span>
-            </div>
-          );
-        })
-      )}
-      {movingPiece && moverPos && (
-        <div
-          className="absolute flex items-center justify-center leading-none pointer-events-none"
-          style={{
-            width: cell,
-            height: cell,
-            left: moverPos.x - cell / 2,
-            top: moverPos.y - cell / 2,
-            transition:
-              phase === 'start' ? 'none' : 'left 0.7s ease, top 0.7s ease',
-          }}
-        >
-          <DiagramPiece fenChar={movingPiece} cell={cell} />
-        </div>
-      )}
-      {!!marks?.arrows?.length && (
-        <svg
-          className="absolute inset-0 pointer-events-none"
-          width={size}
-          height={size}
-          viewBox={`0 0 ${size} ${size}`}
-        >
-          {marks.arrows.map((a, i) => {
-            const from = squareCenter(a.from, cell);
-            const to = squareCenter(a.to, cell);
-            const len = Math.hypot(to.x - from.x, to.y - from.y);
-            // Vrh strelice malo pre centra ciljnog polja.
-            const k = (len - cell * 0.3) / len;
-            const end = {
-              x: from.x + (to.x - from.x) * k,
-              y: from.y + (to.y - from.y) * k,
-            };
-            const angle = Math.atan2(to.y - from.y, to.x - from.x);
-            const head = 9;
-            const p1 = {
-              x: end.x - head * Math.cos(angle - 0.5),
-              y: end.y - head * Math.sin(angle - 0.5),
-            };
-            const p2 = {
-              x: end.x - head * Math.cos(angle + 0.5),
-              y: end.y - head * Math.sin(angle + 0.5),
-            };
+    <div ref={wrapRef} className="w-full">
+      <div
+        className="relative mx-auto my-3 rounded-md overflow-hidden grid grid-cols-8"
+        style={{ width: size }}
+      >
+        {rows.map((row, r) =>
+          row.map((rawPiece: string, f: number) => {
+            const sq = `${FILES[f]}${8 - r}`;
+            const piece =
+              sq === moveFrom || (sq === moveTo && phase !== 'start')
+                ? ''
+                : rawPiece;
+            const dark = (r + f) % 2 === 1;
+            const highlighted = highlightRank === 8 - r;
+            const mark = marks?.squares?.find(
+              (m) => m.square === `${FILES[f]}${8 - r}`
+            );
             return (
-              <g key={i}>
-                <line
-                  x1={from.x}
-                  y1={from.y}
-                  x2={end.x - 3 * Math.cos(angle)}
-                  y2={end.y - 3 * Math.sin(angle)}
-                  stroke={a.color}
-                  strokeWidth={5}
-                  strokeLinecap="round"
-                />
-                <polygon
-                  points={`${end.x},${end.y} ${p1.x},${p1.y} ${p2.x},${p2.y}`}
-                  fill={a.color}
-                />
-              </g>
+              <div
+                key={`${r}-${f}`}
+                className="relative flex items-center justify-center leading-none"
+                style={{
+                  width: cell,
+                  height: cell,
+                  background: highlighted
+                    ? dark
+                      ? 'rgb(96, 170, 98)'
+                      : 'rgb(150, 210, 140)'
+                    : dark
+                    ? 'rgb(181, 136, 99)'
+                    : 'rgb(240, 217, 181)',
+                }}
+              >
+                {mark && (
+                  <div
+                    className="absolute inset-0"
+                    style={{ background: mark.color }}
+                  />
+                )}
+                <span className="relative">
+                  {piece ? <DiagramPiece fenChar={piece} cell={cell} /> : null}
+                </span>
+              </div>
+            );
+          })
+        )}
+        {movingPiece && moverPos && (
+          <div
+            className="absolute flex items-center justify-center leading-none pointer-events-none"
+            style={{
+              width: cell,
+              height: cell,
+              left: moverPos.x - cell / 2,
+              top: moverPos.y - cell / 2,
+              transition:
+                phase === 'start' ? 'none' : 'left 0.7s ease, top 0.7s ease',
+            }}
+          >
+            <DiagramPiece fenChar={movingPiece} cell={cell} />
+          </div>
+        )}
+        {!!marks?.arrows?.length && (
+          <svg
+            className="absolute inset-0 pointer-events-none"
+            width={size}
+            height={size}
+            viewBox={`0 0 ${size} ${size}`}
+          >
+            {marks.arrows.map((a, i) => {
+              const from = squareCenter(a.from, cell);
+              const to = squareCenter(a.to, cell);
+              const len = Math.hypot(to.x - from.x, to.y - from.y);
+              // Vrh strelice malo pre centra ciljnog polja.
+              const k = (len - cell * 0.3) / len;
+              const end = {
+                x: from.x + (to.x - from.x) * k,
+                y: from.y + (to.y - from.y) * k,
+              };
+              const angle = Math.atan2(to.y - from.y, to.x - from.x);
+              const head = 9;
+              const p1 = {
+                x: end.x - head * Math.cos(angle - 0.5),
+                y: end.y - head * Math.sin(angle - 0.5),
+              };
+              const p2 = {
+                x: end.x - head * Math.cos(angle + 0.5),
+                y: end.y - head * Math.sin(angle + 0.5),
+              };
+              return (
+                <g key={i}>
+                  <line
+                    x1={from.x}
+                    y1={from.y}
+                    x2={end.x - 3 * Math.cos(angle)}
+                    y2={end.y - 3 * Math.sin(angle)}
+                    stroke={a.color}
+                    strokeWidth={5}
+                    strokeLinecap="round"
+                  />
+                  <polygon
+                    points={`${end.x},${end.y} ${p1.x},${p1.y} ${p2.x},${p2.y}`}
+                    fill={a.color}
+                  />
+                </g>
+              );
+            })}
+          </svg>
+        )}
+        {marks?.squares
+          ?.filter((m) => m.label)
+          .map((m) => {
+            const c = squareCenter(m.square, cell);
+            // Gruba procena sirine natpisa, da ne ispadne preko ivice table.
+            const half = ((m.label?.length ?? 0) * 5.5 + 8) / 2;
+            const x = Math.min(Math.max(c.x, half + 1), size - half - 1);
+            return (
+              <div
+                key={`label-${m.square}`}
+                className="absolute pointer-events-none"
+                style={{
+                  left: x,
+                  top: c.y - cell / 2 + 1,
+                  transform: 'translateX(-50%)',
+                  padding: '0 4px',
+                  borderRadius: 9999,
+                  background: m.color.replace(/[\d.]+\)$/, '0.95)'),
+                  color: '#000',
+                  fontSize: 8,
+                  lineHeight: '11px',
+                  fontWeight: 800,
+                  letterSpacing: '0.04em',
+                  whiteSpace: 'nowrap',
+                  boxShadow: '0 1px 4px rgba(0,0,0,0.45)',
+                }}
+              >
+                {m.label}
+              </div>
             );
           })}
-        </svg>
-      )}
-      {marks?.squares
-        ?.filter((m) => m.label)
-        .map((m) => {
-          const c = squareCenter(m.square, cell);
-          // Gruba procena sirine natpisa, da ne ispadne preko ivice table.
-          const half = ((m.label?.length ?? 0) * 5.5 + 8) / 2;
-          const x = Math.min(Math.max(c.x, half + 1), size - half - 1);
-          return (
-            <div
-              key={`label-${m.square}`}
-              className="absolute pointer-events-none"
-              style={{
-                left: x,
-                top: c.y - cell / 2 + 1,
-                transform: 'translateX(-50%)',
-                padding: '0 4px',
-                borderRadius: 9999,
-                background: m.color.replace(/[\d.]+\)$/, '0.95)'),
-                color: '#000',
-                fontSize: 8,
-                lineHeight: '11px',
-                fontWeight: 800,
-                letterSpacing: '0.04em',
-                whiteSpace: 'nowrap',
-                boxShadow: '0 1px 4px rgba(0,0,0,0.45)',
-              }}
-            >
-              {m.label}
-            </div>
-          );
-        })}
+      </div>
     </div>
   );
 };
@@ -1081,6 +1098,119 @@ function buildGameEnd(o: GameOutcome, name: string) {
   };
 }
 
+// Zvezdice prolaza (kao server): 3 bez hintova i gresaka, 2 uz njih, 1 posle ponavljanja
+export function runStars(hints: number, errors: number, repeats: number) {
+  if (repeats > 0) return 1;
+  return hints > 0 || errors > 0 ? 2 : 3;
+}
+
+const STAR_PATH =
+  'M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z';
+
+const STAR_RULES: [number, string][] = [
+  [3, 'No hints, no mistakes.'],
+  [2, 'Done with hints or mistakes.'],
+  [1, 'Done after a restart.'],
+];
+
+const StarIcons = ({ n, size }: { n: number; size: number }) => (
+  <span className="inline-flex gap-[2px]">
+    {[0, 1, 2].map((i) => (
+      <svg key={i} width={size} height={size} viewBox="0 0 24 24">
+        <path
+          d={STAR_PATH}
+          fill={i < n ? '#FFC83D' : 'rgba(255,255,255,0.12)'}
+        />
+      </svg>
+    ))}
+  </span>
+);
+
+// Zvezdice na kraju lekcije: pune se jedna po jedna, objasnjenje na hover (tap na telefonu)
+const LessonStars = ({ stars }: { stars: number }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <span
+      className="relative inline-flex items-center"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onClick={() => setOpen((o) => !o)}
+      role="img"
+      aria-label={`${stars}/3`}
+    >
+      <style>{`
+        @keyframes dl-star-pop {
+          0% { transform: scale(0) rotate(-35deg); opacity: 0; }
+          55% { transform: scale(1.45) rotate(8deg); opacity: 1; }
+          100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+        @keyframes dl-star-ring {
+          0% { transform: scale(.4); opacity: .9; }
+          100% { transform: scale(2.1); opacity: 0; }
+        }
+        .dl-star-fill { animation: dl-star-pop .55s cubic-bezier(.34,1.56,.64,1) both; transform-origin: 50% 55%; }
+        .dl-star-ring { animation: dl-star-ring .6s ease-out both; }
+        @media (prefers-reduced-motion: reduce) {
+          .dl-star-fill, .dl-star-ring { animation: none; }
+        }
+      `}</style>
+      <span className="inline-flex gap-1 cursor-help">
+        {[0, 1, 2].map((i) => (
+          <span key={i} className="relative inline-block h-5 w-5">
+            <svg className="absolute inset-0" viewBox="0 0 24 24">
+              <path
+                d={STAR_PATH}
+                fill="rgba(255,255,255,0.08)"
+                stroke="rgba(255,255,255,0.28)"
+                strokeWidth="1.2"
+              />
+            </svg>
+            {i < stars && (
+              <>
+                <span
+                  className="dl-star-ring absolute inset-0 rounded-full border-2 border-[#FFC83D]"
+                  style={{ animationDelay: `${0.5 + i * 0.32}s` }}
+                />
+                <svg
+                  className="dl-star-fill absolute inset-0"
+                  viewBox="0 0 24 24"
+                  style={{
+                    animationDelay: `${0.5 + i * 0.32}s`,
+                    filter: 'drop-shadow(0 0 5px rgba(255,200,61,.8))',
+                  }}
+                >
+                  <path d={STAR_PATH} fill="#FFC83D" />
+                </svg>
+              </>
+            )}
+          </span>
+        ))}
+      </span>
+      {open && (
+        <span className="absolute bottom-full left-1/2 z-20 mb-2 w-[230px] -translate-x-1/2 rounded-xl border border-[#FFC83D]/30 bg-[#0c1a12] px-3 py-2.5 text-left shadow-xl">
+          <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-[#FFC83D]">
+            {tr('How stars work')}
+          </span>
+          {STAR_RULES.map(([n, text]) => (
+            <span
+              key={n}
+              className={`flex items-center gap-2 py-0.5 text-[12px] ${
+                n === stars ? 'text-white' : 'text-slate-400'
+              }`}
+            >
+              <StarIcons n={n} size={12} />
+              {tr(text)}
+            </span>
+          ))}
+          <span className="mt-1.5 block text-[11px] text-slate-300">
+            {tr('Replay the lesson to raise your stars. Your best run counts.')}
+          </span>
+        </span>
+      )}
+    </span>
+  );
+};
+
 const GameEndBadge = ({ outcome }: { outcome: GameOutcome }) => {
   const r = outcome.result;
   const score = r === 'win' ? '1-0' : r === 'loss' ? '0-1' : '½-½';
@@ -1132,6 +1262,8 @@ export type DailyLessonDialogContainerProps = {
   wrongQuizSteps?: Set<number>;
   /** Rezultat partije protiv bota: zavrsni popup bira ton (pobeda/poraz/remi). */
   gameOutcome?: GameOutcome | null;
+  /** Repeat-ovi pre ovog prolaza: zvezdice na kraju (isto pravilo kao server). */
+  repeats?: number;
 };
 
 export const DailyLessonDialogContainer = ({
@@ -1151,6 +1283,7 @@ export const DailyLessonDialogContainer = ({
   onDismissPreStepIntro,
   wrongQuizSteps,
   gameOutcome,
+  repeats = 0,
 }: DailyLessonDialogContainerProps) => {
   const firedForRef = useRef<string | null>(null);
   // Visestepeni uvodni popup (lesson.introSteps) - lokalni UI-only indeks,
@@ -1358,10 +1491,12 @@ export const DailyLessonDialogContainer = ({
   // "Piece Values") zadrzavaju totalErrors - tamo vise pokusaja po koraku
   // JESU dozvoljeni, pa su "koliko si puta pogresio" i "koliko pitanja je
   // ikad bilo pogresno" namerno razliciti brojevi.
-  const errorCount =
-    lesson?.flatProgressSegments && !lesson?.scoreSummary
-      ? wrongQuizSteps?.size ?? 0
-      : lessonState.totalErrors;
+  // isti broj ide u lesson_done za zvezdice
+  const errorCount = lessonErrorCount(
+    lesson,
+    wrongQuizSteps,
+    lessonState.totalErrors
+  );
 
   // Lesson.graduationTest (Day 30/31 "Graduation Test") - zavrsni ekran ima
   // DVE do TRI varijante (naslov/tekst/dugmad) zavisno od lessonState.score
@@ -1440,6 +1575,15 @@ export const DailyLessonDialogContainer = ({
                   : lesson?.endScreenText ?? step.doneText
               )}
             </p>
+            {gameEnd && gameOutcome?.result !== 'win' && (
+              <p className="mt-2 text-[#11C6D1] text-sm text-center leading-relaxed">
+                {renderMarkdownInline(
+                  tr(
+                    '**Win to unlock the next lesson.** Play again as many times as you want today.'
+                  )
+                )}
+              </p>
+            )}
             {scoreTier && (
               <div className="mt-3 w-full border border-[#07DA63]/30 bg-[#07DA63]/[0.07] rounded-xl px-3 py-2.5 text-center">
                 <p className="text-[#07DA63] text-xs font-bold tracking-wide uppercase">
@@ -1465,15 +1609,22 @@ export const DailyLessonDialogContainer = ({
             )}
             <div
               className={`mt-3 items-center gap-4 text-xs text-slate-400 ${
-                gameEnd ? 'hidden' : 'flex'
+                gameEnd && gameOutcome?.result !== 'win' ? 'hidden' : 'flex'
               }`}
             >
-              <span className="flex items-center gap-1">
+              <LessonStars
+                stars={runStars(lessonState.totalHints, errorCount, repeats)}
+              />
+              <span
+                className={`items-center gap-1 ${gameEnd ? 'hidden' : 'flex'}`}
+              >
                 <Icon name="LightBulbIcon" kind="outline" className="h-4 w-4" />
                 {lessonState.totalHints}{' '}
                 {tr(lessonState.totalHints !== 1 ? 'hints' : 'hint')}
               </span>
-              <span className="flex items-center gap-1">
+              <span
+                className={`items-center gap-1 ${gameEnd ? 'hidden' : 'flex'}`}
+              >
                 <Icon name="XMarkIcon" kind="outline" className="h-4 w-4" />
                 {errorCount} {tr(errorCount !== 1 ? 'errors' : 'error')}
               </span>
@@ -1509,7 +1660,13 @@ export const DailyLessonDialogContainer = ({
                 }[]
               )
                 // Next Lesson samo bez PRO-a (paywall); sledecu lekciju inace otvara spisak lekcija
-                .filter((btn) => btn.action !== 'nextLesson' || !!onNextLesson)
+                // partija protiv bota: sledeca lekcija tek posle pobede
+                .filter(
+                  (btn) =>
+                    btn.action !== 'nextLesson' ||
+                    (!!onNextLesson &&
+                      !(gameEnd && gameOutcome?.result !== 'win'))
+                )
                 .map((btn, i) => (
                   <ButtonGreen
                     key={btn.label}

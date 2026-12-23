@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import { HeaderUserActions } from './HeaderUserActions';
 import { SoundToggle } from './SoundToggle';
 import { lessonsReturnUrl } from '@app/modules/Room/activities/Puzzle/util';
+import { goBackToApp } from './backToApp';
 // import { useEffect } from 'react';
 // import Cookies from 'js-cookie';
 type Props = {
@@ -35,8 +36,10 @@ export default (props: Props) => {
       <div
         className="flex justify-center items-center"
         onClick={() => {
-          router.push(
-            lessonsReturnUrl() ?? 'https://app.outpostchess.com/online-list'
+          goBackToApp(() =>
+            router.push(
+              lessonsReturnUrl() ?? 'https://app.outpostchess.com/online-list'
+            )
           );
         }}
       >

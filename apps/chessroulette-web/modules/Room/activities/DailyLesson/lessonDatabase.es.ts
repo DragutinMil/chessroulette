@@ -34,6 +34,16 @@ const UI_ES: Record<string, string> = {
   hints: 'pistas',
   error: 'error',
   errors: 'errores',
+  'How stars work':
+    'Cómo funcionan las estrellas',
+  'No hints, no mistakes.':
+    'Sin pistas, sin errores.',
+  'Done with hints or mistakes.':
+    'Completada con pistas o errores.',
+  'Done after a restart.':
+    'Completada tras empezar de nuevo.',
+  'Replay the lesson to raise your stars. Your best run counts.':
+    'Repite la lección para subir tus estrellas. Cuenta tu mejor intento.',
   "Didn't catch that. **Right-click** the squares you think are right (long-press on mobile). Stuck? Tap **Hint**.":
     'No te he entendido. Haz **clic derecho** en las casillas que creas correctas (en el móvil, mantén pulsado). ¿Te has atascado? Pulsa **Pista**.',
   'Got it': 'Entendido',
@@ -5413,20 +5423,26 @@ const LESSONS_ES: Record<string, Record<string, string>> = {
     'Not that. **Queen check.**': 'Eso no. **Jaque de dama.**',
     '**Qh5+.**': '**Qh5+.**',
     'g6. **His only move.**': 'g6. **Su única jugada.**',
-    '**Your d3 bishop takes on g6, with check.**':
-      '**Tu alfil de d3 captura en g6, con jaque.**',
-    'Not that. **Bishop takes g6.**': 'Eso no. **El alfil captura en g6.**',
+    '**Take on g6, with check.**':
+      '**Captura en g6, con jaque.**',
+    'Not that. **Take on g6.**':
+      'Eso no. **Captura en g6.**',
     '**Bxg6+.**': '**Bxg6+.**',
     'hxg6. **Forced again.**': 'hxg6. **Forzado otra vez.**',
     '**Mate on g6.**': '**Mate en g6.**',
-    'Not that. **Queen takes g6.**': 'Eso no. **La dama captura en g6.**',
+    'Not that. **Take back on g6.**':
+      'Eso no. **Recaptura en g6.**',
     '**Qxg6#.**': '**Qxg6#.**',
     '**Rxe6+.** Every reply loses by force.':
       '**Rxe6+.** Cualquier respuesta pierde por la fuerza.',
-    '**Bxg6+.** The bishop gives itself up to rip the king open.':
-      '**Bxg6+.** El alfil se entrega para abrir al rey.',
+    '**Sacrifice on g6, with check.** The king loses its last cover.':
+      '**Sacrificio en g6, con jaque.** El rey pierde su última protección.',
     '**Qxg6#.** Rook, then bishop, given up to open the king. **Every Black move was forced.**':
       '**Qxg6#.** Torre y luego alfil, entregados para abrir al rey. **Todas las jugadas negras eran forzadas.**',
+    '**Your other piece aimed at g6 takes it. Mate.**':
+      '**Tu otra pieza que apunta a g6 captura. Mate.**',
+    '**Bxg6#.** Rook, then queen, given up to open the king. **Every Black move was forced.**':
+      '**Bxg6#.** Torre y luego dama, entregadas para abrir al rey. **Todas las jugadas negras eran forzadas.**',
   },
   'l3-d3-lucena': {
     'Lucena Position': 'Posición de Lucena',
@@ -8380,6 +8396,6 @@ export const ES: LangPack = {
   ui: UI_ES,
   lessons: LESSONS_ES,
   coachLine:
-    'Always answer in Spanish from Spain (Castilian, address the user as "tú"), even if the question is in English. Use Spanish chess terms (jaque, jaque mate, tablas, alfil, enroque, casilla). The buttons are labeled Pista (Hint), Repetir (Repeat) and Siguiente (Next).',
+    'The app is in Spanish: the buttons are labeled Pista (Hint), Repetir (Repeat) and Siguiente (Next). When you reply in Spanish, use Spanish from Spain (Castilian, address the user as "tú") and Spanish chess terms (jaque, jaque mate, tablas, alfil, enroque, casilla).',
   illegalMove: illegalMoveMessageEs,
 };

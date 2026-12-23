@@ -80,7 +80,7 @@ export async function SendHintExplanation(
       ? KPK_STYLE
       : PHASE_FRAMING[phase] + '\n\n' + HINT_STYLE) +
     '\n\n' +
-    coachLanguageLine();
+    coachLanguageLine(false);
 
   const data = await ai_prompt(question, previousMessageId, model);
   return data;

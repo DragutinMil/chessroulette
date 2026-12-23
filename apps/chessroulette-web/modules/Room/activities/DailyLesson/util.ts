@@ -337,7 +337,6 @@ export function illegalMoveMessage(
   return `${text[reason]}${dots}`;
 }
 
-
 /**
  * Zakljucavanje lekcija. Dok lekcije pravimo i proveravamo, sve su otvorene
  * svima; pre produkcije prebaciti na false.
@@ -425,8 +424,31 @@ export function savedStepFor(row: LessonProgressRow | null, lesson: Lesson) {
   return Number(row.step_index) || 0;
 }
 
-// POST lesson_done: zavrsena lekcija u bazi, korisnik prelazi na sledecu u kohorti
-export async function postLessonDone(lesson: Lesson, isPro: boolean) {
+// Broj gresaka sa zavrsnog ekrana: kviz lekcije bez scoreSummary broje pogresne korake, ostale totalErrors
+export function lessonErrorCount(
+  lesson: Lesson | null | undefined,
+  wrongQuizSteps: Set<number> | undefined,
+  totalErrors: number
+) {
+  return lesson?.flatProgressSegments && !lesson?.scoreSummary
+    ? wrongQuizSteps?.size ?? 0
+    : totalErrors;
+}
+
+// Prolaz za zvezdice: server racuna 3 bez hintova i gresaka, 2 uz njih, 1 uz repeats, i pamti najbolji
+export type LessonRunResult = {
+  hints: number;
+  errors: number;
+  repeats: number;
+};
+
+// POST lesson_done: zavrsena lekcija u bazi, korisnik prelazi na sledecu u kohorti; ponovljena cuva samo rezultat
+// run null = prolaz nije poznat (reload zavrsene lekcije), server ne dira zvezdice
+export async function postLessonDone(
+  lesson: Lesson,
+  isPro: boolean,
+  run: LessonRunResult | null
+) {
   const token = Cookies.get('sessionToken');
   try {
     const response = await fetch(
@@ -442,11 +464,11 @@ export async function postLessonDone(lesson: Lesson, isPro: boolean) {
           lesson_day: lesson.day,
           is_pro: isPro,
           tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          ...run,
         }),
       }
     );
     if (!response.ok) throw new Error(`Error: ${response.status}`);
-    // ponovljena lekcija vraca prazan odgovor
     const text = await response.text();
     return text ? JSON.parse(text) : null;
   } catch (error) {
@@ -510,6 +532,15 @@ export function getLessonAccess(
         : progress.fresh && status === 'next');
     return { day, status, canOpen };
   });
+}
+
+/** Rejting bota za prikaz: fiksni iz pawnyRating ili opseg iz "Rated a–b" (kohorta 1). */
+export function opponentRatingLabel(lesson: Lesson | null): string | null {
+  if (!lesson?.opponentName) return null;
+  const fixed = lesson.pawnyRating?.fixed;
+  if (fixed != null) return String(fixed);
+  const m = lesson.piece.subBannerText?.match(/(\d+)\s*[–-]\s*(\d+)/);
+  return m ? `${m[1]}–${m[2]}` : null;
 }
 
 /** Lesson.pawnyRating - rejting T za jednu partiju, ravnomerno u [min, max]. */

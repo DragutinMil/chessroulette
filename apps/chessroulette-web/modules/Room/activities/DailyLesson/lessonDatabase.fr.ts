@@ -34,6 +34,16 @@ const UI_FR: Record<string, string> = {
   hints: 'indices',
   error: 'erreur',
   errors: 'erreurs',
+  'How stars work':
+    'Comment marchent les étoiles',
+  'No hints, no mistakes.':
+    'Sans indice, sans erreur.',
+  'Done with hints or mistakes.':
+    'Terminée avec indices ou erreurs.',
+  'Done after a restart.':
+    'Terminée après un recommencement.',
+  'Replay the lesson to raise your stars. Your best run counts.':
+    'Refais la leçon pour gagner des étoiles. Ton meilleur essai compte.',
   "Didn't catch that. **Right-click** the squares you think are right (long-press on mobile). Stuck? Tap **Hint**.":
     'Je n’ai pas compris. Fais un **clic droit** sur les cases qui te semblent justes (appui long sur mobile). Tu bloques ? Appuie sur **Indice**.',
   'Got it': 'Compris',
@@ -5332,20 +5342,26 @@ const LESSONS_FR: Record<string, Record<string, string>> = {
     'Not that. **Queen check.**': 'Pas ça. **Échec de la dame.**',
     '**Qh5+.**': '**Qh5+.**',
     'g6. **His only move.**': 'g6. **Son seul coup.**',
-    '**Your d3 bishop takes on g6, with check.**':
-      '**Ton fou d3 prend en g6, avec échec.**',
-    'Not that. **Bishop takes g6.**': 'Pas ça. **Le fou prend en g6.**',
+    '**Take on g6, with check.**':
+      '**Prends en g6, avec échec.**',
+    'Not that. **Take on g6.**':
+      'Pas ça. **Prends en g6.**',
     '**Bxg6+.**': '**Bxg6+.**',
     'hxg6. **Forced again.**': 'hxg6. **Encore forcé.**',
     '**Mate on g6.**': '**Mat en g6.**',
-    'Not that. **Queen takes g6.**': 'Pas ça. **La dame prend en g6.**',
+    'Not that. **Take back on g6.**':
+      'Pas ça. **Reprends en g6.**',
     '**Qxg6#.**': '**Qxg6#.**',
     '**Rxe6+.** Every reply loses by force.':
       '**Rxe6+.** Toutes les réponses perdent de force.',
-    '**Bxg6+.** The bishop gives itself up to rip the king open.':
-      '**Bxg6+.** Le fou se sacrifie pour ouvrir le roi.',
+    '**Sacrifice on g6, with check.** The king loses its last cover.':
+      '**Sacrifice en g6, avec échec.** Le roi perd sa dernière protection.',
     '**Qxg6#.** Rook, then bishop, given up to open the king. **Every Black move was forced.**':
       '**Qxg6#.** La tour, puis le fou, sacrifiés pour ouvrir le roi. **Tous les coups noirs étaient forcés.**',
+    '**Your other piece aimed at g6 takes it. Mate.**':
+      '**Ta autre pièce qui vise g6 prend. Mat.**',
+    '**Bxg6#.** Rook, then queen, given up to open the king. **Every Black move was forced.**':
+      '**Bxg6#.** La tour, puis la dame, sacrifiées pour ouvrir le roi. **Tous les coups noirs étaient forcés.**',
   },
   'l3-d3-lucena': {
     'Lucena Position': 'La position de Lucena',
@@ -8308,6 +8324,6 @@ export const FR: LangPack = {
   ui: UI_FR,
   lessons: LESSONS_FR,
   coachLine:
-    'Always answer in French from France (address the user as "tu"), even if the question is in English. Use French chess terms (échec, échec et mat, pat, nulle, fou, roque, case). The buttons are labeled Indice (Hint), Recommencer (Repeat) and Suivant (Next).',
+    'The app is in French: the buttons are labeled Indice (Hint), Recommencer (Repeat) and Suivant (Next). When you reply in French, use French from France (address the user as "tu") and French chess terms (échec, échec et mat, pat, nulle, fou, roque, case).',
   illegalMove: illegalMoveMessageFr,
 };

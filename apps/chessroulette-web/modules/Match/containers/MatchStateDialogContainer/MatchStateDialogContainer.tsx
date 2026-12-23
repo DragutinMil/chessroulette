@@ -165,6 +165,8 @@ export const MatchStateDialogContainer: React.FC<Props> = ({
   const [quickMessageSending, setQuickMessageSending] = useState(false);
   const [lossStreakPaywallVisible, setLossStreakPaywallVisible] =
     useState(false);
+  // prvi poraz u zivotu: review je glavno dugme, iznad Rematch
+  const [isFirstLoss, setIsFirstLoss] = useState(false);
   const [lossStreakPaywallCopy, setLossStreakPaywallCopy] = useState({
     title: '',
     subtitle: '',
@@ -265,19 +267,15 @@ export const MatchStateDialogContainer: React.FC<Props> = ({
 
         if (iLostMatch && !sessionLossStreakChecked) {
           sessionLossStreakChecked = true;
+          // prvi poraz: bez paywall-a, prvo besplatan review (Pro paywall ide na kraju review-a)
+          getLossPaywallKind().then((kind) => {
+            if (kind === 'firstLoss') setIsFirstLoss(true);
+          });
           setTimeout(async () => {
             const lossPaywallKind = await getLossPaywallKind();
-            if (lossPaywallKind) {
+            if (lossPaywallKind && lossPaywallKind !== 'firstLoss') {
               const name = myDisplayName;
-              if (lossPaywallKind === 'firstLoss') {
-                setLossStreakPaywallCopy({
-                  title: name
-                    ? `Every loss is a lesson ${name}`
-                    : `Every loss is a lesson`,
-                  subtitle: 'Let Outposty show you what went wrong',
-                  subtitlePro: '',
-                });
-              } else if (lossPaywallKind === 'fiveInRow') {
+              if (lossPaywallKind === 'fiveInRow') {
                 setLossStreakPaywallCopy({
                   title: name
                     ? `Five losses in a row ${name}`
@@ -595,7 +593,7 @@ export const MatchStateDialogContainer: React.FC<Props> = ({
                       </span>
                     )}
                     <Link
-                      className="w-[85%]"
+                      className={`w-[85%] ${isFirstLoss ? 'order-first' : ''}`}
                       href={`https://chess.outpostchess.com/room/new/r${room}?activity=review&userId=${userId}&theme=op&pgn=${roomId}`}
                       //href={`http://localhost:4200/room/new/r${room}?activity=review&userId=${userId}&theme=op&pgn=${roomId}`}
                     >
@@ -606,7 +604,7 @@ export const MatchStateDialogContainer: React.FC<Props> = ({
                         onClick={() => {}}
                       >
                         <AiSearchIcon className="h-5 w-5" />
-                        AI Coach Review
+                        {isFirstLoss ? 'Show me why I lost' : 'AI Coach Review'}
                       </Button>
                     </Link>
 
