@@ -3,6 +3,7 @@ import confetti from 'canvas-confetti';
 // import { BetweenGamesAborter } from './components/BetweenGamesAborter'
 import { Button } from '../../../../../components/Button/Button';
 import { Dialog } from '@app/components/Dialog';
+import { RatingChange } from '@app/components/RatingChange/RatingChange';
 import {
   getPuzzle,
   sendPuzzleUserRating,
@@ -204,6 +205,12 @@ export const PuzzleDialogContainer: React.FC<PuzzleDialogContainerProps> = ({
     }
   }, [currentChapter.chessAiMode.mode, removePopup]);
 
+  // isti par vrednosti koji ide u puzzle_result (ukljucuje greske i hintove)
+  const newPuzzleRating = Number(currentChapter.chessAiMode.userPuzzleRating);
+  const oldPuzzleRating = Number(
+    currentChapter.chessAiMode.prevUserPuzzleRating
+  );
+
   if (
     (currentChapter.chessAiMode.mode == 'popup' ||
       currentChapter.chessAiMode.mode == 'checkmate') &&
@@ -282,6 +289,20 @@ export const PuzzleDialogContainer: React.FC<PuzzleDialogContainerProps> = ({
                 </div>
               </div>
             )}
+            {currentChapter.chessAiMode.mode === 'popup' &&
+              newPuzzleRating > 0 && (
+                <div className="mb-5 flex items-center justify-center">
+                  <RatingChange
+                    label="Puzzle Rating"
+                    newRating={newPuzzleRating}
+                    diff={
+                      oldPuzzleRating > 0
+                        ? newPuzzleRating - oldPuzzleRating
+                        : null
+                    }
+                  />
+                </div>
+              )}
             {fromLessons && lessonPuzzles !== null && (
               <span className="text-cyan-400 font-bold text-sm mb-4">
                 {lessonGateMet
@@ -298,7 +319,7 @@ export const PuzzleDialogContainer: React.FC<PuzzleDialogContainerProps> = ({
                   window.location.href = lessonsReturnUrl() as string;
                 }}
               >
-                 Back to Lessons
+                Back to Lessons
               </ButtonGreen>
             )}
             <ButtonGreen
