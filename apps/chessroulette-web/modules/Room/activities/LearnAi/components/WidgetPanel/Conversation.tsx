@@ -147,7 +147,8 @@ const Conversation = ({
         // Fills whatever space its flex parent gives it (mobile: the rest of
         // the screen below the buttons row; desktop: fixed height) and
         // scrolls internally — the parent no longer scrolls as a page.
-        className="min-w-0 max-w-full overflow-y-auto overflow-x-hidden rounded-lg no-scrollbar h-full min-h-0 md:h-[560px] md:flex-1 pt-2"
+        // overscroll-contain: na kraju chata skrol ne prelazi na stranu (iOS je vukao header i tablu)
+        className="min-w-0 max-w-full overflow-y-auto overflow-x-hidden overscroll-contain rounded-lg no-scrollbar h-full min-h-0 md:h-[560px] md:flex-1 pt-2"
       >
         {currentChapterState.messages.map((msg, index) => {
           const participant = msg.participantId;
@@ -411,7 +412,8 @@ const Conversation = ({
                       className="max-w-[28px] md:max-w-[36px]"
                     />
                   </div>
-                  <div className="text-white text-sm px-2 md:px-4 flex flex-wrap items-center gap-1 flex-1 min-w-0 max-w-md break-words overflow-hidden">
+                  {/* pb-0.5: overflow-hidden je secao donji border poslednje pilule (zadnje u chatu) */}
+                  <div className="text-white text-sm px-2 md:px-4 pb-0.5 flex flex-wrap items-center gap-1 flex-1 min-w-0 max-w-md break-words overflow-hidden">
                     <p className="text-slate-200 mr-2">
                       {branchMoves && branchMoves.length > 1
                         ? 'Choose variation:'

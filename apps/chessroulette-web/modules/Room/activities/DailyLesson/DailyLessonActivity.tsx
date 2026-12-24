@@ -539,14 +539,6 @@ export const DailyLessonActivity = ({
     () => withPawnyRating(lesson, pawnyRating),
     [lesson, pawnyRating]
   );
-  // iOS (Safari i app WebView): prevlacenje van chata ne pomera celu stranu, header i tabla stoje
-  useEffect(() => {
-    const roots = [document.documentElement, document.body];
-    const prev = roots.map((el) => el.style.overscrollBehavior);
-    roots.forEach((el) => (el.style.overscrollBehavior = 'none'));
-    return () =>
-      roots.forEach((el, i) => (el.style.overscrollBehavior = prev[i]));
-  }, []);
   // Sveze stanje table za loadStep (LessonStep.continuesGame).
   const chapterRef = useRef(currentChapter);
   chapterRef.current = currentChapter;
@@ -4821,7 +4813,6 @@ export const DailyLessonActivity = ({
         onDismissPreStepIntro={onDismissPreStepIntro}
         wrongQuizSteps={wrongQuizSteps}
         gameOutcome={gameOutcome}
-        repeats={repeatsRef.current}
       />
     </>
   );

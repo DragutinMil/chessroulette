@@ -435,7 +435,7 @@ export function lessonErrorCount(
     : totalErrors;
 }
 
-// Prolaz za zvezdice: server racuna 3 bez hintova i gresaka, 2 uz njih, 1 uz repeats, i pamti najbolji
+// Prolaz za zvezdice: server racuna 3 bez hintova i gresaka, 2 uz njih, i pamti najbolji; repeats se samo cuva
 export type LessonRunResult = {
   hints: number;
   errors: number;

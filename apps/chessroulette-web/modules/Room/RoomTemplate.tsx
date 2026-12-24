@@ -5,6 +5,7 @@ import { OnboardingWidget } from '../Onboarding';
 import { ActivityState } from './activities/movex';
 import { type CustomSession } from '@app/services/Auth';
 import { useEffect, useState } from 'react';
+import { useLockRoomDocumentScroll } from '@app/hooks/useLockRoomDocumentScroll';
 
 type Props = React.PropsWithChildren & {
   activity: ActivityState['activityType'];
@@ -14,8 +15,16 @@ type Props = React.PropsWithChildren & {
   session?: CustomSession;
 };
 
+const SOLO_ACTIVITIES: Props['activity'][] = [
+  'dailylesson',
+  'puzzle',
+  'ailearn',
+  'review',
+];
+
 export const RoomTemplate = (props: Props) => {
   const [isOutpost, setIsOutpost] = useState(false);
+  useLockRoomDocumentScroll();
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -42,7 +51,12 @@ export const RoomTemplate = (props: Props) => {
       }}
     >
       <div className="flex flex-col flex-1 ">
-        <Header themeName={props.themeName} showConnectionStatus />
+        <Header
+          themeName={props.themeName}
+          showSoundToggle
+          // "Connected (1 user)" samo gde ima vise ljudi (partija, cas, meetup); u lekciji, puzzli, AI coach-u i review-u je korisnik sam
+          showConnectionStatus={!SOLO_ACTIVITIES.includes(props.activity)}
+        />
         <div
           className={`
            ml-[max(env(safe-area-inset-left),0.5rem)]

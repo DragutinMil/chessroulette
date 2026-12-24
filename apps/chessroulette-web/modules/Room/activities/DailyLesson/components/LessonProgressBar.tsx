@@ -30,7 +30,8 @@ export const LessonProgressBar = ({
   celebrateStepDone = false,
   wrongSegments,
 }: Props) => (
-  <div className="flex items-center gap-2 w-full my-2 px-3 py-2 rounded-full border border-[#07DA63] bg-[#07DA63]/[0.06]">
+  // telefon: py-[7px] -> 32px, ista visina kao Hint/Next pored (h-8)
+  <div className="flex items-center gap-2 w-full my-2 px-3 py-[7px] md:py-2 rounded-full border border-[#07DA63] bg-[#07DA63]/[0.06]">
     <div className="flex flex-1 gap-2 min-w-0">
       {Array.from({ length: total }, (_, i) => {
         const isDone = i < completed;
