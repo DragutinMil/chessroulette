@@ -9,7 +9,7 @@ type Props = {
 // Fixed IAB sizes instead of "auto" responsive — much higher advertiser demand/fill.
 const AD_WIDTH = { mobile: 320, desktop: 300 };
 const AD_HEIGHT = { mobile: 100, desktop: 250 };
-const AD_SLOT = { mobile: '4325815827', desktop: '4493336789' };
+const AD_SLOT = { mobile: '3223214964', desktop: '5429741757' };
 
 export const GoogleAd = ({ isMobile }: Props) => {
   const ref = useRef<HTMLModElement>(null);
@@ -104,7 +104,7 @@ export const GoogleAd = ({ isMobile }: Props) => {
           borderRadius: '8px',
           overflow: 'hidden',
         }}
-        data-ad-client="ca-pub-8003586277876347"
+        data-ad-client="ca-pub-8396293609153065"
         data-ad-slot={adSlot}
       />
       <style>{`
