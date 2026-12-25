@@ -12,8 +12,8 @@ export function AdsScript() {
     script.async = true;
     // EEA dobija samo Google CMP bez oglasa - bez njega consent ostaje denied i GA4 ne meri nikad
     script.src = isEEA
-      ? 'https://fundingchoicesmessages.google.com/i/pub-8003586277876347?ers=1'
-      : 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8003586277876347';
+      ? 'https://fundingchoicesmessages.google.com/i/pub-8396293609153065?ers=1'
+      : 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8396293609153065';
     if (!isEEA) script.crossOrigin = 'anonymous';
     document.head.appendChild(script);
   }, []);
