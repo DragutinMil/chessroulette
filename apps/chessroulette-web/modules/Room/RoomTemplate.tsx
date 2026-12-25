@@ -56,6 +56,8 @@ export const RoomTemplate = (props: Props) => {
           showSoundToggle
           // "Connected (1 user)" samo gde ima vise ljudi (partija, cas, meetup); u lekciji, puzzli, AI coach-u i review-u je korisnik sam
           showConnectionStatus={!SOLO_ACTIVITIES.includes(props.activity)}
+          // u partiji bez "(2 users)": igraci znaju ko je tu, a tekst je dizao header koji onda izviri ispod nativnog u app-u
+          showParticipantsCount={props.activity !== 'match'}
         />
         <div
           className={`
