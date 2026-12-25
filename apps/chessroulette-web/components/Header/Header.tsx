@@ -16,6 +16,7 @@ import { goBackToApp } from './backToApp';
 type Props = {
   themeName?: string;
   showConnectionStatus?: boolean;
+  showParticipantsCount?: boolean;
   showSoundToggle?: boolean;
   showOnboarding?: boolean;
   session?: CustomSession;
@@ -60,7 +61,11 @@ export default (props: Props) => {
       <div className="flex gap-6 items-center justify-end">
         {props.showSoundToggle && <SoundToggle />}
 
-        {props.showConnectionStatus && <ConnectionStatus />}
+        {props.showConnectionStatus && (
+          <ConnectionStatus
+            showParticipantsCount={props.showParticipantsCount ?? true}
+          />
+        )}
 
         {props.showUserActions && <HeaderUserActions />}
 

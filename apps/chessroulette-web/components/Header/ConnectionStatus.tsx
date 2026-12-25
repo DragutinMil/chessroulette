@@ -10,7 +10,11 @@ import { useRoomDetails } from '@app/modules/Room/hooks';
 
 const MENU_ID = 'movex-participants-menu';
 
-export default () => {
+type Props = {
+  showParticipantsCount?: boolean;
+};
+
+export default ({ showParticipantsCount = true }: Props) => {
   const { show } = useContextMenu({ id: MENU_ID });
   const roomDetails = useRoomDetails();
 
@@ -28,7 +32,7 @@ export default () => {
                 <p className="hidden md:block">Connected </p>
 
                 <span className="w-2 h-2 rounded-full bg-green-600 block" />
-                {roomDetails.roomId && (
+                {showParticipantsCount && roomDetails.roomId && (
                   <MovexBoundResource
                     movexDefinition={movexConfig}
                     rid={`room:${roomDetails.roomId}`}
@@ -38,8 +42,12 @@ export default () => {
                       );
                       const participantsCount = participants.length;
 
+                      // nowrap: kad "(2 users)" pukne u dva reda header poraste i u app-u izviri ispod nativnog headera
                       return (
-                        <button onClick={(event) => show({ event })}>
+                        <button
+                          className="whitespace-nowrap"
+                          onClick={(event) => show({ event })}
+                        >
                           ({participantsCount}{' '}
                           {pluralize(!(participantsCount === 1), 'user')})
                           <Menu id={MENU_ID}>
