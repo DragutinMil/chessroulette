@@ -5,6 +5,7 @@ import React, {
   useEffect,
   useRef,
 } from 'react';
+import { trackCoachMessage } from '@app/lib/analytics';
 
 import { ChessFENBoard, FreeBoardHistory, isValidPgn } from '@xmatter/util-kit';
 import { Button } from '@app/components/Button';
@@ -1235,6 +1236,7 @@ export const LearnAiWidgetPanel = React.forwardRef<TabsRef, Props>(
             ', '
           )}. If the user asks for any other opening, do not emit an [[OPEN:...]] tag; instead explain it requires a Pro subscription and suggest the free openings or subscribing.`;
 
+      trackCoachMessage('openings');
       const data = await SendQuestionCoach(
         question,
         currentChapterState,

@@ -123,6 +123,7 @@ import { LessonProgressBar } from './components/LessonProgressBar';
 import { RIGHT_SIDE_SIZE_PX } from '../../constants';
 import { useRoomDetails } from '../../hooks/useRoomDetails';
 import { createSound } from '@app/lib/sound';
+import { trackEvent } from '@app/lib/analytics';
 
 const COACH = 'chatGPT123456';
 // Day 14 "Your First Game" - Pawny-jeve poruke idu pod SVOJIM participantId-em
@@ -557,6 +558,14 @@ export const DailyLessonActivity = ({
     // Partija protiv bota otvara sledecu lekciju samo pobedom.
     if (lesson.opponentName && gameOutcome?.result !== 'win') return;
     lessonDoneSentRef.current = lesson.id;
+    // reload vec zavrsene lekcije nije nov zavrsetak
+    if (sawIncompleteRef.current) {
+      trackEvent('lesson_complete', {
+        lesson_id: lesson.id,
+        lesson_level: lesson.level,
+        lesson_day: lesson.day,
+      });
+    }
     postLessonDone(
       lesson,
       isProSubscription(userData.subscriptionProduct),
@@ -4787,6 +4796,14 @@ export const DailyLessonActivity = ({
           let resumeStep = await resumeStepRef.current;
           while (resumeStep > 0 && steps[resumeStep]?.continuesGame)
             resumeStep--;
+          if (lesson) {
+            trackEvent('lesson_start', {
+              lesson_id: lesson.id,
+              lesson_level: lesson.level,
+              lesson_day: lesson.day,
+              resumed: resumeStep > 0 && resumeStep < steps.length,
+            });
+          }
           if (resumeStep > 0 && resumeStep < steps.length) {
             await loadStep(resumeStep, { errors: 0, hints: 0 });
             return;

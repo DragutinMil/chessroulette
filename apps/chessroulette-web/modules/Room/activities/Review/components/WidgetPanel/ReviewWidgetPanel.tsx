@@ -5,6 +5,7 @@ import React, {
   useEffect,
   useRef,
 } from 'react';
+import { trackCoachMessage } from '@app/lib/analytics';
 import { ButtonGreen } from '@app/components/Button/ButtonGreen';
 import { Icon } from '@app/components/Icon/Icon';
 
@@ -466,6 +467,7 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
         setPulseDot(true);
       }, 500);
 
+      trackCoachMessage('review');
       const data = await SendQuestionReview(
         question,
         currentChapterState,
@@ -725,6 +727,7 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
         setPulseDot(true);
       }, 500);
       const question = 'Find my worst move.';
+      trackCoachMessage('review');
       const data = await SendQuestionReview(
         question,
         currentChapterState,
@@ -747,6 +750,7 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
       }, 500);
       const question =
         'How was my opening? Name it if you recognize it and point to my best or worst move in it.';
+      trackCoachMessage('review');
       const data = await SendQuestionReview(
         question,
         currentChapterState,

@@ -5,6 +5,7 @@ import React, {
   useEffect,
   useRef,
 } from 'react';
+import { trackCoachMessage } from '@app/lib/analytics';
 import { ButtonGreen } from '@app/components/Button/ButtonGreen';
 import { ChessFENBoard, uciToChessMove } from '@xmatter/util-kit';
 import {
@@ -325,6 +326,7 @@ Unlock Unlimited Puzzles, Unlimited Game Reviews, and Unlimited AI Chat for just
         })
         .join(' ');
 
+      trackCoachMessage('puzzle');
       const data = await SendQuestionPuzzle(
         question,
         scoreCP,
