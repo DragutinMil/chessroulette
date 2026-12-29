@@ -32,7 +32,7 @@ import {
 } from './bots/botActions';
 import { noop } from '@xmatter/util-kit';
 import { useGame } from '../Game/hooks';
-import { getLossPaywallKind } from './utilsOutpost';
+import { getIsFirstGame, getLossPaywallKind } from './utilsOutpost';
 
 type Props = DistributivePick<
   PlayerContainerProps,
@@ -333,7 +333,12 @@ const MatchContainerInner = ({
         userId === match.challenger.id ? 'challenger' : 'challengee';
       const iLostMatch = !!match.winner && match.winner !== myRole;
       if (!iLostMatch) {
-        sendRematchOffer();
+        // posle prve partije bot ne nudi rematch - ponuda bi sakrila dijalog sa review dugmetom
+        getIsFirstGame().then((isFirstGame) => {
+          if (!isFirstGame) {
+            sendRematchOffer();
+          }
+        });
       } else {
         // ako posle poraza ide paywall, bot ne nudi rematch - inace iskaču jedan preko drugog
         getLossPaywallKind().then((lossPaywallKind) => {

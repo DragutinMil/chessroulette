@@ -1,6 +1,6 @@
 import Cookies from 'js-cookie';
 import { Chess } from 'chess.js';
-import { FreeBoardHistory } from '@xmatter/util-kit';
+import { FreeBoardHistory, type FBHIndex } from '@xmatter/util-kit';
 import { config } from '@app/config';
 
 export function uciLineToSan(line: string, fen: string): string {
@@ -159,27 +159,60 @@ export const reviewAnalitics = (moves: EvaluationMove[]) => {
   return result;
 };
 
-// najgori potez igraca u partiji (isti pragovi kao statistika), null ako nema loseg poteza
+// ispod ove ocene (ugao igraca) partija je vec izgubljena, pa potez nije "najgori"
+const LOST_EVAL = -5;
+// mat je u review-u +-1000: bez ogranicenja bi jedan potez pred mat pregazio pravu gresku
+const clampEval = (e: number) => Math.max(-10, Math.min(10, e));
+
+// najgori potez igraca u partiji, null ako nema loseg poteza
 export const getWorstMove = (
   moves: EvaluationMove[],
   opponentColor: string
 ): EvaluationMove | null => {
   if (opponentColor !== 'white' && opponentColor !== 'black') return null;
   let worst: EvaluationMove | null = null;
-  let worstDiff = -MOVE_THRESHOLDS.badMove;
+  let worstLoss = MOVE_THRESHOLDS.badMove;
 
-  moves.forEach((m) => {
-    if (m.moveCalc <= OPENING_PLIES) return;
+  moves.forEach((m, i) => {
+    if (m.moveCalc <= OPENING_PLIES || i === 0) return;
     const isWhite = m.moveCalc % 2 !== 0;
     if (isWhite !== (opponentColor === 'black')) return;
-    const diff = isWhite ? Number(m.diff) : -Number(m.diff);
-    if (diff <= worstDiff) {
+    const prev = moves[i - 1];
+    // potez koji je i engine predlagao nije greska igraca
+    if (prev.bestMoves?.[0] === m.move) return;
+    const side = isWhite ? 1 : -1;
+    const before = clampEval(side * prev.eval);
+    if (before <= LOST_EVAL) return;
+    const loss = before - clampEval(side * m.eval);
+    if (loss >= worstLoss) {
       worst = m;
-      worstDiff = diff;
+      worstLoss = loss;
     }
   });
 
   return worst;
+};
+
+// ?focus=worst: posle analize tabla skace na najgori potez, a coach ga imenuje. Bez AI poziva, ne trosi dnevni limit
+export const getWorstMoveHint = (
+  moves: EvaluationMove[],
+  opponentColor: string
+): { focusedIndex: FBHIndex | null; content: string } => {
+  const worst = getWorstMove(moves, opponentColor);
+  if (!worst) {
+    return {
+      focusedIndex: null,
+      content: 'I checked every move past the opening. No big mistakes.',
+    };
+  }
+  const ply = worst.moveCalc - 1;
+  const better = moves[ply - 1]?.bestMoves?.[0];
+  return {
+    focusedIndex: [Math.floor(ply / 2), ply % 2] as FBHIndex,
+    content: `Move ${worst.moveNum}, ${worst.move}. Your worst move this game.${
+      better && better !== worst.move ? ` ${better} was better.` : ''
+    }`,
+  };
 };
 
 export const getLayoutSizes = (
@@ -419,7 +452,9 @@ export async function getUserInfo() {
 export async function getMovexRoom(roomId: string) {
   // isti movex server na koji je app povezan (play -> mvx, chess -> movex)
   const host = config.MOVEX_ENDPOINT_URL;
-  const protocol = /^(localhost|127\.|192\.168\.)/.test(host) ? 'http' : 'https';
+  const protocol = /^(localhost|127\.|192\.168\.)/.test(host)
+    ? 'http'
+    : 'https';
   try {
     const response = await fetch(
       `${protocol}://${host}/api/resources/room:${roomId}`
@@ -462,7 +497,9 @@ export function lessonGameFromRoom(activityState: any): {
       parts.push(san);
     });
     const pgn = parts.join(' ');
-    return pgn ? { pgn, orientation: chapter.orientation === 'b' ? 'b' : 'w' } : null;
+    return pgn
+      ? { pgn, orientation: chapter.orientation === 'b' ? 'b' : 'w' }
+      : null;
   } catch (e) {
     console.error('lesson pgn error', e);
     return null;
