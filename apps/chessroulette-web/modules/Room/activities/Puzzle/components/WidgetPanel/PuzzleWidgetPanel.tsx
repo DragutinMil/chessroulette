@@ -7,6 +7,7 @@ import React, {
 } from 'react';
 import { trackCoachMessage } from '@app/lib/analytics';
 import { ButtonGreen } from '@app/components/Button/ButtonGreen';
+import { AiCoachIcon } from '@app/components/Icon/AiCoachIcon';
 import { ChessFENBoard, uciToChessMove } from '@xmatter/util-kit';
 import {
   FreeBoardNotation,
@@ -1172,11 +1173,10 @@ Your opening move to mastering chess begins now — make it count! 🚀`,
                           onClick={() => setShowMobileChatInput(true)}
                           aria-label="Open chat"
                           size="lg"
-                          icon="ChatBubbleOvalLeftEllipsisIcon"
-                          iconKind="outline"
-                          iconClassName="!h-7 !w-7 text-black"
                           className="!fixed !bottom-4 !right-4 !z-30 !h-14 !w-14 !rounded-full !bg-[#07DA63] shadow-lg active:scale-95 transition-transform"
-                        />
+                        >
+                          <AiCoachIcon className="h-7 w-7 text-black" />
+                        </ButtonGreen>
                       )}
                     </div>
                   </div>
