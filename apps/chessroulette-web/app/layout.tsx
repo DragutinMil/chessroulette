@@ -13,6 +13,9 @@ const CONSENT_DEFAULT_SCRIPT = `
   function gtag(){dataLayer.push(arguments);}
   gtag('consent', 'default', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
   gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500, region: ${JSON.stringify([...EEA_COUNTRY_CODES])} });
+  // izbor iz Outpost banera (sajt i web app), kolacic vazi za sve poddomene
+  var outpostConsent = document.cookie.match(/(?:^|; )outpost_consent=(granted|denied)/);
+  if (outpostConsent) gtag('consent', 'update', { ad_storage: outpostConsent[1], ad_user_data: outpostConsent[1], ad_personalization: outpostConsent[1], analytics_storage: outpostConsent[1] });
 `;
 
 // Google plutajuce dugme "Privacy and cookie settings" samo pri prvoj poseti - div bez id-a i klase sa shadow root-om; veliki prozor (.fc-consent-root) ne diramo

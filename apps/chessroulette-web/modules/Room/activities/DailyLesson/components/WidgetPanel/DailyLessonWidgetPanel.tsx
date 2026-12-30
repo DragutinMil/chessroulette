@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { trackCoachMessage } from '@app/lib/analytics';
 import { ButtonGreen } from '@app/components/Button/ButtonGreen';
 import {
   FreeBoardNotation,
@@ -367,6 +368,7 @@ export const DailyLessonWidgetPanel = ({
         currentChapterState.displayFen
       );
 
+      trackCoachMessage('lesson');
       const data = await SendQuestionCoach(
         trimmed,
         currentChapterState,
