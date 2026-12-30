@@ -7,7 +7,7 @@ import React, {
 } from 'react';
 import { trackCoachMessage } from '@app/lib/analytics';
 import { ButtonGreen } from '@app/components/Button/ButtonGreen';
-import { Icon } from '@app/components/Icon/Icon';
+import { AiCoachIcon } from '@app/components/Icon/AiCoachIcon';
 
 import {
   FreeBoardNotation,
@@ -1285,11 +1285,7 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
                               aria-label="Open chat"
                               className="fixed bottom-4 right-4 z-30 flex items-center justify-center h-12 w-12 rounded-full bg-[#07DA63] shadow-lg active:scale-95 transition-transform"
                             >
-                              <Icon
-                                name="ChatBubbleOvalLeftEllipsisIcon"
-                                kind="outline"
-                                className="h-7 w-7 text-black-100"
-                              />
+                              <AiCoachIcon className="h-7 w-7 text-black" />
                             </button>
                           )}
                         </>
