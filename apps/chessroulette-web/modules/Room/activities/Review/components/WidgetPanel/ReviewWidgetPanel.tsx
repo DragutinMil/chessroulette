@@ -57,6 +57,7 @@ import { EvalBar } from '@app/modules/ChessEngine/components/EvalBar';
 import {
   reviewAnalitics,
   getWorstMove,
+  getWorstMoveHint,
   getReview24h,
   getCompletedGames,
   uciLineToSan,
@@ -893,6 +894,23 @@ export const ReviewWidgetPanel = React.forwardRef<TabsRef, Props>(
               ].idResponse,
           },
         });
+        const focusWorst =
+          new URL(window.location.href).searchParams.get('focus') === 'worst';
+        if (focusWorst && !pgnOverride) {
+          const hint = getWorstMoveHint(
+            filtered,
+            currentChapterState.chessAiMode.opponentColor
+          );
+          if (hint.focusedIndex) {
+            onHistoryNotationRefocus(hint.focusedIndex);
+            setSuggestions(['Why is it bad?']);
+          }
+          onMessage({
+            content: hint.content,
+            participantId: 'chatGPT123456',
+            idResponse: '',
+          });
+        }
         // lekcije broje review tek kad review_metrics zavrsi
         reviewMetrics().then(checkLessonGate);
         // sa lekcija ide "Next lesson unlocked", tu ne dodajemo paywall

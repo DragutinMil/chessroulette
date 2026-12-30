@@ -117,7 +117,8 @@ export async function getUserStreak() {
       }
     );
     if (!response.ok) throw new Error(`Error: ${response.status}`);
-    return response.json();
+    // bez zavrsenih partija servis nema red: {} = nema partija, null = greska
+    return (await response.json().catch(() => null)) ?? {};
   } catch (error) {
     console.error('Fetch error', error);
     return null;
@@ -126,22 +127,36 @@ export async function getUserStreak() {
 
 export type LossPaywallKind = 'firstLoss' | 'threeInRow' | 'fiveInRow';
 
-// jedan poziv po ucitavanju sobe - dele ga dijalog (prikaz paywall-a) i bot (da ne nudi rematch preko paywall-a)
-let lossPaywallKindPromise: Promise<LossPaywallKind | null> | null = null;
+// jedan poziv po ucitavanju sobe - dele ga dijalog (prikaz paywall-a, review dugme) i bot (da ne nudi rematch preko njih)
+// cita se cim se partija zavrsi, pa rezultat te partije jos nije u nizu
+let userStreakPromise: ReturnType<typeof getUserStreak> | null = null;
 
-export function getLossPaywallKind() {
-  if (!lossPaywallKindPromise) {
-    lossPaywallKindPromise = getUserStreak().then((streakResult) => {
-      const streakCount = Number(streakResult?.streak_count);
-      const isLossStreak = streakResult?.streak_type === 'L';
-      if (streakResult?.has_losses === false) return 'firstLoss';
-      if (isLossStreak && streakCount === 4) return 'fiveInRow';
-      if (isLossStreak && streakCount === 2) return 'threeInRow';
-      return null;
-    });
+const getUserStreakOnce = () => {
+  if (!userStreakPromise) {
+    userStreakPromise = getUserStreak();
   }
-  return lossPaywallKindPromise;
-}
+  return userStreakPromise;
+};
+
+// prva zavrsena partija; jedna pobeda bez poraza je ista partija ako je rezultat vec upisan
+const isFirstGameStreak = (streak: any) =>
+  !!streak &&
+  (!streak.streak_type ||
+    (streak.has_losses === false && Number(streak.streak_count) <= 1));
+
+export const getIsFirstGame = () => getUserStreakOnce().then(isFirstGameStreak);
+
+export const getLossPaywallKind = (): Promise<LossPaywallKind | null> =>
+  getUserStreakOnce().then((streakResult) => {
+    const streakCount = Number(streakResult?.streak_count);
+    const isLossStreak = streakResult?.streak_type === 'L';
+    if (streakResult?.has_losses === false || isFirstGameStreak(streakResult)) {
+      return 'firstLoss';
+    }
+    if (isLossStreak && streakCount === 4) return 'fiveInRow';
+    if (isLossStreak && streakCount === 2) return 'threeInRow';
+    return null;
+  });
 
 export async function patchUserStreakPlay(data: Record<string, any>) {
   const token = Cookies.get('sessionToken');
